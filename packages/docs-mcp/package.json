@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/myjeong19/bolerish-ui.git",
+    "url": "git+https://github.com/bolerish/ui.git",
     "directory": "packages/docs-mcp"
   },
   "bin": {
