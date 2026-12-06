@@ -102,8 +102,8 @@ The tool is available to agents; availability does not guarantee they call it.
   suggested ID; the server does not select a document automatically.
 
 - `check_css`: accepts `{css: string}` (1–100000 characters). Parses supplied CSS
-  without loading imports or touching files. Returns located color, typography
-  and spacing diagnostics from `@bolerish/lint`, coverage and explicit limitations.
+  without loading imports or touching files. Returns located color, typography,
+  spacing and radius diagnostics from `@bolerish/lint`, coverage and explicit limitations.
   `limit` is 1–200 (default 50); `offset` starts at 0. Diagnostics and unreviewed
   entries share a source-ordered page. Repeat with `nextOffset` until null.
   `diagnosticsTotal` and `coverage.unreviewedTotal` count the complete submission;

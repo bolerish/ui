@@ -47,8 +47,13 @@ test("the packed plugin loads outside the workspace without a TS loader or runti
     assert.equal(result.name, "@bolerish/lint");
     assert.equal(result.diagnostics, 1);
     await access(join(target, "dist", "declarations.d.ts"));
-    assert.deepEqual(result.rules, ["color-tokens", "typography-tokens", "spacing-tokens"]);
-    assert.deepEqual(result.groups, ["color", "typography", "spacing"]);
+    assert.deepEqual(result.rules, [
+      "color-tokens",
+      "typography-tokens",
+      "spacing-tokens",
+      "radius-tokens",
+    ]);
+    assert.deepEqual(result.groups, ["color", "typography", "spacing", "radius"]);
     const manifest = JSON.parse(await readFile(join(target, "package.json"), "utf8"));
     assert.equal(manifest.dependencies, undefined);
     assert.notEqual(manifest.private, true);

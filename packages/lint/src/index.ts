@@ -166,7 +166,7 @@ function createTokenRule(group: Group, policy: Policy): Rule.RuleModule {
   return rule as unknown as Rule.RuleModule;
 }
 
-const groups: Group[] = ["color", "typography", "spacing"];
+const groups: Group[] = ["color", "typography", "spacing", "radius"];
 const plugin = {
   meta: { name: "@bolerish/lint" },
   rules: Object.fromEntries(

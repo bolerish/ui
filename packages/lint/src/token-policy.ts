@@ -1,11 +1,12 @@
 import foundations from "./foundations.json" with { type: "json" };
 
-export type Group = "color" | "typography" | "spacing";
+export type Group = "color" | "typography" | "spacing" | "radius";
 export type Policy = {
   foundation: string;
   tokens: string;
   properties: readonly string[];
   keywords: readonly string[];
+  allowZero?: boolean;
   recommendations?: Readonly<Record<string, string>>;
   relativeUnits?: Readonly<Record<string, readonly string[]>>;
 };
@@ -44,7 +45,7 @@ export function isAllowedLiteral(group: Group, property: string, value: string):
   if (isRelativeValue(policy, property, value)) return true;
   if (keywords.has(value) || /^var\(--[\w-]+(?:\s*,[\s\S]+)?\)$/.test(value)) return true;
   return (
-    group === "spacing" &&
+    policy.allowZero === true &&
     value
       .split(/\s+/)
       .every((part) => keywords.has(part) || /^[-+]?0(?:\.0+)?(?:px|rem|em|%)?$/.test(part))

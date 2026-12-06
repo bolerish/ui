@@ -6,7 +6,7 @@ import {
 import postcss, { CssSyntaxError } from "postcss";
 
 const limitations = [
-  "Only color, typography and spacing declarations in the shared lint policy are checked. Layout, semantic role, contrast, component choice and rendered states require review.",
+  "Only color, typography, spacing and radius declarations in the shared lint policy are checked. Layout, semantic role, contrast, component choice and rendered states require review.",
   "Variables, functions, custom properties and token-bearing shorthands are unreviewed. Their values and design-token provenance are not resolved.",
   "Zero diagnostics is not a conformance verdict. coverage.complete describes supported static declarations only, not the whole interface.",
 ];

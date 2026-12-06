@@ -20,18 +20,24 @@ function lint(code: string, rules: Linter.RulesRecord = plugin.configs.recommend
   return new Linter().verify(code, config);
 }
 
-test("three independent rules report raw colors, typography and spacing", () => {
+test("four independent rules report raw colors, typography, spacing and radius", () => {
   const messages = lint(`${prefix} const styles = stylex.create({ panel: {
-    color: "#123456", fontSize: 13, gap: "13px", width: "100%"
+    color: "#123456", fontSize: 13, gap: "13px", borderRadius: 6, width: "100%"
   } });`);
   assert.deepEqual(
     messages.map((message) => message.ruleId),
-    ["bolerish-ui/color-tokens", "bolerish-ui/typography-tokens", "bolerish-ui/spacing-tokens"],
+    [
+      "bolerish-ui/color-tokens",
+      "bolerish-ui/typography-tokens",
+      "bolerish-ui/spacing-tokens",
+      "bolerish-ui/radius-tokens",
+    ],
   );
   assert.ok(messages.every((message) => message.severity === 1 && !message.fix));
   assert.match(messages[0].message, /colorVars/);
   assert.match(messages[1].message, /typo/);
   assert.match(messages[2].message, /spacingVars/);
+  assert.match(messages[3].message, /radiusVars/);
 });
 
 test("inline styles and StyleX conditions retain their property context", () => {
@@ -275,4 +281,83 @@ test("relative spacing shorthands accept each supported component within CSS car
       1,
       `${property}: ${value}`,
     );
+});
+
+test("radius rule reports raw corner literals on the shorthand and every corner longhand", () => {
+  for (const [property, value] of [
+    ["borderRadius", 8],
+    ["borderRadius", "6px"],
+    ["borderRadius", "0.125rem"],
+    ["borderRadius", "50%"],
+    ["borderRadius", "0 0 4px 4px"],
+    ["borderTopLeftRadius", "4px"],
+    ["borderTopRightRadius", "4px"],
+    ["borderBottomRightRadius", "4px"],
+    ["borderBottomLeftRadius", "4px"],
+    ["borderStartStartRadius", "4px"],
+    ["borderStartEndRadius", "4px"],
+    ["borderEndStartRadius", "4px"],
+    ["borderEndEndRadius", "4px"],
+  ] as const) {
+    const messages = lint(
+      `${prefix} stylex.create({ x: { ${property}: ${JSON.stringify(value)} } });`,
+    );
+    assert.deepEqual(
+      messages.map((message) => message.ruleId),
+      ["bolerish-ui/radius-tokens"],
+      `${property}: ${value}`,
+    );
+    assert.ok(messages[0].message.startsWith(`When setting ${property}, use radiusVars.*`));
+  }
+});
+
+test("radius rule follows StyleX conditions and conditional expressions", () => {
+  const messages = lint(`${prefix} stylex.create({ x: {
+    borderRadius: { default: radiusVars.md, ":hover": "12px", "@media (max-width: 600px)": 4 },
+    borderTopLeftRadius: compact ? radiusVars.sm : "2px",
+  } });`);
+  assert.deepEqual(
+    messages.map(({ ruleId, line }) => [ruleId, line]),
+    [
+      ["bolerish-ui/radius-tokens", 2],
+      ["bolerish-ui/radius-tokens", 2],
+      ["bolerish-ui/radius-tokens", 3],
+    ],
+  );
+});
+
+test("radius tokens, variables, zero corners and CSS-wide keywords pass", () => {
+  assert.deepEqual(
+    lint(`${prefix} stylex.create({ x: {
+    borderRadius: radiusVars.md, borderTopLeftRadius: "var(--corner)",
+    borderTopRightRadius: 0, borderBottomRightRadius: "0", borderBottomLeftRadius: "0px",
+    borderStartStartRadius: "inherit", borderEndEndRadius: "0 0 0 0",
+  }, square: { borderRadius: 0 } });
+  const element = <div style={{ borderRadius: radiusVars.full }} />;`),
+    [],
+  );
+});
+
+test("radius properties outside style objects are ignored", () => {
+  assert.deepEqual(
+    lint(`${prefix}
+    const shape = { borderRadius: 8 };
+    const element = <Widget data={{ borderRadius: 8, borderTopLeftRadius: "6px" }} />;
+  `),
+    [],
+  );
+});
+
+test("the radius preset enables only the radius rule and the rule can be turned off", () => {
+  const code = `${prefix} stylex.create({ x: { borderRadius: 8, gap: 9, color: "red" } });`;
+  assert.deepEqual(
+    lint(code, plugin.configs.radius.rules).map((message) => message.ruleId),
+    ["bolerish-ui/radius-tokens"],
+  );
+  assert.deepEqual(
+    lint(code, { ...plugin.configs.recommended.rules, "bolerish-ui/radius-tokens": "off" }).map(
+      (message) => message.ruleId,
+    ),
+    ["bolerish-ui/spacing-tokens", "bolerish-ui/color-tokens"],
+  );
 });
