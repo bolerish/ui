@@ -1,5 +1,5 @@
 /* @example-preserve-indent */
-import { colorVars, spacingVars } from "@bolerish/tokens/semantic.stylex";
+import { colorVars, radiusVars, spacingVars } from "@bolerish/tokens/semantic.stylex";
 import { Collapsible, CollapsiblePanel } from "@bolerish/ui/collapsible";
 import {
   DropdownMenu,
@@ -138,7 +138,7 @@ const switcherStyles = stylex.create({
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 8,
+    borderRadius: radiusVars.md,
     backgroundColor: colorVars.bgSelected,
   },
   detail: {
@@ -275,7 +275,7 @@ const userStyles = stylex.create({
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 8,
+    borderRadius: radiusVars.md,
     backgroundColor: colorVars.bgSelected,
   },
   detail: {
