@@ -49,10 +49,11 @@ jobs:
       - name: Verify and pack release artifacts
         run: pnpm check && pnpm test && pnpm build:ui && pnpm pack:check && pnpm build:docs
 
-      - name: Publish UI and tokens with OIDC
+      - name: Publish packages with OIDC
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.artifacts/publish"
-          for package in tokens ui; do
+          # lint precedes docs-mcp, which depends on it.
+          for package in tokens ui lint docs-mcp; do
             package_name="$(node -p "require('./packages/' + process.argv[1] + '/package.json').name" "$package")"
             package_version="$(node -p "require('./packages/' + process.argv[1] + '/package.json').version" "$package")"
             if npm view "$package_name@$package_version" version --json > /dev/null 2>&1; then
