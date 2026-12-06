@@ -92,6 +92,61 @@ test("Oxlint reports the same rules on TSX and honors per-rule overrides", async
   }
 });
 
+test("Oxlint reports raw radius literals and accepts tokens, zero and keywords", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "bolerish-radius-lint-"));
+  try {
+    const config = join(directory, ".oxlintrc.json");
+    const fixture = join(directory, "screen.tsx");
+    await writeFile(
+      config,
+      JSON.stringify({
+        categories: { correctness: "off" },
+        jsPlugins: [
+          {
+            name: "bolerish-ui",
+            specifier: fileURLToPath(new URL("../dist/index.js", import.meta.url)),
+          },
+        ],
+        rules: plugin.configs.radius.rules,
+      }),
+    );
+    await writeFile(
+      fixture,
+      `import * as sx from "@stylexjs/stylex";
+      const styles = sx.create({
+        raw: { borderRadius: 8, borderTopLeftRadius: "6px", borderEndEndRadius: { default: "50%" } },
+        shorthand: { borderRadius: "0 0 4px 4px" },
+        allowed: { borderRadius: radiusVars.md, borderTopRightRadius: 0, borderBottomLeftRadius: "0px",
+          borderStartStartRadius: "inherit", borderStartEndRadius: "var(--corner)" },
+      });
+      export const Screen = () => <div style={{ borderBottomRightRadius: "2px" }} />;
+    `,
+    );
+    const binary = fileURLToPath(new URL("../node_modules/.bin/oxlint", import.meta.url));
+    let result: { stdout: string; code?: number };
+    try {
+      result = await execFile(binary, ["--config", config, "--format", "json", fixture]);
+    } catch (error) {
+      result = error as { stdout: string; code: number };
+    }
+    const output: { diagnostics: { message: string }[] } = JSON.parse(result.stdout);
+    assert.deepEqual(
+      output.diagnostics.map(
+        (entry) => entry.message.match(/^When setting (\w+), use radiusVars/)?.[1],
+      ),
+      [
+        "borderRadius",
+        "borderTopLeftRadius",
+        "borderEndEndRadius",
+        "borderRadius",
+        "borderBottomRightRadius",
+      ],
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("workspace configuration rejects token violations in shared TS and TSX", async () => {
   const directory = await mkdtemp(join(tmpdir(), "bolerish-workspace-lint-"));
   try {
@@ -109,7 +164,7 @@ test("workspace configuration rejects token violations in shared TS and TSX", as
       await mkdir(join(fixture, ".."), { recursive: true });
       await writeFile(
         fixture,
-        'import * as sx from "@stylexjs/stylex"; sx.create({ x: { color: "red", gap: 13 } });',
+        'import * as sx from "@stylexjs/stylex"; sx.create({ x: { color: "red", gap: 13, borderRadius: 6 } });',
       );
       const binary = fileURLToPath(new URL("../node_modules/.bin/oxlint", import.meta.url));
       let result: { stdout: string; code?: number };
@@ -119,13 +174,14 @@ test("workspace configuration rejects token violations in shared TS and TSX", as
         result = error as { stdout: string; code: number };
       }
       assert.equal(result.code, 1, "token violations must fail CI");
-      const output = JSON.parse(result.stdout);
-      assert.equal(
-        output.diagnostics.filter((entry: { message: string }) =>
-          entry.message.startsWith("When setting"),
-        ).length,
-        2,
-        path,
+      const output: { diagnostics: { message: string; severity: string }[] } = JSON.parse(
+        result.stdout,
+      );
+      const tokens = output.diagnostics.filter((entry) => entry.message.startsWith("When setting"));
+      assert.equal(tokens.length, 3, path);
+      assert.ok(
+        tokens.every((entry) => entry.severity === "error"),
+        `${path}: every token group is an error`,
       );
     }
   } finally {

@@ -27,6 +27,7 @@ No StyleX compiler or UI runtime is required to load the rules.
 | `bolerish-ui/color-tokens`      | `colorVars` for text, background and border colors               |
 | `bolerish-ui/typography-tokens` | `typo` for font size, weight, family and line height             |
 | `bolerish-ui/spacing-tokens`    | `spacingRoleVars` or `spacingVars` for gaps, padding and margins |
+| `bolerish-ui/radius-tokens`     | `radiusVars` for border radius and individual corner radii       |
 
 Rules inspect literal values in imported `stylex.create()` and JSX inline
 styles, including nested states and conditionals. Diagnostics name the matching
@@ -46,7 +47,7 @@ export default [
 ```
 
 Configure the app's TypeScript/JSX parser separately. Use `configs.color`,
-`configs.typography` or `configs.spacing` for one group. Override rule IDs with
+`configs.typography`, `configs.spacing` or `configs.radius` for one group. Override rule IDs with
 `off`, `warn` or `error` for narrower scopes.
 
 ## Oxlint
@@ -57,7 +58,8 @@ Configure the app's TypeScript/JSX parser separately. Use `configs.color`,
   "rules": {
     "bolerish-ui/color-tokens": "warn",
     "bolerish-ui/typography-tokens": "warn",
-    "bolerish-ui/spacing-tokens": "warn"
+    "bolerish-ui/spacing-tokens": "warn",
+    "bolerish-ui/radius-tokens": "warn"
   }
 }
 ```
@@ -78,7 +80,7 @@ is alpha; compatibility is tested with ESLint 9.39 and Oxlint 1.80.
 The ESLint/Oxlint rules do not analyze CSS files, class strings, referenced objects,
 CommonJS or shorthand object properties. Variables/expressions do not prove token use. Positive relative
 `em` typography/margins/gaps and unitless line heights are permitted; padding has
-no relative-unit allowance. Width, height, contrast and semantic role need review.
+no relative-unit allowance. Zero spacing and zero radius (square corners) are permitted. Width, height, contrast and semantic role need review.
 
 `@bolerish/lint/foundations` exports the same property/token/allowed
 value metadata used by the rules. Only `dist/`, this README and package metadata
@@ -92,7 +94,7 @@ and allowed static-value policy as the JS rules, with CSS kebab-case support.
 It has no parser or runtime dependencies and does not read or change files.
 
 Results contain located `diagnostics` and `coverage` (`checked`, `outsideScope`,
-`unreviewed`, `complete`). Color, typography and spacing literals are checked;
+`unreviewed`, `complete`). Color, typography, spacing and radius literals are checked;
 geometry and component choice remain review tasks. Variables, functions, quoted
 or escaped values, custom-property definitions and token-bearing shorthands are
 unreviewed. Fallbacks and aliases do not establish token provenance. The caller

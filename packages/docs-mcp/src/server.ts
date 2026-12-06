@@ -121,7 +121,7 @@ export function createServer() {
     toolNames.css,
     {
       description:
-        "Inspect supplied CSS text for raw color, typography and spacing values using @bolerish/lint policies. Returns located diagnostics and explicitly unreviewed declarations. No file access, fixes, import loading or conformance certification. Submit full relevant blocks rather than only selected declarations.",
+        "Inspect supplied CSS text for raw color, typography, spacing and radius values using @bolerish/lint policies. Returns located diagnostics and explicitly unreviewed declarations. No file access, fixes, import loading or conformance certification. Submit full relevant blocks rather than only selected declarations.",
       inputSchema: z.object({
         css: z.string().min(1).max(100_000),
         limit: z.number().int().min(1).max(200).default(50),

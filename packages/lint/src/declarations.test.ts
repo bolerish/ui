@@ -71,3 +71,33 @@ test("allowed static components remain distinct from unresolved or unsupported v
     false,
   );
 });
+
+test("radius declarations are checked on the shorthand and corner longhands", () => {
+  const flagged = checkDeclarations(
+    [
+      ["border-radius", "8px"],
+      ["border-radius", "0 0 4px 4px"],
+      ["border-radius", "0 0 0 0 0"],
+      ["border-top-left-radius", "6px"],
+      ["border-end-end-radius", "50%"],
+      ["borderBottomRightRadius", "0.125rem"],
+    ].map(([property, value], index) => ({ property, value, line: index + 1, column: 1 })),
+  );
+  assert.deepEqual(
+    flagged.diagnostics.map(({ ruleId, line, tokens }) => [ruleId, line, tokens]),
+    [1, 2, 3, 4, 5, 6].map((line) => ["bolerish-ui/radius-tokens", line, "radiusVars.*"]),
+  );
+  assert.equal(flagged.coverage.checked, 6);
+  assert.deepEqual(flagged.coverage.unreviewed, []);
+  const allowed = checkDeclarations(
+    [
+      ["border-radius", "0"],
+      ["border-radius", "0 0 0px 0rem"],
+      ["border-top-left-radius", "0px"],
+      ["border-start-start-radius", "inherit"],
+    ].map(([property, value]) => ({ property, value, line: 1, column: 1 })),
+  );
+  assert.deepEqual(allowed.diagnostics, []);
+  assert.equal(allowed.coverage.checked, 4);
+  assert.equal(allowed.coverage.complete, true);
+});

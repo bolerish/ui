@@ -111,6 +111,7 @@
       "marginInlineEnd"
     ],
     "keywords": ["auto", "normal"],
+    "allowZero": true,
     "relativeUnits": {
       "gap": ["em"],
       "rowGap": ["em"],
@@ -126,6 +127,34 @@
       "marginBlockEnd": ["em"],
       "marginInlineStart": ["em"],
       "marginInlineEnd": ["em"]
+    }
+  },
+  "radius": {
+    "foundation": "/docs/foundations/radius",
+    "tokens": "radiusVars",
+    "properties": [
+      "borderRadius",
+      "borderTopLeftRadius",
+      "borderTopRightRadius",
+      "borderBottomRightRadius",
+      "borderBottomLeftRadius",
+      "borderStartStartRadius",
+      "borderStartEndRadius",
+      "borderEndStartRadius",
+      "borderEndEndRadius"
+    ],
+    "keywords": [],
+    "allowZero": true,
+    "recommendations": {
+      "borderRadius": "radiusVars.*",
+      "borderTopLeftRadius": "radiusVars.*",
+      "borderTopRightRadius": "radiusVars.*",
+      "borderBottomRightRadius": "radiusVars.*",
+      "borderBottomLeftRadius": "radiusVars.*",
+      "borderStartStartRadius": "radiusVars.*",
+      "borderStartEndRadius": "radiusVars.*",
+      "borderEndStartRadius": "radiusVars.*",
+      "borderEndEndRadius": "radiusVars.*"
     }
   }
 }

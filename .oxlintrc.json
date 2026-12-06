@@ -35,7 +35,8 @@
       "rules": {
         "bolerish-ui/color-tokens": "error",
         "bolerish-ui/typography-tokens": "error",
-        "bolerish-ui/spacing-tokens": "error"
+        "bolerish-ui/spacing-tokens": "error",
+        "bolerish-ui/radius-tokens": "error"
       }
     }
   ]

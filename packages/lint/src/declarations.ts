@@ -58,7 +58,7 @@ export function checkDeclarations(declarations: readonly Declaration[]) {
     checked++;
     const { group, property } = entry;
     const policy = policies[group];
-    const maximum = /^(margin|padding|borderColor)$/.test(property)
+    const maximum = /^(margin|padding|borderColor|borderRadius)$/.test(property)
       ? 4
       : /^(margin|padding|border)(Inline|Block)(Color)?$/.test(property) || property === "gap"
         ? 2
