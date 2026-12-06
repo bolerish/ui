@@ -14,6 +14,7 @@ import {
   CarouselPrevious,
   CarouselNext,
 } from "@bolerish/ui/carousel";
+import { Paragraph } from "@bolerish/ui/paragraph";
 export default function Usage() {
   return (
     <div style={{ width: "100%", maxWidth: "28rem", padding: spacingVars.space12 }}>
@@ -27,10 +28,10 @@ export default function Usage() {
                 <CardDescription>Card Description</CardDescription>
               </CardHeader>
               <CardContent>
-                <p>CardContent</p>
+                <Paragraph>CardContent</Paragraph>
               </CardContent>
               <CardFooter>
-                <p>CardFooter</p>
+                <Paragraph>CardFooter</Paragraph>
               </CardFooter>
             </Card>
           </CarouselItem>
@@ -41,10 +42,10 @@ export default function Usage() {
                 <CardDescription>Card Description</CardDescription>
               </CardHeader>
               <CardContent>
-                <p>CardContent</p>
+                <Paragraph>CardContent</Paragraph>
               </CardContent>
               <CardFooter>
-                <p>CardFooter</p>
+                <Paragraph>CardFooter</Paragraph>
               </CardFooter>
             </Card>
           </CarouselItem>

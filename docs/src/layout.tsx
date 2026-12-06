@@ -26,6 +26,7 @@ import {
 import { Input } from "@bolerish/ui/input";
 import { InputGroup } from "@bolerish/ui/input-group";
 import { NativeSelect } from "@bolerish/ui/native-select";
+import { Paragraph } from "@bolerish/ui/paragraph";
 import { Popover, PopoverTrigger, PopoverContent } from "@bolerish/ui/popover";
 import {
   CheckIcon,
@@ -385,11 +386,11 @@ function DocumentationSearch({ onNavigate }: { onNavigate: () => void }) {
                 </Link>
               ))}
               {ready && searching && visible.length === 0 ? (
-                <p>
+                <Paragraph>
                   {settings.locale === "ko"
                     ? "일치하는 문서가 없습니다."
                     : "No matching documents."}
-                </p>
+                </Paragraph>
               ) : null}
             </nav>
           </div>

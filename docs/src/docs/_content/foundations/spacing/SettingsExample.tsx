@@ -4,6 +4,7 @@ import { Card } from "@bolerish/ui/card";
 import { Field, FieldLabel, FieldDescription, FieldGroup } from "@bolerish/ui/field";
 import { Heading } from "@bolerish/ui/heading";
 import { Input } from "@bolerish/ui/input";
+import { Paragraph } from "@bolerish/ui/paragraph";
 import { Spinner } from "@bolerish/ui/spinner";
 import * as stylex from "@stylexjs/stylex";
 
@@ -36,9 +37,9 @@ export default function SettingsExample() {
       <Heading level={2} size="section">
         Preferences
       </Heading>
-      <p {...stylex.props(styles.text)}>
+      <Paragraph>
         Use the unit, density, heading font and motion toolbar controls to compare shared tokens.
-      </p>
+      </Paragraph>
       <Card xstyle={styles.panel}>
         <FieldGroup>
           <Field>

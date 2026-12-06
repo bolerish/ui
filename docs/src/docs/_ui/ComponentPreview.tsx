@@ -5,6 +5,7 @@ import {
   spacingVars,
   typo,
 } from "@bolerish/tokens/semantic.stylex";
+import { Paragraph } from "@bolerish/ui/paragraph";
 import { ToggleGroup, ToggleGroupItem } from "@bolerish/ui/toggle-group";
 import * as stylex from "@stylexjs/stylex";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
@@ -73,7 +74,9 @@ export function ComponentExample({
       data-example-name={name}
       lang="en"
     >
-      <Suspense fallback={null}>{Example ? <Example /> : <p>{ui.missing}</p>}</Suspense>
+      <Suspense fallback={null}>
+        {Example ? <Example /> : <Paragraph>{ui.missing}</Paragraph>}
+      </Suspense>
     </div>
   );
 }
