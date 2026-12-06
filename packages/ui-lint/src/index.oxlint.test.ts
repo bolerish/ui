@@ -188,3 +188,60 @@ test("workspace configuration rejects token violations in shared TS and TSX", as
     await rm(directory, { recursive: true, force: true });
   }
 });
+test("Oxlint reports raw elements with the replacing component and honors disable comments", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "bolerish-components-lint-"));
+  try {
+    const config = join(directory, ".oxlintrc.json");
+    const fixture = join(directory, "screen.tsx");
+    await writeFile(
+      config,
+      JSON.stringify({
+        categories: { correctness: "off" },
+        jsPlugins: [
+          {
+            name: "bolerish-ui",
+            specifier: fileURLToPath(new URL("../dist/index.js", import.meta.url)),
+          },
+        ],
+        rules: plugin.configs.components.rules,
+      }),
+    );
+    const binary = fileURLToPath(new URL("../node_modules/.bin/oxlint", import.meta.url));
+    async function run(code: string) {
+      await writeFile(fixture, code);
+      const { stdout } = await execFile(binary, ["--config", config, "--format", "json", fixture]);
+      const output: { diagnostics: { message: string }[] } = JSON.parse(stdout);
+      return output.diagnostics.map((entry) => entry.message);
+    }
+    assert.deepEqual(
+      await run(`import { Button, Input } from "@bolerish/ui";
+        export const Screen = () => <div>
+          <button type="button">Save</button>
+          <input type="checkbox" />
+          <input type="radio" />
+          <input type="email" />
+          <input type="hidden" name="id" />
+          <Button render={<a href="/docs" />}>Docs</Button>
+          <Input /><span />
+        </div>;`),
+      [
+        "Use <Button> from @bolerish/ui instead of a raw <button>.",
+        'Use <Checkbox> from @bolerish/ui instead of a raw <input type="checkbox">.',
+        'Use <RadioGroup> from @bolerish/ui instead of a raw <input type="radio">.',
+        "Use <Input> from @bolerish/ui instead of a raw <input>.",
+      ],
+    );
+    for (const directive of ["eslint", "oxlint"])
+      assert.deepEqual(
+        await run(`export const Screen = () => <div>
+          {/* ${directive}-disable-next-line bolerish-ui/prefer-components -- demonstrates raw states */}
+          <button />
+          <p />
+        </div>;`),
+        ["Use <Paragraph> from @bolerish/ui instead of a raw <p>."],
+        directive,
+      );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
