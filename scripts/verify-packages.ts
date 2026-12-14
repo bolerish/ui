@@ -7,7 +7,7 @@ const execFile = promisify(execFileCallback);
 const packageDirectories = [
   "packages/tokens",
   "packages/ui",
-  "packages/lint",
+  "packages/ui-lint",
   "packages/docs-mcp",
   "packages/json-render",
 ];

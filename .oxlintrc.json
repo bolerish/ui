@@ -22,7 +22,7 @@
   "jsPlugins": [
     {
       "name": "bolerish-ui",
-      "specifier": "./packages/lint/dist/index.js"
+      "specifier": "./packages/ui-lint/dist/index.js"
     }
   ],
   "overrides": [

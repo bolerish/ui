@@ -1,5 +1,5 @@
 {
-  "name": "@bolerish/lint",
+  "name": "@bolerish/ui-lint",
   "version": "0.4.0",
   "description": "Foundations token rules for custom React UI in ESLint and Oxlint.",
   "keywords": [
@@ -14,7 +14,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bolerish/ui.git",
-    "directory": "packages/lint"
+    "directory": "packages/ui-lint"
   },
   "files": [
     "dist",

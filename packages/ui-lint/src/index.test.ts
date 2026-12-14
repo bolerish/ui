@@ -361,3 +361,31 @@ test("the radius preset enables only the radius rule and the rule can be turned 
     ["bolerish-ui/spacing-tokens", "bolerish-ui/color-tokens"],
   );
 });
+
+test("style names that match CSS properties do not turn their declarations into token checks", () => {
+  assert.deepEqual(
+    lint(`${prefix} stylex.create({
+      fill: { minHeight: "100%", display: "flex" },
+      gap: { display: "grid", width: "auto" },
+      color: { position: "relative" },
+      padding: { borderRadius: "var(--r)", color: colorVars.fgPrimary },
+    });`),
+    [],
+  );
+});
+
+test("conditional values still inherit the property, including under namespace-level conditions", () => {
+  const messages = lint(`${prefix} stylex.create({ gap: {
+    gap: { default: 8, "@media (min-width: 600px)": { default: 12, ":hover": 16 } },
+    "@media (min-width: 600px)": { color: { default: "red" } },
+  } });`);
+  assert.deepEqual(
+    messages.map((message) => message.ruleId),
+    [
+      "bolerish-ui/spacing-tokens",
+      "bolerish-ui/spacing-tokens",
+      "bolerish-ui/spacing-tokens",
+      "bolerish-ui/color-tokens",
+    ],
+  );
+});

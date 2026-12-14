@@ -139,9 +139,9 @@ importers:
         specifier: catalog:2026-08-27-stable
         version: 19.2.8(react@19.2.8)
     devDependencies:
-      '@bolerish/lint':
+      '@bolerish/ui-lint':
         specifier: workspace:*
-        version: link:../packages/lint
+        version: link:../packages/ui-lint
       '@mdx-js/react':
         specifier: 3.1.1
         version: 3.1.1(@types/react@19.2.18)(react@19.2.8)
@@ -190,9 +190,9 @@ importers:
 
   packages/docs-mcp:
     dependencies:
-      '@bolerish/lint':
+      '@bolerish/ui-lint':
         specifier: workspace:*
-        version: link:../lint
+        version: link:../ui-lint
       '@modelcontextprotocol/server':
         specifier: ^2.4.0
         version: 2.4.0
@@ -246,27 +246,6 @@ importers:
       typescript:
         specifier: catalog:2026-08-27-stable
         version: 7.0.2
-
-  packages/lint:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:2026-08-27-stable
-        version: 26.4.1
-      '@typescript-eslint/parser':
-        specifier: ^8.72.0
-        version: 8.72.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/utils':
-        specifier: ^8.72.0
-        version: 8.72.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      eslint:
-        specifier: ^9.39.5
-        version: 9.39.5(jiti@2.7.0)(supports-color@10.2.2)
-      oxlint:
-        specifier: 1.80.0
-        version: 1.80.0
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
 
   packages/tokens:
     devDependencies:
@@ -337,6 +316,27 @@ importers:
       vite:
         specifier: catalog:2026-08-27-stable
         version: 8.2.2(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+
+  packages/ui-lint:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:2026-08-27-stable
+        version: 26.4.1
+      '@typescript-eslint/parser':
+        specifier: ^8.72.0
+        version: 8.72.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/utils':
+        specifier: ^8.72.0
+        version: 8.72.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      eslint:
+        specifier: ^9.39.5
+        version: 9.39.5(jiti@2.7.0)(supports-color@10.2.2)
+      oxlint:
+        specifier: 1.80.0
+        version: 1.80.0
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
 
 packages:
 

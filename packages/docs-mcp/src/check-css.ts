@@ -2,7 +2,7 @@ import {
   checkDeclarations,
   type Declaration,
   type UnreviewedDeclaration,
-} from "@bolerish/lint/declarations";
+} from "@bolerish/ui-lint/declarations";
 import postcss, { CssSyntaxError } from "postcss";
 
 const limitations = [

@@ -245,8 +245,8 @@ test("stdio tools find and return bundled references outside the checkout", asyn
     );
     assert.equal(result.coverage.checked, 3);
     assert.equal(
-      result.packages["@bolerish/lint"],
-      JSON.parse(await readFile(new URL("../../lint/package.json", import.meta.url), "utf8"))
+      result.packages["@bolerish/ui-lint"],
+      JSON.parse(await readFile(new URL("../../ui-lint/package.json", import.meta.url), "utf8"))
         .version,
     );
     assert.ok(result.limitations.length > 0);

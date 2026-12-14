@@ -1,11 +1,11 @@
 # Package releases
 
 `@bolerish/ui` and `@bolerish/tokens` form one fixed release group. A change to
-one releases both at the same version. `@bolerish/lint` is versioned
+one releases both at the same version. `@bolerish/ui-lint` is versioned
 independently, as is `@bolerish/docs-mcp`. The documentation MCP bundles a
 build-time reference snapshot; rebuild it before preparing a release.
-`@bolerish/lint` replaces `@bolerish/eslint-plugin-ui`; the former
-package is not a compatibility alias. Docs, the local preview app and the root workspace are private
+`@bolerish/ui-lint` replaces `@bolerish/lint` and `@bolerish/eslint-plugin-ui`;
+neither former package is a compatibility alias. Docs, the local preview app and the root workspace are private
 applications, not npm releases.
 
 ## Record and review a release
@@ -27,7 +27,7 @@ Publish dispatches require a successful Verify run on the exact release commit. 
 plugin is released independently. Prepare a release checkout containing only
 its Changesets, run `pnpm version:packages`, then verify its tests and packed
 artifact before publishing
-with `pnpm --filter @bolerish/lint publish --access public`.
+with `pnpm --filter @bolerish/ui-lint publish --access public`.
 UI/tokens publication still requires explicit authorization. Docs previews the
 current workspace API and can be deployed independently.
 

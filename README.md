@@ -61,5 +61,5 @@ pnpm --filter @bolerish/ui test:browser
 pnpm build:docs
 ```
 
-[Local JSON preview](apps/preview/README.md) · [Docs development](docs/README.md) · [Lint package](packages/lint/README.md)
+[Local JSON preview](apps/preview/README.md) · [Docs development](docs/README.md) · [Lint package](packages/ui-lint/README.md)
 · [Release workflow](.changeset/README.md) · [Changelog](CHANGELOG.md)

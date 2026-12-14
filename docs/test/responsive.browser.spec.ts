@@ -149,7 +149,7 @@ for (const width of [320, 390, 768]) {
     expect(issues, JSON.stringify(issues, null, 2)).toEqual([]);
     await page.getByRole("tab", { name: "bun", exact: true }).click();
     await expect(page.getByRole("tabpanel", { name: "bun", exact: true })).toContainText(
-      "bun add --dev @bolerish/lint",
+      "bun add --dev @bolerish/ui-lint",
     );
     const table = page.getByRole("region", { name: "Documentation table" }).first();
     await table.scrollIntoViewIfNeeded();

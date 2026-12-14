@@ -4,9 +4,9 @@ import { LocaleContent } from "@/shared/model/locale";
 
 # Lint
 
-Use Foundations tokens when building custom UI alongside bolerish components. `@bolerish/lint` reports literal colors, typography, spacing and corner radii that bypass the shared theme and scales.
+Use Foundations tokens when building custom UI alongside bolerish components. `@bolerish/ui-lint` reports literal colors, typography, spacing and corner radii that bypass the shared theme and scales.
 
-Use `@bolerish/lint` for the current package. When upgrading from `@bolerish/eslint-plugin-ui`, update package imports and Oxlint specifiers; rule names remain `bolerish-ui/*`. The previous package is not a compatibility alias.
+Use `@bolerish/ui-lint` for the current package. When upgrading from `@bolerish/lint` or `@bolerish/eslint-plugin-ui`, update package imports and Oxlint specifiers; rule names remain `bolerish-ui/*`. The previous package is not a compatibility alias.
 
 ## Installation
 
@@ -18,9 +18,9 @@ Install the plugin as a development dependency. Node 22+ is required. The compil
 
 # 린트
 
-bolerish 컴포넌트와 함께 직접 UI를 만들 때도 Foundations 토큰을 사용하세요. `@bolerish/lint`는 공통 테마와 크기 체계를 벗어나는 색상·타이포그래피·간격·모서리의 직접 값을 진단합니다.
+bolerish 컴포넌트와 함께 직접 UI를 만들 때도 Foundations 토큰을 사용하세요. `@bolerish/ui-lint`는 공통 테마와 크기 체계를 벗어나는 색상·타이포그래피·간격·모서리의 직접 값을 진단합니다.
 
-현재 패키지는 `@bolerish/lint`입니다. `@bolerish/eslint-plugin-ui`에서 올릴 때는 패키지 가져오기와 Oxlint specifier를 바꾸고 `bolerish-ui/*` 규칙 이름은 유지하세요. 이전 패키지는 호환 별칭이 아닙니다.
+현재 패키지는 `@bolerish/ui-lint`입니다. `@bolerish/lint`나 `@bolerish/eslint-plugin-ui`에서 올릴 때는 패키지 가져오기와 Oxlint specifier를 바꾸고 `bolerish-ui/*` 규칙 이름은 유지하세요. 이전 패키지는 호환 별칭이 아닙니다.
 
 ## 설치
 
@@ -29,10 +29,10 @@ bolerish 컴포넌트와 함께 직접 UI를 만들 때도 Foundations 토큰을
 </LocaleContent>
 
 ```package-install
-npm install --save-dev @bolerish/lint
-pnpm add -D @bolerish/lint
-yarn add --dev @bolerish/lint
-bun add --dev @bolerish/lint
+npm install --save-dev @bolerish/ui-lint
+pnpm add -D @bolerish/ui-lint
+yarn add --dev @bolerish/ui-lint
+bun add --dev @bolerish/ui-lint
 ```
 
 <LocaleContent locale="en">
@@ -79,7 +79,7 @@ In an app with the plugin installed, enable the recommended warning rules. Confi
 
 ```js
 // eslint.config.js
-import bolerishUi from "@bolerish/lint";
+import bolerishUi from "@bolerish/ui-lint";
 
 export default [
   {
@@ -107,7 +107,7 @@ Register the same plugin in `.oxlintrc.json`:
 
 ```json
 {
-  "jsPlugins": [{ "name": "bolerish-ui", "specifier": "@bolerish/lint" }],
+  "jsPlugins": [{ "name": "bolerish-ui", "specifier": "@bolerish/ui-lint" }],
   "rules": {
     "bolerish-ui/color-tokens": "warn",
     "bolerish-ui/typography-tokens": "warn",
@@ -170,7 +170,7 @@ CSS 파일, 클래스 문자열, 다른 변수로 전달한 스타일 객체와 
 
 ## CSS and agent review
 
-ESLint/Oxlint rules inspect StyleX and JSX literals; they do not scan CSS files. The docs MCP provides `check_css` for supplied CSS blocks. It uses PostCSS and the shared `@bolerish/lint/declarations` API, which accepts parsed `{property, value, line, column}` records without runtime dependencies.
+ESLint/Oxlint rules inspect StyleX and JSX literals; they do not scan CSS files. The docs MCP provides `check_css` for supplied CSS blocks. It uses PostCSS and the shared `@bolerish/ui-lint/declarations` API, which accepts parsed `{property, value, line, column}` records without runtime dependencies.
 
 The result separates diagnostics, checked declarations, out-of-scope properties and unreviewed values. Variables, functions, custom-property definitions and token-bearing shorthands are not proven DS use. The MCP parser also marks descriptors and unsupported at-rules for review. Zero diagnostics and `coverage.complete` do not certify semantic roles, contrast, layout or rendered states. Necessary local rules need a specific reason and scope; a general “Site exceptions” comment is insufficient. See [MCP](/docs/mcp) for usage.
 
@@ -180,7 +180,7 @@ The result separates diagnostics, checked declarations, out-of-scope properties 
 
 ## CSS와 에이전트 검토
 
-ESLint/Oxlint 규칙은 StyleX·JSX의 리터럴을 검사하며 CSS 파일을 탐색하지 않습니다. 문서 MCP는 전달한 CSS 블록을 위한 `check_css`를 제공합니다. PostCSS와 공통 `@bolerish/lint/declarations` API를 사용하며, 이 API는 런타임 의존성 없이 파싱된 `{property, value, line, column}` 레코드를 받습니다.
+ESLint/Oxlint 규칙은 StyleX·JSX의 리터럴을 검사하며 CSS 파일을 탐색하지 않습니다. 문서 MCP는 전달한 CSS 블록을 위한 `check_css`를 제공합니다. PostCSS와 공통 `@bolerish/ui-lint/declarations` API를 사용하며, 이 API는 런타임 의존성 없이 파싱된 `{property, value, line, column}` 레코드를 받습니다.
 
 결과는 진단, 검사한 선언, 범위 밖 속성, 미검사 값을 구분합니다. 변수·함수·사용자 속성 정의·토큰 관련 축약 속성은 DS 사용을 입증하지 않습니다. MCP 파서는 디스크립터와 지원하지 않는 at-rule도 검토 대상으로 표시합니다. 진단이 없거나 `coverage.complete`여도 시맨틱 역할·대비·배치·실제 상태가 올바르다는 뜻은 아닙니다. 필요한 로컬 규칙은 구체적인 이유와 범위를 밝혀야 하며, 포괄적인 “Site exceptions” 주석만으로 충분하지 않습니다. 사용법은 [MCP](/docs/mcp)를 참고하세요.
 

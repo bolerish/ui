@@ -16,7 +16,7 @@ execFileSync(
 
 const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const packages: Record<string, string> = {};
-for (const name of ["ui", "tokens", "lint"]) {
+for (const name of ["ui", "tokens", "ui-lint"]) {
   const pkg = JSON.parse(await readFile(new URL(`packages/${name}/package.json`, root), "utf8"));
   packages[pkg.name] = pkg.version;
 }
