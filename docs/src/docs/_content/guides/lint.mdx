@@ -46,8 +46,9 @@ bun add --dev @bolerish/ui-lint
 | Gap, padding or margin                   | `spacingRoleVars` or `spacingVars`  | `bolerish-ui/spacing-tokens`    |
 | Border radius or a single corner radius  | `radiusVars`                        | `bolerish-ui/radius-tokens`     |
 | Token definitions and `--*` values       | `oklch()`                           | `bolerish-ui/color-format`      |
+| A raw `<button>`, `<a>`, `<h2>`…         | The `@bolerish/ui` component        | `bolerish-ui/prefer-components` |
 
-Rules inspect literal values in imported `stylex.create()` calls and JSX `style` objects, including nested states and conditional values. Color shorthands (`background`, `border*`, `outline`, `boxShadow`, `textShadow`) are checked for color literals only, so widths and styles stay free. `color-format` checks `stylex.defineVars`, `createTheme` and `--*` values, where colors are authored. Diagnostics explain which token family to use for the property. Choose the semantic role for your content; the plugin does not choose one exact token or autofix it.
+Rules inspect literal values in imported `stylex.create()` calls and JSX `style` objects, including nested states and conditional values. Color shorthands (`background`, `border*`, `outline`, `boxShadow`, `textShadow`) are checked for color literals only, so widths and styles stay free. `prefer-components` reports unstyled raw elements that `@bolerish/ui` ships; an element with `style`, `className` or `stylex.props` is left alone. `color-format` checks `stylex.defineVars`, `createTheme` and `--*` values, where colors are authored. Diagnostics explain which token family to use for the property. Choose the semantic role for your content; the plugin does not choose one exact token or autofix it.
 
 For example, use `colorVars.fgPrimary` for primary text and `spacingRoleVars.fieldGap` between fields, rather than `color: "oklch(32.109251% 0 0)"` and `gap: 13`.
 
@@ -61,15 +62,16 @@ In an app with the plugin installed, enable the recommended warning rules. Confi
 
 ## 규칙
 
-| 지정하려는 값               | 사용할 토큰                       | 규칙                            |
-| --------------------------- | --------------------------------- | ------------------------------- |
-| 텍스트·배경·테두리 색상     | `colorVars.fg*`, `bg*`, `stroke*` | `bolerish-ui/color-tokens`      |
-| 글꼴 크기·굵기·종류·줄 높이 | 해당 역할의 `typo` 토큰           | `bolerish-ui/typography-tokens` |
-| 간격·패딩·마진              | `spacingRoleVars`, `spacingVars`  | `bolerish-ui/spacing-tokens`    |
-| 모서리 반경·개별 모서리     | `radiusVars`                      | `bolerish-ui/radius-tokens`     |
-| 토큰 정의·`--*` 값          | `oklch()`                         | `bolerish-ui/color-format`      |
+| 지정하려는 값                   | 사용할 토큰                       | 규칙                            |
+| ------------------------------- | --------------------------------- | ------------------------------- |
+| 텍스트·배경·테두리 색상         | `colorVars.fg*`, `bg*`, `stroke*` | `bolerish-ui/color-tokens`      |
+| 글꼴 크기·굵기·종류·줄 높이     | 해당 역할의 `typo` 토큰           | `bolerish-ui/typography-tokens` |
+| 간격·패딩·마진                  | `spacingRoleVars`, `spacingVars`  | `bolerish-ui/spacing-tokens`    |
+| 모서리 반경·개별 모서리         | `radiusVars`                      | `bolerish-ui/radius-tokens`     |
+| 토큰 정의·`--*` 값              | `oklch()`                         | `bolerish-ui/color-format`      |
+| 원시 `<button>`·`<a>`·`<h2>` 등 | 해당하는 `@bolerish/ui` 컴포넌트  | `bolerish-ui/prefer-components` |
 
-가져온 `stylex.create()` 호출과 JSX `style` 객체의 직접 값을 검사하며, 중첩된 상태와 조건부 값도 포함합니다. 색상 단축 속성(`background`, `border*`, `outline`, `boxShadow`, `textShadow`)은 색상 리터럴만 검사하므로 굵기와 스타일은 자유롭게 쓸 수 있습니다. `color-format`은 색을 작성하는 `stylex.defineVars`, `createTheme`, `--*` 값을 검사합니다. 진단은 속성에 맞는 토큰 계열을 안내합니다. 실제 콘텐츠에 맞는 의미 역할은 직접 선택해야 합니다. 플러그인이 정확한 토큰 하나를 고르거나 자동으로 수정하지는 않습니다.
+가져온 `stylex.create()` 호출과 JSX `style` 객체의 직접 값을 검사하며, 중첩된 상태와 조건부 값도 포함합니다. 색상 단축 속성(`background`, `border*`, `outline`, `boxShadow`, `textShadow`)은 색상 리터럴만 검사하므로 굵기와 스타일은 자유롭게 쓸 수 있습니다. `prefer-components`는 `@bolerish/ui`가 제공하는 원시 요소 중 스타일이 없는 것만 진단하며, `style`·`className`·`stylex.props`가 있는 요소는 건너뜁니다. `color-format`은 색을 작성하는 `stylex.defineVars`, `createTheme`, `--*` 값을 검사합니다. 진단은 속성에 맞는 토큰 계열을 안내합니다. 실제 콘텐츠에 맞는 의미 역할은 직접 선택해야 합니다. 플러그인이 정확한 토큰 하나를 고르거나 자동으로 수정하지는 않습니다.
 
 예를 들어 기본 본문 색상은 `colorVars.fgPrimary`, 필드 사이 간격은 `spacingRoleVars.fieldGap`을 사용하세요. `color: "oklch(32.109251% 0 0)"`, `gap: 13`처럼 직접 지정하면 진단합니다.
 
@@ -115,7 +117,8 @@ Register the same plugin in `.oxlintrc.json`:
     "bolerish-ui/typography-tokens": "warn",
     "bolerish-ui/spacing-tokens": "warn",
     "bolerish-ui/radius-tokens": "warn",
-    "bolerish-ui/color-format": "warn"
+    "bolerish-ui/color-format": "warn",
+    "bolerish-ui/prefer-components": "warn"
   }
 }
 ```

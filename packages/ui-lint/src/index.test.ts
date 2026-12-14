@@ -536,6 +536,7 @@ test("prefer-components skips elements that carry their own styling", () => {
         <p style={{ margin: 0 }}>Note</p>
         <button type="button" {...rest}>Plain spread</button>
         <h2>Title</h2>
+        <p class="note">Class attribute</p>
       </>;`,
       components,
     ).map((message) => [message.line, message.message]),

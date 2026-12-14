@@ -245,3 +245,42 @@ test("Oxlint reports raw elements with the replacing component and honors disabl
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test("workspace configuration rejects raw elements in apps but not in the UI package", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "bolerish-workspace-components-"));
+  try {
+    const settings = JSON.parse(
+      await readFile(new URL("../../../.oxlintrc.json", import.meta.url), "utf8"),
+    );
+    settings.jsPlugins[0].specifier = fileURLToPath(new URL("../dist/index.js", import.meta.url));
+    await writeFile(join(directory, ".oxlintrc.json"), JSON.stringify(settings));
+    const binary = fileURLToPath(new URL("../node_modules/.bin/oxlint", import.meta.url));
+    for (const [path, expected] of [
+      ["docs/src/probe.tsx", 1],
+      ["apps/preview/src/probe.tsx", 1],
+      ["packages/ui/src/probe.tsx", 0],
+    ] as const) {
+      const fixture = join(directory, path);
+      await mkdir(join(fixture, ".."), { recursive: true });
+      await writeFile(fixture, 'export const Probe = () => <button type="button">Save</button>;');
+      let result: { stdout: string; code?: number };
+      try {
+        result = await execFile(binary, ["--format", "json", path], { cwd: directory });
+      } catch (error) {
+        result = error as { stdout: string; code: number };
+      }
+      const output = JSON.parse(result.stdout);
+      assert.equal(
+        output.diagnostics.filter(
+          (entry: { message: string; severity: string }) =>
+            entry.message.startsWith("Use <Button>") && entry.severity === "error",
+        ).length,
+        expected,
+        path,
+      );
+      assert.equal(result.code ?? 0, expected, `${path} exit code`);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

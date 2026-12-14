@@ -42,7 +42,9 @@ reports hex, `rgb()`, `hsl()`, `lab()`, `lch()`, `hwb()` and named colors;
 not for a package that generates the palette itself.
 
 `prefer-components` reports lowercase JSX elements that `@bolerish/ui` already
-ships and names the component to import:
+ships and names the component to import. An element with its own styling
+(`style`, `className`, `class` or a spread of a call such as
+`{...stylex.props(styles.row)}`) is deliberate composition and is skipped:
 
 | Element                   | Component                  |
 | ------------------------- | -------------------------- |
