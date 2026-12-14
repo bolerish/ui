@@ -5,6 +5,7 @@ export type Policy = {
   foundation: string;
   tokens: string;
   properties: readonly string[];
+  shorthandProperties?: readonly string[];
   keywords: readonly string[];
   allowZero?: boolean;
   recommendations?: Readonly<Record<string, string>>;

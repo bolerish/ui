@@ -75,6 +75,10 @@ and review them again. `pnpm palette:check` checks generated values against the
 source, and `pnpm test:tokens` checks conversion and contrast. Consumers receive
 generated tokens that browsers resolve without JavaScript color conversion.
 
+Colors an app defines itself follow the same rule. In `stylex.defineVars`, `createTheme` and
+custom properties (`--*`), write OKLCH. A raw hex, `rgb()` or `hsl()` value there is read
+through `var()` later and bypasses the token checks. `bolerish-ui/color-format` reports it.
+
 ## Content backgrounds
 
 Use colors derived from content, such as album artwork, in an app-owned background gradient.

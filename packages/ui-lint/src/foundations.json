@@ -23,6 +23,24 @@
       "fill",
       "stroke"
     ],
+    "shorthandProperties": [
+      "background",
+      "border",
+      "borderTop",
+      "borderRight",
+      "borderBottom",
+      "borderLeft",
+      "borderBlock",
+      "borderInline",
+      "borderBlockStart",
+      "borderBlockEnd",
+      "borderInlineStart",
+      "borderInlineEnd",
+      "outline",
+      "columnRule",
+      "boxShadow",
+      "textShadow"
+    ],
     "keywords": [
       "transparent",
       "currentcolor",

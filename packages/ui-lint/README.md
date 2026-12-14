@@ -28,10 +28,17 @@ No StyleX compiler or UI runtime is required to load the rules.
 | `bolerish-ui/typography-tokens` | `typo` for font size, weight, family and line height             |
 | `bolerish-ui/spacing-tokens`    | `spacingRoleVars` or `spacingVars` for gaps, padding and margins |
 | `bolerish-ui/radius-tokens`     | `radiusVars` for border radius and individual corner radii       |
+| `bolerish-ui/color-format`      | `oklch()` in token definitions and `--*` custom properties       |
 
 Rules inspect literal values in imported `stylex.create()` and JSX inline
 styles, including nested states and conditionals. Diagnostics name the matching
 token family; they do not choose a semantic role or autofix values.
+`color-tokens` also reads color shorthands (`background`, `border*`, `outline`,
+`boxShadow`, `textShadow`) and reports only their color literals. `color-format`
+reads `stylex.defineVars`, `createTheme`, `defineConsts` and `--*` values and
+reports hex, `rgb()`, `hsl()`, `lab()`, `lch()`, `hwb()` and named colors;
+`oklch()`, `var()` and `color-mix()` over `oklch()` pass. Enable it for apps,
+not for a package that generates the palette itself.
 
 ## ESLint
 
@@ -59,7 +66,8 @@ Configure the app's TypeScript/JSX parser separately. Use `configs.color`,
     "bolerish-ui/color-tokens": "warn",
     "bolerish-ui/typography-tokens": "warn",
     "bolerish-ui/spacing-tokens": "warn",
-    "bolerish-ui/radius-tokens": "warn"
+    "bolerish-ui/radius-tokens": "warn",
+    "bolerish-ui/color-format": "warn"
   }
 }
 ```
@@ -78,7 +86,7 @@ is alpha; compatibility is tested with ESLint 9.39 and Oxlint 1.80.
 ## Boundaries
 
 The ESLint/Oxlint rules do not analyze CSS files, class strings, referenced objects,
-CommonJS or shorthand object properties. Variables/expressions do not prove token use. Positive relative
+CommonJS or JavaScript shorthand object properties (`{ color }`). Variables/expressions do not prove token use. Positive relative
 `em` typography/margins/gaps and unitless line heights are permitted; padding has
 no relative-unit allowance. Zero spacing and zero radius (square corners) are permitted. Width, height, contrast and semantic role need review.
 
