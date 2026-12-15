@@ -1,3 +1,4 @@
+/* oxlint-disable bolerish-ui/prefer-components -- Markdown renderers style each HTML element with the document typography; component styles would conflict. */
 import "./props-table.css";
 import {
   colorVars,

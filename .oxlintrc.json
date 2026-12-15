@@ -39,6 +39,12 @@
         "bolerish-ui/radius-tokens": "error",
         "bolerish-ui/color-format": "error"
       }
+    },
+    {
+      "files": ["docs/src/**/*.{ts,tsx}", "apps/preview/src/**/*.{ts,tsx}"],
+      "rules": {
+        "bolerish-ui/prefer-components": "error"
+      }
     }
   ]
 }

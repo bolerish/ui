@@ -10,6 +10,8 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@bolerish/ui/drawer";
+import { Heading } from "@bolerish/ui/heading";
+import { Paragraph } from "@bolerish/ui/paragraph";
 import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 
@@ -31,8 +33,8 @@ export default function PushContent() {
     /* @example-start */
     <Drawer open={open} onOpenChange={setOpen} swipeDirection="left">
       <section aria-label="Projects" {...stylex.props(open && styles.shifted)}>
-        <h2>Projects</h2>
-        <p>Make room for the panel on wide screens.</p>
+        <Heading level={2}>Projects</Heading>
+        <Paragraph>Make room for the panel on wide screens.</Paragraph>
         <DrawerTrigger render={<Button variant="outline">Open filters</Button>} />
       </section>
       <DrawerContent>

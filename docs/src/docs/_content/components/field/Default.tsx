@@ -11,12 +11,15 @@ import {
   FieldTitle,
 } from "@bolerish/ui/field";
 import { Input } from "@bolerish/ui/input";
+import { Paragraph } from "@bolerish/ui/paragraph";
 export default function Default() {
   return (
     /* @example-start */
     <FieldSet>
       <FieldLegend>Payment details</FieldLegend>
-      <p>Payment details are encrypted and handled securely.</p>
+      <Paragraph variant="description">
+        Payment details are encrypted and handled securely.
+      </Paragraph>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="cardholder">Cardholder name</FieldLabel>

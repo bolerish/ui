@@ -457,3 +457,92 @@ test("color-format ignores ordinary declarations and unrelated calls", () => {
     [],
   );
 });
+
+const components = plugin.configs.components.rules;
+const use = (component: string, element: string) =>
+  `Use ${component} from @bolerish/ui instead of a raw <${element}>.`;
+
+test("prefer-components names the @bolerish/ui component to import instead of a raw element", () => {
+  const messages = lint('const view = <button type="button">Save</button>;', components);
+  assert.deepEqual(
+    messages.map(({ ruleId, severity, message, fix }) => ({ ruleId, severity, message, fix })),
+    [
+      {
+        ruleId: "bolerish-ui/prefer-components",
+        severity: 1,
+        message: use("<Button>", "button"),
+        fix: undefined,
+      },
+    ],
+  );
+  assert.deepEqual(
+    lint("const view = <><select /><h3 /><a href='/' /></>;", components).map((m) => m.message),
+    [use("<NativeSelect> or <Select>", "select"), use("<Heading>", "h3"), use("<Link>", "a")],
+  );
+});
+
+test("prefer-components maps static input types to their dedicated components", () => {
+  for (const [element, message] of [
+    ["<input />", use("<Input>", "input")],
+    ['<input type="email" />', use("<Input>", "input")],
+    ["<input type={kind} />", use("<Input>", "input")],
+    ['<input type="checkbox" />', use("<Checkbox>", 'input type="checkbox"')],
+    ['<input type={"radio"} />', use("<RadioGroup>", 'input type="radio"')],
+    ['<input type="RANGE" />', use("<Slider>", 'input type="range"')],
+  ])
+    assert.deepEqual(
+      lint(`const view = ${element};`, components).map((m) => m.message),
+      [message],
+      element,
+    );
+  assert.deepEqual(lint('const view = <input type="hidden" name="id" />;', components), []);
+});
+
+test("prefer-components ignores unmapped elements, components and render targets", () => {
+  assert.deepEqual(
+    lint(
+      `import { Button, Input } from "@bolerish/ui";
+      const view = <div>
+        <span /><ul><li /></ul><constructor /><motion.button /><svg:a />
+        <Button render={<a href="/docs" />}>Docs</Button>
+        <Input /><Button>Save</Button>
+      </div>;`,
+      components,
+    ),
+    [],
+  );
+});
+
+test("prefer-components is in the recommended preset and honors rule-specific disable comments", () => {
+  assert.equal(plugin.configs.recommended.rules["bolerish-ui/prefer-components"], "warn");
+  assert.deepEqual(
+    lint(
+      `const view = <>
+        {/* eslint-disable-next-line bolerish-ui/prefer-components -- demonstrates raw states */}
+        <button />
+        <button />
+      </>;`,
+    ).map((message) => [message.ruleId, message.line]),
+    [["bolerish-ui/prefer-components", 4]],
+  );
+});
+
+test("prefer-components skips elements that carry their own styling", () => {
+  assert.deepEqual(
+    lint(
+      `const view = <>
+        <button type="button" {...stylex.props(styles.row)}>Row</button>
+        <a href="/x" className="nav">Nav</a>
+        <p style={{ margin: 0 }}>Note</p>
+        <button type="button" {...rest}>Plain spread</button>
+        <h2>Title</h2>
+        <p class="note">Class attribute</p>
+      </>;`,
+      components,
+    ).map((message) => [message.line, message.message]),
+    [
+      [5, use("<Button>", "button")],
+      [6, use("<Heading>", "h2")],
+    ],
+  );
+});

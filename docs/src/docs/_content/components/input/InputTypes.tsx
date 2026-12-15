@@ -1,5 +1,6 @@
 import { sizeVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { Input } from "@bolerish/ui/input";
+import { Label } from "@bolerish/ui/label";
 import * as stylex from "@stylexjs/stylex";
 
 /* @example-start */
@@ -40,14 +41,14 @@ export default function InputTypes() {
     <div {...stylex.props(layout.preview, layout.column)}>
       <div {...stylex.props(layout.stack, layout.formWidth)}>
         {/* @example-start */}
-        <label htmlFor="input-email" {...stylex.props(layout.field)}>
-          Email
+        <div {...stylex.props(layout.field)}>
+          <Label htmlFor="input-email">Email</Label>
           <Input id="input-email" type="email" placeholder="hello@example.com" />
-        </label>
-        <label htmlFor="input-password" {...stylex.props(layout.field)}>
-          Password
+        </div>
+        <div {...stylex.props(layout.field)}>
+          <Label htmlFor="input-password">Password</Label>
           <Input id="input-password" type="password" defaultValue="password" />
-        </label>
+        </div>
         {/* @example-end */}
       </div>
     </div>

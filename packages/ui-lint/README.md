@@ -22,15 +22,16 @@ No StyleX compiler or UI runtime is required to load the rules.
 
 ## Rules
 
-| Rule                            | Use when setting                                                 |
+| Rule                            | Guidance                                                         |
 | ------------------------------- | ---------------------------------------------------------------- |
 | `bolerish-ui/color-tokens`      | `colorVars` for text, background and border colors               |
 | `bolerish-ui/typography-tokens` | `typo` for font size, weight, family and line height             |
 | `bolerish-ui/spacing-tokens`    | `spacingRoleVars` or `spacingVars` for gaps, padding and margins |
 | `bolerish-ui/radius-tokens`     | `radiusVars` for border radius and individual corner radii       |
 | `bolerish-ui/color-format`      | `oklch()` in token definitions and `--*` custom properties       |
+| `bolerish-ui/prefer-components` | `@bolerish/ui` components instead of the raw elements they wrap  |
 
-Rules inspect literal values in imported `stylex.create()` and JSX inline
+Token rules inspect literal values in imported `stylex.create()` and JSX inline
 styles, including nested states and conditionals. Diagnostics name the matching
 token family; they do not choose a semantic role or autofix values.
 `color-tokens` also reads color shorthands (`background`, `border*`, `outline`,
@@ -39,6 +40,34 @@ reads `stylex.defineVars`, `createTheme`, `defineConsts` and `--*` values and
 reports hex, `rgb()`, `hsl()`, `lab()`, `lch()`, `hwb()` and named colors;
 `oklch()`, `var()` and `color-mix()` over `oklch()` pass. Enable it for apps,
 not for a package that generates the palette itself.
+
+`prefer-components` reports lowercase JSX elements that `@bolerish/ui` already
+ships and names the component to import. An element with its own styling
+(`style`, `className`, `class` or a spread of a call such as
+`{...stylex.props(styles.row)}`) is deliberate composition and is skipped:
+
+| Element                   | Component                  |
+| ------------------------- | -------------------------- |
+| `<button>`                | `Button`                   |
+| `<input>`                 | `Input`                    |
+| `<input type="checkbox">` | `Checkbox`                 |
+| `<input type="radio">`    | `RadioGroup`               |
+| `<input type="range">`    | `Slider`                   |
+| `<textarea>`              | `Textarea`                 |
+| `<select>`                | `NativeSelect` or `Select` |
+| `<a>`                     | `Link`                     |
+| `<label>`                 | `Label`                    |
+| `<hr>`                    | `Separator`                |
+| `<kbd>`                   | `Kbd`                      |
+| `<h1>` to `<h6>`          | `Heading`                  |
+| `<p>`                     | `Paragraph`                |
+| `<table>`                 | `Table`                    |
+| `<progress>`              | `Progress`                 |
+
+A dynamic `type` is reported as `Input`. Hidden inputs and elements passed to a
+component's `render` prop, such as `<Button render={<a href="/docs" />}>`, are
+not reported. The rule has no autofix because each component's props and
+styles differ from the raw element's.
 
 ## ESLint
 
@@ -54,7 +83,7 @@ export default [
 ```
 
 Configure the app's TypeScript/JSX parser separately. Use `configs.color`,
-`configs.typography`, `configs.spacing` or `configs.radius` for one group. Override rule IDs with
+`configs.typography`, `configs.spacing`, `configs.radius` or `configs.components` for one group. Override rule IDs with
 `off`, `warn` or `error` for narrower scopes.
 
 ## Oxlint
@@ -67,7 +96,8 @@ Configure the app's TypeScript/JSX parser separately. Use `configs.color`,
     "bolerish-ui/typography-tokens": "warn",
     "bolerish-ui/spacing-tokens": "warn",
     "bolerish-ui/radius-tokens": "warn",
-    "bolerish-ui/color-format": "warn"
+    "bolerish-ui/color-format": "warn",
+    "bolerish-ui/prefer-components": "warn"
   }
 }
 ```

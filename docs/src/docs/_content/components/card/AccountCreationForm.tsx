@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@bolerish/ui/card";
 import { Input } from "@bolerish/ui/input";
+import { Label } from "@bolerish/ui/label";
 import * as stylex from "@stylexjs/stylex";
 
 /* @example-start */
@@ -48,14 +49,14 @@ export default function AccountCreationForm() {
         </CardHeader>
         <CardContent>
           <form {...stylex.props(layout.stack)}>
-            <label htmlFor="account-name" {...stylex.props(layout.field)}>
-              Name
+            <div {...stylex.props(layout.field)}>
+              <Label htmlFor="account-name">Name</Label>
               <Input id="account-name" placeholder="Jordan Lee" />
-            </label>
-            <label htmlFor="account-email" {...stylex.props(layout.field)}>
-              Email
+            </div>
+            <div {...stylex.props(layout.field)}>
+              <Label htmlFor="account-email">Email</Label>
               <Input id="account-email" type="email" placeholder="hello@example.com" />
-            </label>
+            </div>
           </form>
         </CardContent>
         <CardFooter>

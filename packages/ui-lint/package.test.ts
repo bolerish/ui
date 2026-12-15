@@ -53,6 +53,7 @@ test("the packed plugin loads outside the workspace without a TS loader or runti
       "spacing-tokens",
       "radius-tokens",
       "color-format",
+      "prefer-components",
     ]);
     assert.deepEqual(result.groups, ["color", "typography", "spacing", "radius"]);
     const manifest = JSON.parse(await readFile(join(target, "package.json"), "utf8"));

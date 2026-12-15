@@ -4,7 +4,7 @@ import type { ESLint, Rule } from "eslint";
 import { colorLiterals } from "./color-literals.js";
 import { isAllowedLiteral, policies, type Group, type Policy } from "./token-policy.js";
 
-type Preset = Group | "recommended";
+type Preset = Group | "components" | "recommended";
 type PresetConfig = {
   name: string;
   plugins: Record<string, Omit<ESLint.Plugin, "configs">>;
@@ -247,29 +247,133 @@ function createColorFormatRule(): Rule.RuleModule {
   return rule as unknown as Rule.RuleModule;
 }
 
+const componentsByElement: Record<string, readonly string[]> = {
+  button: ["Button"],
+  input: ["Input"],
+  'input type="checkbox"': ["Checkbox"],
+  'input type="radio"': ["RadioGroup"],
+  'input type="range"': ["Slider"],
+  'input type="hidden"': [],
+  textarea: ["Textarea"],
+  select: ["NativeSelect", "Select"],
+  a: ["Link"],
+  label: ["Label"],
+  hr: ["Separator"],
+  kbd: ["Kbd"],
+  h1: ["Heading"],
+  h2: ["Heading"],
+  h3: ["Heading"],
+  h4: ["Heading"],
+  h5: ["Heading"],
+  h6: ["Heading"],
+  p: ["Paragraph"],
+  table: ["Table"],
+  progress: ["Progress"],
+};
+
+function staticAttribute(node: TSESTree.JSXOpeningElement, name: string): string | null {
+  for (const attribute of node.attributes) {
+    if (
+      attribute.type !== "JSXAttribute" ||
+      attribute.name.type !== "JSXIdentifier" ||
+      attribute.name.name !== name
+    )
+      continue;
+    const value =
+      attribute.value?.type === "JSXExpressionContainer"
+        ? attribute.value.expression
+        : attribute.value;
+    return value?.type === "Literal" && typeof value.value === "string" ? value.value : null;
+  }
+  return null;
+}
+
+/**
+ * An element that carries its own styling is deliberate composition, not a forgotten component.
+ * Spreads of a call (`{...stylex.props(styles.row)}`) count; plain prop spreads do not.
+ */
+function hasOwnStyling(node: TSESTree.JSXOpeningElement): boolean {
+  return node.attributes.some((attribute) =>
+    attribute.type === "JSXSpreadAttribute"
+      ? attribute.argument.type === "CallExpression"
+      : attribute.name.type === "JSXIdentifier" &&
+        ["style", "className", "class"].includes(attribute.name.name),
+  );
+}
+
+function isRenderTarget(node: TSESTree.JSXOpeningElement): boolean {
+  const attribute = node.parent.parent?.parent;
+  return (
+    attribute?.type === "JSXAttribute" &&
+    attribute.name.type === "JSXIdentifier" &&
+    attribute.name.name === "render"
+  );
+}
+
+const preferComponents: TSESLint.RuleModule<"component", []> = {
+  meta: {
+    type: "suggestion",
+    docs: {
+      description: "Use @bolerish/ui components instead of raw elements they already implement",
+      url: "https://github.com/myjeong19/bolerish-ui/blob/main/packages/ui-lint/README.md#rules",
+    },
+    schema: [],
+    messages: {
+      component: "Use {{components}} from @bolerish/ui instead of a raw <{{element}}>.",
+    },
+  },
+  defaultOptions: [],
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        if (node.name.type !== "JSXIdentifier" || isRenderTarget(node) || hasOwnStyling(node))
+          return;
+        const type = node.name.name === "input" ? staticAttribute(node, "type") : null;
+        const element = [type && `input type="${type.toLowerCase()}"`, node.name.name].find(
+          (key) => key && Object.hasOwn(componentsByElement, key),
+        );
+        if (!element || componentsByElement[element].length === 0) return;
+        const components = componentsByElement[element];
+        context.report({
+          node: node.name,
+          messageId: "component",
+          data: {
+            components: components.map((component) => `<${component}>`).join(" or "),
+            element,
+          },
+        });
+      },
+    };
+  },
+};
+
 const groups: Group[] = ["color", "typography", "spacing", "radius"];
+const rules: Record<string, Rule.RuleModule> = {
+  ...Object.fromEntries(
+    groups.map((group) => [`${group}-tokens`, createTokenRule(group, policies[group])]),
+  ),
+  "color-format": createColorFormatRule(),
+  // The engines share a runtime API; their JS/TS AST context types differ.
+  "prefer-components": preferComponents as unknown as Rule.RuleModule,
+};
+const presets: Record<Preset, string[]> = {
+  recommended: Object.keys(rules),
+  color: ["color-tokens", "color-format"],
+  typography: ["typography-tokens"],
+  spacing: ["spacing-tokens"],
+  radius: ["radius-tokens"],
+  components: ["prefer-components"],
+};
 const plugin = {
   meta: { name: "@bolerish/ui-lint" },
-  rules: Object.fromEntries([
-    ...groups.map((group) => [`${group}-tokens`, createTokenRule(group, policies[group])]),
-    ["color-format", createColorFormatRule()],
-  ]),
+  rules,
   configs: {} as Record<Preset, PresetConfig>,
 };
-for (const group of ["recommended", ...groups] as const) {
-  plugin.configs[group] = {
-    name: `bolerish-ui/${group}`,
+for (const [preset, names] of Object.entries(presets) as [Preset, string[]][]) {
+  plugin.configs[preset] = {
+    name: `bolerish-ui/${preset}`,
     plugins: { "bolerish-ui": plugin },
-    rules: Object.fromEntries(
-      Object.keys(plugin.rules)
-        .filter(
-          (name) =>
-            group === "recommended" ||
-            name === `${group}-tokens` ||
-            (group === "color" && name === "color-format"),
-        )
-        .map((name) => [`bolerish-ui/${name}`, "warn"] as const),
-    ),
+    rules: Object.fromEntries(names.map((name) => [`bolerish-ui/${name}`, "warn"] as const)),
   };
 }
 export default plugin;
