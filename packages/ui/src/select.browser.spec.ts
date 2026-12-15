@@ -29,7 +29,9 @@ test("Select supports keyboard choice and restores trigger focus", async ({ page
   await expect(trigger).toBeFocused();
   await expect(trigger).not.toContainText("Choose framework");
   await trigger.click();
+  await expect(page.getByRole("listbox")).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toBeHidden();
   await expect(trigger).toBeFocused();
 });
 test("Select highlights remain visible in forced colors", async ({ page }) => {
