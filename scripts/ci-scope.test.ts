@@ -11,7 +11,7 @@ import { browserScope } from "./ci-scope.ts";
 test("docs and lint changes omit only UI browsers; shared and unknown changes run both", () => {
   for (const file of [
     "docs/src/page.mdx",
-    "packages/lint/src/index.ts",
+    "packages/ui-lint/src/index.ts",
     "packages/docs-mcp/src/index.ts",
   ]) {
     assert.deepEqual(browserScope([file]), { ui: false, docs: true, routes: [] });

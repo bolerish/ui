@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 // TypeScript 7's native package does not expose the compiler API.
 const lintRequire = createRequire(
-  new URL("../../../../packages/lint/package.json", import.meta.url),
+  new URL("../../../../packages/ui-lint/package.json", import.meta.url),
 );
 const parserRequire = createRequire(lintRequire.resolve("@typescript-eslint/parser"));
 const ts = parserRequire("typescript");

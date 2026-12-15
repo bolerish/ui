@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 
-const lintRequire = createRequire(new URL("../../packages/lint/package.json", import.meta.url));
+const lintRequire = createRequire(new URL("../../packages/ui-lint/package.json", import.meta.url));
 const parserRequire = createRequire(lintRequire.resolve("@typescript-eslint/parser"));
 const ts = parserRequire("typescript");
 

@@ -22,7 +22,7 @@ export function browserScope(files: readonly string[]) {
     else allRoutes = true;
     if (file.startsWith("docs/") && /\.mdx?$/.test(file)) {
       docs = true;
-    } else if (file.startsWith("packages/lint/") || file.startsWith("packages/docs-mcp/")) {
+    } else if (file.startsWith("packages/ui-lint/") || file.startsWith("packages/docs-mcp/")) {
       // Docs consume the shared CSS diagnostics and agent references.
       docs = true;
     } else {

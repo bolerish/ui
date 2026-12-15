@@ -16,6 +16,22 @@ function propertyName(node: TSESTree.Property): string | null {
   return node.key.type === "Literal" && typeof node.key.value === "string" ? node.key.value : null;
 }
 
+// StyleX conditions nest under the CSS property: default, ":hover", "@media ..." or a
+// computed constant. Any other key (a style name such as `fill`, or a different
+// property such as `minHeight`) ends the property context.
+const conditionKey = /^(?:default$|[:@])/;
+
+function styleProperty(node: TSESTree.Property, properties: ReadonlySet<string>): string | null {
+  for (let current = node; ;) {
+    const key = propertyName(current);
+    if (key !== null && properties.has(key)) return key;
+    if (key !== null && !conditionKey.test(key)) return null;
+    const parent = current.parent?.parent;
+    if (parent?.type !== "Property") return null;
+    current = parent;
+  }
+}
+
 function isStylexImport(
   identifier: TSESTree.Identifier,
   sourceCode: TSESLint.SourceCode,
@@ -126,24 +142,8 @@ function createTokenRule(group: Group, policy: Policy): Rule.RuleModule {
     create(context) {
       return {
         Property(node) {
-          let property = propertyName(node);
-          if (property === null || !properties.has(property)) {
-            // StyleX conditional values keep the CSS property on an ancestor.
-            for (
-              let parent = node.parent;
-              parent?.type === "ObjectExpression" && parent.parent?.type === "Property";
-              parent = parent.parent.parent
-            ) {
-              property = propertyName(parent.parent);
-              if (property !== null && properties.has(property)) break;
-            }
-          }
-          if (
-            property === null ||
-            !properties.has(property) ||
-            !isStyleProperty(node, context.sourceCode)
-          )
-            return;
+          const property = styleProperty(node, properties);
+          if (property === null || !isStyleProperty(node, context.sourceCode)) return;
           for (const literal of literalValues(node.value)) {
             const value = String(literal.value).trim().toLowerCase();
             if (isAllowedLiteral(group, property, value)) continue;
@@ -168,7 +168,7 @@ function createTokenRule(group: Group, policy: Policy): Rule.RuleModule {
 
 const groups: Group[] = ["color", "typography", "spacing", "radius"];
 const plugin = {
-  meta: { name: "@bolerish/lint" },
+  meta: { name: "@bolerish/ui-lint" },
   rules: Object.fromEntries(
     groups.map((group) => [`${group}-tokens`, createTokenRule(group, policies[group])]),
   ),

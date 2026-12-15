@@ -1,8 +1,8 @@
-# @bolerish/lint
+# @bolerish/ui-lint
 
 Foundations diagnostics for custom React UI in ESLint and Oxlint.
-The package name is `@bolerish/lint`. Replace old `@bolerish/eslint-plugin-ui`
-package imports and Oxlint specifiers when migrating; `bolerish-ui/*`
+The package name is `@bolerish/ui-lint`. Replace old `@bolerish/lint` and
+`@bolerish/eslint-plugin-ui` package imports and Oxlint specifiers when migrating; `bolerish-ui/*`
 rule names and comment exceptions stay the same.
 
 Install as a development dependency. Node 22+ is required.
@@ -11,10 +11,10 @@ The plugin has no runtime dependencies and works independently of the UI package
 ## Setup
 
 ```sh
-npm install --save-dev @bolerish/lint
-pnpm add -D @bolerish/lint
-yarn add --dev @bolerish/lint
-bun add --dev @bolerish/lint
+npm install --save-dev @bolerish/ui-lint
+pnpm add -D @bolerish/ui-lint
+yarn add --dev @bolerish/ui-lint
+bun add --dev @bolerish/ui-lint
 ```
 
 Configure ESLint or Oxlint below. TypeScript/JSX parser setup belongs to the app.
@@ -36,7 +36,7 @@ token family; they do not choose a semantic role or autofix values.
 ## ESLint
 
 ```js
-import bolerishUi from "@bolerish/lint";
+import bolerishUi from "@bolerish/ui-lint";
 
 export default [
   {
@@ -54,7 +54,7 @@ Configure the app's TypeScript/JSX parser separately. Use `configs.color`,
 
 ```json
 {
-  "jsPlugins": [{ "name": "bolerish-ui", "specifier": "@bolerish/lint" }],
+  "jsPlugins": [{ "name": "bolerish-ui", "specifier": "@bolerish/ui-lint" }],
   "rules": {
     "bolerish-ui/color-tokens": "warn",
     "bolerish-ui/typography-tokens": "warn",
@@ -82,13 +82,13 @@ CommonJS or shorthand object properties. Variables/expressions do not prove toke
 `em` typography/margins/gaps and unitless line heights are permitted; padding has
 no relative-unit allowance. Zero spacing and zero radius (square corners) are permitted. Width, height, contrast and semantic role need review.
 
-`@bolerish/lint/foundations` exports the same property/token/allowed
+`@bolerish/ui-lint/foundations` exports the same property/token/allowed
 value metadata used by the rules. Only `dist/`, this README and package metadata
 are distributed. ESLint is an optional peer for configuration types.
 
 ## Parsed CSS declarations
 
-`@bolerish/lint/declarations` exports `checkDeclarations(records)` for parsed
+`@bolerish/ui-lint/declarations` exports `checkDeclarations(records)` for parsed
 `{property, value, line, column}` records. It shares the same Foundations metadata
 and allowed static-value policy as the JS rules, with CSS kebab-case support.
 It has no parser or runtime dependencies and does not read or change files.
@@ -107,8 +107,8 @@ to agents. ESLint/Oxlint does not automatically run that tool or scan CSS files.
 ## Development
 
 ```sh
-pnpm --filter @bolerish/lint typecheck
-pnpm --filter @bolerish/lint test
+pnpm --filter @bolerish/ui-lint typecheck
+pnpm --filter @bolerish/ui-lint test
 ```
 
 Source and tests live together in `src/`; distribution contracts live beside

@@ -19,7 +19,7 @@ test("the packed plugin loads outside the workspace without a TS loader or runti
       { cwd: packageDirectory },
     );
     const packages: { filename: string }[] = JSON.parse(stdout);
-    const target = join(directory, "node_modules", "@bolerish", "lint");
+    const target = join(directory, "node_modules", "@bolerish", "ui-lint");
     await mkdir(target, { recursive: true });
     await execFile("tar", [
       "-xzf",
@@ -35,16 +35,16 @@ test("the packed plugin loads outside the workspace without a TS loader or runti
         "--input-type=module",
         "--eval",
         `
-      import plugin from "@bolerish/lint";
-      import { checkDeclarations } from "@bolerish/lint/declarations";
-      import foundations from "@bolerish/lint/foundations" with { type: "json" };
+      import plugin from "@bolerish/ui-lint";
+      import { checkDeclarations } from "@bolerish/ui-lint/declarations";
+      import foundations from "@bolerish/ui-lint/foundations" with { type: "json" };
       console.log(JSON.stringify({ name: plugin.meta.name, rules: Object.keys(plugin.rules), groups: Object.keys(foundations), diagnostics: checkDeclarations([{property:"padding",value:"16px",line:1,column:1}]).diagnostics.length }));
     `,
       ],
       { cwd: directory },
     );
     const result = JSON.parse(consumer.stdout);
-    assert.equal(result.name, "@bolerish/lint");
+    assert.equal(result.name, "@bolerish/ui-lint");
     assert.equal(result.diagnostics, 1);
     await access(join(target, "dist", "declarations.d.ts"));
     assert.deepEqual(result.rules, [
