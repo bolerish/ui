@@ -1,6 +1,7 @@
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
 import type { ESLint, Rule } from "eslint";
 
+import { colorLiterals } from "./color-literals.js";
 import { isAllowedLiteral, policies, type Group, type Policy } from "./token-policy.js";
 
 type Preset = Group | "recommended";
@@ -9,6 +10,15 @@ type PresetConfig = {
   plugins: Record<string, Omit<ESLint.Plugin, "configs">>;
   rules: Record<string, "warn">;
 };
+// Calls whose object argument holds style declarations (`style`) or token definitions (`definition`).
+const stylexCalls = {
+  create: "style",
+  defineVars: "definition",
+  defineConsts: "definition",
+  createTheme: "definition",
+} as const;
+type StylexCall = keyof typeof stylexCalls;
+type StyleSite = (typeof stylexCalls)[StylexCall];
 type LiteralValue = { node: TSESTree.Node; value: string | number };
 
 function propertyName(node: TSESTree.Property): string | null {
@@ -21,10 +31,13 @@ function propertyName(node: TSESTree.Property): string | null {
 // property such as `minHeight`) ends the property context.
 const conditionKey = /^(?:default$|[:@])/;
 
-function styleProperty(node: TSESTree.Property, properties: ReadonlySet<string>): string | null {
+function styleProperty(
+  node: TSESTree.Property,
+  isProperty: (key: string) => boolean,
+): string | null {
   for (let current = node; ;) {
     const key = propertyName(current);
-    if (key !== null && properties.has(key)) return key;
+    if (key !== null && isProperty(key)) return key;
     if (key !== null && !conditionKey.test(key)) return null;
     const parent = current.parent?.parent;
     if (parent?.type !== "Property") return null;
@@ -32,10 +45,21 @@ function styleProperty(node: TSESTree.Property, properties: ReadonlySet<string>)
   }
 }
 
+/** The token a definition value belongs to, skipping StyleX condition keys. */
+function definitionName(node: TSESTree.Property): string {
+  for (let current = node; ;) {
+    const key = propertyName(current);
+    const parent = current.parent?.parent;
+    if ((key !== null && !conditionKey.test(key)) || parent?.type !== "Property")
+      return key ?? "value";
+    current = parent;
+  }
+}
+
 function isStylexImport(
   identifier: TSESTree.Identifier,
   sourceCode: TSESLint.SourceCode,
-  imported: "namespace" | "create",
+  imported: "namespace" | StylexCall,
 ): boolean {
   for (
     let scope: TSESLint.Scope.Scope | null = sourceCode.getScope(identifier);
@@ -64,24 +88,33 @@ function isStylexImport(
   return false;
 }
 
-function isStylexCreate(node: TSESTree.CallExpression, sourceCode: TSESLint.SourceCode): boolean {
+function stylexCall(
+  node: TSESTree.CallExpression,
+  sourceCode: TSESLint.SourceCode,
+): StyleSite | null {
   const callee = node.callee;
-  if (callee.type === "Identifier") return isStylexImport(callee, sourceCode, "create");
-  return (
-    callee.type === "MemberExpression" &&
-    !callee.computed &&
-    callee.property.type === "Identifier" &&
-    callee.property.name === "create" &&
-    callee.object.type === "Identifier" &&
-    isStylexImport(callee.object, sourceCode, "namespace")
-  );
+  for (const name of Object.keys(stylexCalls) as StylexCall[]) {
+    if (callee.type === "Identifier" && isStylexImport(callee, sourceCode, name))
+      return stylexCalls[name];
+    if (
+      callee.type === "MemberExpression" &&
+      !callee.computed &&
+      callee.property.type === "Identifier" &&
+      callee.property.name === name &&
+      callee.object.type === "Identifier" &&
+      isStylexImport(callee.object, sourceCode, "namespace")
+    )
+      return stylexCalls[name];
+  }
+  return null;
 }
 
-function isStyleProperty(node: TSESTree.Property, sourceCode: TSESLint.SourceCode): boolean {
+/** Where a property sits: a style declaration, a token definition, or neither. */
+function styleSite(node: TSESTree.Property, sourceCode: TSESLint.SourceCode): StyleSite | null {
   for (let parent: TSESTree.Node | undefined = node.parent; parent; parent = parent.parent) {
     if (parent.type === "JSXAttribute")
-      return parent.name.type === "JSXIdentifier" && parent.name.name === "style";
-    if (parent.type === "CallExpression") return isStylexCreate(parent, sourceCode);
+      return parent.name.type === "JSXIdentifier" && parent.name.name === "style" ? "style" : null;
+    if (parent.type === "CallExpression") return stylexCall(parent, sourceCode);
     if (
       parent.type === "VariableDeclarator" ||
       parent.type === "AssignmentExpression" ||
@@ -89,9 +122,9 @@ function isStyleProperty(node: TSESTree.Property, sourceCode: TSESLint.SourceCod
       parent.type === "ClassDeclaration" ||
       parent.type === "ClassExpression"
     )
-      return false;
+      return null;
   }
-  return false;
+  return null;
 }
 
 function literalValues(node: TSESTree.Node): LiteralValue[] {
@@ -125,6 +158,7 @@ function literalValues(node: TSESTree.Node): LiteralValue[] {
 
 function createTokenRule(group: Group, policy: Policy): Rule.RuleModule {
   const properties = new Set(policy.properties);
+  const shorthands = new Set(policy.shorthandProperties);
   const rule: TSESLint.RuleModule<"token", []> = {
     meta: {
       type: "suggestion",
@@ -142,11 +176,14 @@ function createTokenRule(group: Group, policy: Policy): Rule.RuleModule {
     create(context) {
       return {
         Property(node) {
-          const property = styleProperty(node, properties);
-          if (property === null || !isStyleProperty(node, context.sourceCode)) return;
+          const property = styleProperty(node, (key) => properties.has(key) || shorthands.has(key));
+          if (property === null || styleSite(node, context.sourceCode) !== "style") return;
           for (const literal of literalValues(node.value)) {
             const value = String(literal.value).trim().toLowerCase();
-            if (isAllowedLiteral(group, property, value)) continue;
+            if (shorthands.has(property)) {
+              // A shorthand mixes widths and styles with colors; only a color literal is a violation.
+              if (colorLiterals(value, { allowOklch: false }).length === 0) continue;
+            } else if (isAllowedLiteral(group, property, value)) continue;
             context.report({
               node: literal.node,
               messageId: "token",
@@ -166,12 +203,57 @@ function createTokenRule(group: Group, policy: Policy): Rule.RuleModule {
   return rule as unknown as Rule.RuleModule;
 }
 
+/** Token definitions and custom properties are the one place a color value is authored. */
+function createColorFormatRule(): Rule.RuleModule {
+  const rule: TSESLint.RuleModule<"format", []> = {
+    meta: {
+      type: "suggestion",
+      docs: {
+        description: "Author color definitions and custom properties in oklch()",
+        url: "https://github.com/myjeong19/bolerish-ui/blob/main/docs/src/docs/_content/foundations/color/guidelines.md",
+      },
+      schema: [],
+      messages: {
+        format:
+          "Define {{property}} with oklch() instead of {{value}}. Raw hex, rgb(), hsl() and named colors bypass the color tokens when read through var(). See /docs/foundations/color.",
+      },
+    },
+    defaultOptions: [],
+    create(context) {
+      return {
+        Property(node) {
+          const site = styleSite(node, context.sourceCode);
+          if (site === null) return;
+          // Definitions hold colors under any key; style declarations only through `--*` properties.
+          const property =
+            site === "definition"
+              ? definitionName(node)
+              : styleProperty(node, (key) => key.startsWith("--"));
+          if (property === null) return;
+          for (const literal of literalValues(node.value)) {
+            if (typeof literal.value !== "string") continue;
+            const found = colorLiterals(literal.value, { allowOklch: true });
+            if (found.length === 0) continue;
+            context.report({
+              node: literal.node,
+              messageId: "format",
+              data: { property, value: found.join(", ") },
+            });
+          }
+        },
+      };
+    },
+  };
+  return rule as unknown as Rule.RuleModule;
+}
+
 const groups: Group[] = ["color", "typography", "spacing", "radius"];
 const plugin = {
   meta: { name: "@bolerish/ui-lint" },
-  rules: Object.fromEntries(
-    groups.map((group) => [`${group}-tokens`, createTokenRule(group, policies[group])]),
-  ),
+  rules: Object.fromEntries([
+    ...groups.map((group) => [`${group}-tokens`, createTokenRule(group, policies[group])]),
+    ["color-format", createColorFormatRule()],
+  ]),
   configs: {} as Record<Preset, PresetConfig>,
 };
 for (const group of ["recommended", ...groups] as const) {
@@ -180,7 +262,12 @@ for (const group of ["recommended", ...groups] as const) {
     plugins: { "bolerish-ui": plugin },
     rules: Object.fromEntries(
       Object.keys(plugin.rules)
-        .filter((name) => group === "recommended" || name === `${group}-tokens`)
+        .filter(
+          (name) =>
+            group === "recommended" ||
+            name === `${group}-tokens` ||
+            (group === "color" && name === "color-format"),
+        )
         .map((name) => [`bolerish-ui/${name}`, "warn"] as const),
     ),
   };

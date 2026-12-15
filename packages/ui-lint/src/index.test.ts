@@ -389,3 +389,71 @@ test("conditional values still inherit the property, including under namespace-l
     ],
   );
 });
+
+test("color shorthands report color literals and ignore widths, styles and tokens", () => {
+  const messages = lint(`${prefix} stylex.create({ x: {
+    background: "#fff",
+    border: "1px solid red",
+    borderInlineStart: "2px solid rgb(0 0 0 / 50%)",
+    outline: "2px solid oklch(60% 0.1 250)",
+    boxShadow: "0 0 4px 1px #00000040",
+    textShadow: { default: "0 1px black", ":hover": "none" },
+  } });`);
+  assert.deepEqual(
+    messages.map((message) => message.ruleId),
+    Array(6).fill("bolerish-ui/color-tokens"),
+  );
+  assert.deepEqual(
+    lint(`${prefix} stylex.create({ x: {
+      background: "var(--surface)",
+      border: "1px solid var(--stroke, red)",
+      outline: "none",
+      borderBottom: "1px solid currentColor",
+      boxShadow: "0 0 0 2px transparent",
+      backgroundImage: "url(red.svg)",
+      background: "url(red.svg) no-repeat center / cover",
+      backgroundImage: "linear-gradient(red, blue)",
+      textShadow: \`0 1px \${colorVars.fgPrimary}\`,
+    } });`),
+    [],
+  );
+});
+
+test("a color shorthand inside a differently named style is still a declaration of that style", () => {
+  const messages = lint(
+    `${prefix} stylex.create({ border: { display: "flex", background: "#fff" } });`,
+  );
+  assert.equal(messages.length, 1);
+  assert.match(messages[0].message, /background/);
+});
+
+test("color-format requires oklch in token definitions and custom properties", () => {
+  const rules = { "bolerish-ui/color-format": "warn" } as const;
+  const messages = lint(
+    `${prefix}
+    export const vars = stylex.defineVars({
+      canvas: "#fff", ink: "rgb(0 0 0)", raised: { default: "oklch(100% 0 0)", "@media (prefers-color-scheme: dark)": "hsl(0 0% 10%)" },
+      accent: "color-mix(in oklch, oklch(60% 0.1 250) 80%, white)", ref: "var(--other)", radius: "4px",
+    });
+    export const theme = stylex.createTheme(vars, { canvas: "#111" });
+    const styles = stylex.create({ x: { "--surface": "#eee", "--ring": { default: "red" }, "--ok": "oklch(70% 0.1 150)", color: "#fff" } });
+    const el = <div style={{ "--tint": "#abc", color: "red" }} />;
+  `,
+    rules,
+  );
+  assert.deepEqual(
+    messages.map((message) => /Define (\S+) with/.exec(message.message)?.[1]),
+    ["canvas", "ink", "raised", "accent", "canvas", "--surface", "--ring", "--tint"],
+  );
+});
+
+test("color-format ignores ordinary declarations and unrelated calls", () => {
+  assert.deepEqual(
+    lint(
+      `${prefix} other.defineVars({ a: "#fff" }); const data = { "--x": "#fff" };
+       stylex.create({ x: { color: "#fff", background: "red" } });`,
+      { "bolerish-ui/color-format": "warn" },
+    ),
+    [],
+  );
+});

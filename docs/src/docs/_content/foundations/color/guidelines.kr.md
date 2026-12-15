@@ -71,6 +71,10 @@ sRGB 범위를 벗어나면 생성을 중단하므로 채도를 줄여 다시 �
 `pnpm palette:check`는 원본과 생성 결과의 일치를, `pnpm test:tokens`는 변환과 대비를 확인합니다.
 소비자에게는 생성된 토큰을 전달하며 브라우저가 JavaScript 색상 변환 없이 해석합니다.
 
+앱이 직접 정의하는 색도 같은 규칙을 따릅니다. `stylex.defineVars`, `createTheme`, 커스텀 속성(`--*`)에는
+OKLCH로 작성합니다. 이곳에 hex·`rgb()`·`hsl()`을 쓰면 나중에 `var()`로 읽혀 토큰 검사를 우회합니다.
+`bolerish-ui/color-format`이 이를 진단합니다.
+
 ## 콘텐츠 배경
 
 앨범 커버처럼 콘텐츠에서 가져온 색상은 앱이 관리하는 배경 그라디언트에 사용합니다.
