@@ -111,7 +111,8 @@ const styles = stylex.create({ icon: { marginInlineStart: -1 } });
 
 [The lint guide](https://ui.bolerish.com/docs/lint) covers configuration,
 exceptions and inspection limits. Biome is not supported. Oxlint's JS plugin API
-is alpha; compatibility is tested with ESLint 9.39 and Oxlint 1.80.
+is alpha and outside Oxlint's semver guarantees. CI runs the rules on ESLint 9.39.x
+and the latest ESLint 10.x, each with Oxlint 1.80.0 and the latest Oxlint 1.x.
 
 ## Boundaries
 

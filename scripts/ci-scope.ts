@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 export function browserScope(files: readonly string[]) {
   let ui = false;
   let docs = false;
+  let lint = false;
   let allRoutes = false;
   const routes = new Set<string>();
   for (const file of files) {
@@ -25,17 +26,20 @@ export function browserScope(files: readonly string[]) {
     } else if (file.startsWith("packages/ui-lint/") || file.startsWith("packages/docs-mcp/")) {
       // Docs consume the shared CSS diagnostics and agent references.
       docs = true;
+      if (file.startsWith("packages/ui-lint/")) lint = true;
     } else {
       // Shared packages, tooling and unknown paths require full coverage.
       ui = true;
       docs = true;
+      // Root tooling, the lockfile, workflows and unknown paths can change the lint engines.
+      if (!/^(?:docs|apps|packages)\//.test(file)) lint = true;
     }
   }
-  return { ui, docs, routes: allRoutes ? [] : [...routes].sort() };
+  return { ui, docs, lint, routes: allRoutes ? [] : [...routes].sort() };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  let scope: ReturnType<typeof browserScope> = { ui: true, docs: true, routes: [] };
+  let scope: ReturnType<typeof browserScope> = { ui: true, docs: true, lint: true, routes: [] };
   let formatOnly = false;
   const event = process.env.EVENT_NAME;
   const base = process.env.BASE_SHA;

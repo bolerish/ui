@@ -1,0 +1,42 @@
+name: Verify UI lint engines
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  engines:
+    name: ESLint ${{ matrix.eslint }} / Oxlint ${{ matrix.oxlint }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported line and the newest release of each engine. Oxlint's JS plugin
+        # API is alpha and outside semver, so its pinned version and latest 1.x both run.
+        eslint: ["~9.39.0", "^10.0.0"]
+        oxlint: ["1.80.0", "^1.80.0"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+      # Replaces the engines in this job's checkout only; the manifest and lockfile edits are
+      # discarded with the runner and never committed. A range passed to pnpm would keep the
+      # Oxlint version the root manifest pins, so each range resolves to its newest release first.
+      - name: Install the engine versions under test
+        env:
+          ESLINT: ${{ matrix.eslint }}
+          OXLINT: ${{ matrix.oxlint }}
+        run: |
+          newest() {
+            npm view "$1@$2" version --json |
+              node -e 'console.log([JSON.parse(require("fs").readFileSync(0, "utf8"))].flat().at(-1))'
+          }
+          pnpm --filter @bolerish/ui-lint add --save-dev \
+            "eslint@$(newest eslint "$ESLINT")" "oxlint@$(newest oxlint "$OXLINT")"
+      - name: Report the resolved engine versions
+        run: |
+          pnpm --filter @bolerish/ui-lint exec eslint --version
+          pnpm --filter @bolerish/ui-lint exec oxlint --version
+      - run: pnpm --filter @bolerish/ui-lint test
