@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 
 test("Calendar fits a narrow container while preserving usable date buttons", async ({ page }) => {
+  // The example preselects today, so a real clock makes clicking the 15th toggle it off on that day.
+  await page.clock.setFixedTime(new Date(2026, 10, 10, 12));
   await page.goto("/?fixture=documentation&example=calendar");
   const example = page.getByTestId("documentation-example");
   await example.evaluate((node) => {
