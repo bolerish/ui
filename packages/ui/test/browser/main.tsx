@@ -43,6 +43,7 @@ import {
 } from "../../dist/dropdown-menu.js";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "../../dist/hover-card.js";
 import { Input } from "../../dist/input.js";
+import { Link } from "../../dist/link.js";
 import { Popover, PopoverTrigger, PopoverContent } from "../../dist/popover.js";
 import {
   Select,
@@ -297,6 +298,15 @@ function App() {
       content
     );
   }
+  if (fixture === "link-arrow")
+    return (
+      <main>
+        <Link href="#" arrow>
+          With arrow
+        </Link>
+        <Link href="#">Without arrow</Link>
+      </main>
+    );
   if (fixture === "tabs-selection")
     return (
       <main>

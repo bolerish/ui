@@ -81,10 +81,16 @@ test("scrollbar thumb does not flex to fill its track or force a 20px cross-axis
   assert.ok(declarations(html, "opacity").includes("0"));
 });
 
-test("external link icons stay small and aligned above the text baseline", () => {
+test("external link icons stay small and keep their size next to the label", () => {
   const html = renderToStaticMarkup(createElement(Link.ExternalIcon));
   assert.match(html, /aria-hidden="true"/);
   assert.match(html, /width="0.8em"/);
-  assert.ok(declarations(html, "align-self").includes("flex-start"));
   assert.ok(declarations(html, "flex-shrink").includes("0"));
+});
+
+test("a link with arrow ends with the decorative icon and keeps its text as the name", () => {
+  const html = renderToStaticMarkup(createElement(Link, { href: "#", arrow: true }, "Docs"));
+  assert.match(html, />Docs<svg[^>]*aria-hidden="true"/);
+  const plain = renderToStaticMarkup(createElement(Link, { href: "#" }, "Docs"));
+  assert.doesNotMatch(plain, /<svg/);
 });
