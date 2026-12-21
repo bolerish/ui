@@ -1,11 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 for (const locale of ["en", "ko"] as const) {
-  test(`critical exact release badges and empty New search in ${locale}`, async ({ page }) => {
+  test(`critical unreleased components are marked New and found by the New filter in ${locale}`, async ({
+    page,
+  }) => {
     await page.goto(`/docs/components/snackbar${locale === "ko" ? "/ko" : ""}`);
-    await expect(page.locator("[data-docs=sidebar] [data-docs=component-new-badge]")).toHaveCount(
-      0,
-    );
     await expect(async () => {
       await page
         .getByRole("button", {
@@ -18,10 +17,8 @@ for (const locale of ["en", "ko"] as const) {
     const filter = page.getByRole("button", { name: "#New", exact: true });
     await filter.click();
     await expect(filter).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("output[aria-live=polite]")).toHaveText(
-      locale === "ko" ? "0개 문서" : "0 documents",
-    );
-    await expect(page.locator("[data-docs=search-results] a")).toHaveCount(0);
+    await expect(page.locator("[data-docs=search-results] a")).toHaveCount(1);
+    await expect(page.locator("[data-docs=search-result-title]")).toContainText("RollingNumber");
     await filter.click();
     await expect(filter).toHaveAttribute("aria-pressed", "false");
     await page
@@ -33,6 +30,33 @@ for (const locale of ["en", "ko"] as const) {
     await expect(page.locator("[data-docs=search-results] a").first()).toBeVisible();
   });
 }
+
+test("empty search result lines up with the result count and list padding", async ({ page }) => {
+  await page.goto("/docs/components/button");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Search documentation", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 15000, intervals: [500] });
+  await page
+    .getByRole("textbox", { name: "Search titles and content", exact: true })
+    .fill("zzzzqq");
+  const empty = page.locator("[data-docs=search-results] p");
+  await expect(empty).toBeVisible();
+  const [count, text] = await Promise.all([
+    page.locator("output[aria-live=polite]").evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getBoundingClientRect().left;
+    }),
+    empty.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getBoundingClientRect().left;
+    }),
+  ]);
+  expect(Math.abs(count - text)).toBeLessThan(1);
+  expect(await empty.evaluate((node) => getComputedStyle(node).fontSize)).toBe("14px");
+});
 
 test("New search combines text and tags and renders the new-result badge", async ({ page }) => {
   await page.route("**/search.en.json", (route) =>
