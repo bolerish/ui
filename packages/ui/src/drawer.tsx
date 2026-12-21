@@ -4,7 +4,6 @@ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import {
   colorVars,
   layerVars,
-  motionVars,
   radiusVars,
   shadowVars,
   sizeVars,
@@ -19,28 +18,14 @@ import type { ControlPlacementStyles } from "./styles/control-layout";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
 import { modalBackdropStyles } from "./styles/modal-backdrop";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
   overlay: {
     inset: 0,
     position: "fixed",
-    transitionDuration: motionVars.durationSlow,
-    transitionProperty: "opacity",
-    transitionTimingFunction: motionVars.easingEnter,
     zIndex: layerVars.modalBackdrop,
-    ":is([data-starting-style])": { opacity: 0 },
-    ":is([data-ending-style])": {
-      opacity: 0,
-      transitionDuration: motionVars.durationNormal,
-      transitionTimingFunction: motionVars.easingExit,
-    },
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-        ":is([data-ending-style])": { transitionDuration: motionVars.durationInstant },
-      },
-    },
   },
   overlayTransparent: {
     backgroundColor: "transparent",
@@ -61,20 +46,7 @@ const styles = stylex.create({
     outline: "none",
     overflow: "hidden",
     position: "fixed",
-    transitionDuration: motionVars.durationSlow,
-    transitionProperty: "opacity, transform",
-    transitionTimingFunction: motionVars.easingEnter,
     willChange: "transform",
-    ":is([data-ending-style])": {
-      transitionDuration: motionVars.durationNormal,
-      transitionTimingFunction: motionVars.easingExit,
-    },
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-        ":is([data-ending-style])": { transitionDuration: motionVars.durationInstant },
-      },
-    },
   },
   verticalPopup: {
     left: 0,
@@ -309,7 +281,7 @@ function DrawerOverlay({ className, style, xstyle, ...props }: DrawerOverlayProp
       {...props}
       data-slot="drawer-overlay"
       {...mergeStyles(
-        stylex.props(styles.overlay, modalBackdropStyles.root, xstyle),
+        stylex.props(styles.overlay, motion.modalBackdrop, modalBackdropStyles.root, xstyle),
         className,
         style,
       )}
@@ -369,6 +341,7 @@ export function DrawerContent({
           data-bolerish-modal-popup={overlay}
           {...stylex.props(
             styles.popup,
+            motion.modalSurface,
             surfaceStyles.raised,
             surfaceStyles.edge,
             isHorizontal ? styles.horizontalPopup : styles.verticalPopup,

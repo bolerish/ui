@@ -1,26 +1,19 @@
 "use client";
 
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
-import {
-  colorVars,
-  motionVars,
-  opacityVars,
-  radiusVars,
-  sizeVars,
-} from "@bolerish/tokens/semantic.stylex";
+import { colorVars, opacityVars, radiusVars, sizeVars } from "@bolerish/tokens/semantic.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlLayoutStyles } from "./styles/control-layout";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: {
     opacity: { default: 1, ":disabled": opacityVars.disabled },
-    transitionDuration: motionVars.durationFast,
     transitionProperty: "opacity",
-    transitionTimingFunction: motionVars.easingStandard,
     width: "100%",
   },
   control: {
@@ -50,13 +43,17 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderWidth: sizeVars.stroke,
     height: sizeVars.iconLg,
-    outline: "none",
+    outlineColor: {
+      default: "transparent",
+      ":has(:focus-visible)": `var(--bolerish-focus-color, ${colorVars.strokeFocus})`,
+    },
+    outlineOffset: { default: 0, ":has(:focus-visible)": sizeVars.focusRing },
+    outlineStyle: "solid",
+    outlineWidth: sizeVars.focusRing,
+    transitionProperty: "outline-color, outline-offset",
     width: sizeVars.iconLg,
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
+    "@media (forced-colors: active)": {
+      outlineStyle: { default: "none", ":has(:focus-visible)": "solid" },
     },
   },
 });
@@ -85,7 +82,7 @@ export function Slider({
       {...props}
       defaultValue={defaultValue}
       value={value}
-      {...mergeStyles(stylex.props(styles.root, xstyle), className, style)}
+      {...mergeStyles(stylex.props(styles.root, motion.feedback, xstyle), className, style)}
     >
       <SliderPrimitive.Control {...stylex.props(styles.control)}>
         <SliderPrimitive.Track {...stylex.props(styles.track)}>
@@ -98,7 +95,7 @@ export function Slider({
             getAriaLabel={getAriaLabel}
             index={index}
             key={index}
-            {...stylex.props(styles.thumb)}
+            {...stylex.props(styles.thumb, motion.feedback)}
           />
         ))}
       </SliderPrimitive.Control>

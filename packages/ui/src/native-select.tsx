@@ -2,7 +2,6 @@
 
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -13,8 +12,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlLayoutStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -29,22 +30,15 @@ const styles = stylex.create({
     color: colorVars.fgPrimary,
     fontSize: typo.fontSizeSm,
     minWidth: "10rem",
-    outline: "none",
     paddingInlineStart: spacingVars.space3,
     paddingInlineEnd: spacingVars.space8,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, border-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, border-color, color, outline-color, outline-offset",
     width: "100%",
     ":hover:not(:disabled):not(:user-invalid):not(:focus-visible)": {
       borderColor: colorVars.strokeControl,
     },
     ":focus-visible": {
       borderColor: colorVars.strokeFocus,
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
     },
     ":disabled": {
       backgroundColor: colorVars.bgSubtle,
@@ -87,7 +81,13 @@ export function NativeSelect({
     <span {...mergeStyles(stylex.props(styles.root, xstyle), className, style)}>
       <select
         {...props}
-        {...stylex.props(styles.select, !props.disabled && surfaceStyles.control, sizeStyles[size])}
+        {...stylex.props(
+          focusRing.tight,
+          styles.select,
+          motion.feedback,
+          !props.disabled && surfaceStyles.control,
+          sizeStyles[size],
+        )}
       >
         {children}
       </select>

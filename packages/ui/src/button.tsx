@@ -3,7 +3,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -13,8 +12,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps, ReactNode } from "react";
 
 import type { ControlLayoutStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -30,20 +31,12 @@ const styles = stylex.create({
     gap: spacingVars.space2,
     isolation: "isolate",
     lineHeight: typo.lineHeightNormal,
-    outline: "none",
     overflow: "hidden",
     position: "relative",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, border-color, color, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty:
+      "background-color, border-color, color, opacity, transform, outline-color, outline-offset",
     userSelect: "none",
     whiteSpace: "nowrap",
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
     ":disabled": {
       cursor: "not-allowed",
     },
@@ -53,9 +46,7 @@ const styles = stylex.create({
       inset: 0,
       pointerEvents: "none",
       position: "absolute",
-      transitionDuration: motionVars.durationFast,
       transitionProperty: "background-color",
-      transitionTimingFunction: motionVars.easingStandard,
       zIndex: -1,
     },
   },
@@ -219,7 +210,9 @@ export function Button({
       disabled={disabled}
       {...mergeStyles(
         stylex.props(
+          focusRing.outside,
           styles.root,
+          motion.pressable,
           alignStyles[align],
           variantStyles[variant],
           !disabled && variant === "secondary" && surfaceStyles.subtle,

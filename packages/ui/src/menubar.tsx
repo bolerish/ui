@@ -4,7 +4,6 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar";
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -28,8 +27,10 @@ import {
   DropdownMenuSubTrigger,
 } from "./dropdown-menu";
 import type { ControlLayoutStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -57,18 +58,9 @@ const styles = stylex.create({
     fontSize: typo.fontSizeSm,
     fontWeight: typo.fontWeightMedium,
     height: sizeVars.controlSm,
-    outline: "none",
     paddingInline: spacingVars.space3,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, color, outline-color, outline-offset",
     ":hover": { backgroundColor: colorVars.interactionHover },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
   triggerOpen: { backgroundColor: colorVars.bgSurfacePressed },
   triggerDisabled: {
@@ -112,7 +104,9 @@ export function MenubarTrigger({
   function getTriggerStyles(state: MenuPrimitive.Trigger.State) {
     return mergeStyles(
       stylex.props(
+        focusRing.tight,
         styles.trigger,
+        motion.feedback,
         state.open && styles.triggerOpen,
         state.disabled && styles.triggerDisabled,
         xstyle,

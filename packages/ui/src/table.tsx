@@ -1,15 +1,10 @@
-import {
-  colorVars,
-  motionVars,
-  sizeVars,
-  spacingVars,
-  typo,
-} from "@bolerish/tokens/semantic.stylex";
+import { colorVars, sizeVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   container: { overflowX: "auto", position: "relative", width: "100%" },
@@ -37,9 +32,7 @@ const styles = stylex.create({
     borderBottomColor: colorVars.strokeDefault,
     borderBottomStyle: "solid",
     borderBottomWidth: sizeVars.stroke,
-    transitionDuration: motionVars.durationFast,
     transitionProperty: "background-color",
-    transitionTimingFunction: motionVars.easingStandard,
     backgroundColor: {
       default: "transparent",
       ":hover": colorVars.interactionHover,
@@ -117,7 +110,12 @@ export function TableRow({
   xstyle,
   ...props
 }: StyledProps<ComponentProps<"tr">> & { xstyle?: stylex.StyleXStyles }) {
-  return <tr {...props} {...mergeStyles(stylex.props(styles.row, xstyle), className, style)} />;
+  return (
+    <tr
+      {...props}
+      {...mergeStyles(stylex.props(styles.row, motion.feedback, xstyle), className, style)}
+    />
+  );
 }
 
 export function TableHead({

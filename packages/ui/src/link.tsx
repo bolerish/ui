@@ -1,20 +1,16 @@
 "use client";
 
 import { useRender } from "@base-ui/react/use-render";
-import {
-  colorVars,
-  motionVars,
-  radiusVars,
-  sizeVars,
-  typo,
-} from "@bolerish/tokens/semantic.stylex";
+import { colorVars, radiusVars, sizeVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react/ssr";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   externalIcon: {
@@ -28,16 +24,7 @@ const styles = stylex.create({
     display: "inline-flex",
     fontFamily: typo.fontFamilyBody,
     gap: "0.1875em",
-    outline: "none",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "color, opacity, text-decoration-color",
-    transitionTimingFunction: motionVars.easingStandard,
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
+    transitionProperty: "color, opacity, text-decoration-color, outline-color, outline-offset",
   },
 });
 
@@ -83,7 +70,11 @@ function LinkBase({
     defaultTagName: "a",
     props: {
       ...props,
-      ...mergeStyles(stylex.props(styles.root, variantStyles[variant], xstyle), className, style),
+      ...mergeStyles(
+        stylex.props(focusRing.tight, styles.root, motion.feedback, variantStyles[variant], xstyle),
+        className,
+        style,
+      ),
     },
     ref,
     render,

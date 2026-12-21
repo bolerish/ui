@@ -4,7 +4,6 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import {
   colorVars,
   layerVars,
-  motionVars,
   radiusVars,
   shadowVars,
   sizeVars,
@@ -16,8 +15,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps, ReactNode } from "react";
 
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -38,18 +39,11 @@ const styles = stylex.create({
     height: sizeVars.controlMd,
     justifyContent: "space-between",
     width: "11rem",
-    outline: "none",
     paddingInline: spacingVars.space3,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, border-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, border-color, color, outline-color, outline-offset",
     ":hover": { backgroundColor: colorVars.bgSurfacePressed },
     ":focus-visible": {
       borderColor: colorVars.strokeFocus,
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
     },
     ":disabled": { cursor: "not-allowed" },
   },
@@ -82,27 +76,6 @@ const styles = stylex.create({
     outline: "none",
     overflow: "hidden",
     padding: spacingVars.space1,
-    transform: "scale(1)",
-    transformOrigin: "var(--transform-origin)",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "opacity, transform",
-    transitionTimingFunction: motionVars.easingEnter,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transform: "none",
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
-  },
-  popupTransitioning: { opacity: 0, transform: "scale(0.98)" },
-  popupEnding: {
-    transitionDuration: motionVars.durationFast,
-    transitionTimingFunction: motionVars.easingExit,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
   },
   list: {
     overflowX: "hidden",
@@ -199,7 +172,9 @@ export function SelectTrigger({
   function getTriggerStyles(state: SelectPrimitive.Trigger.State) {
     return mergeStyles(
       stylex.props(
+        focusRing.tight,
         styles.trigger,
+        motion.feedback,
         !state.disabled && surfaceStyles.control,
         state.disabled && styles.triggerDisabled,
         xstyle,
@@ -245,11 +220,12 @@ export function SelectPopup({
     return mergeStyles(
       stylex.props(
         styles.popup,
+        motion.popup,
         surfaceStyles.edge,
         surfaceStyles.floating,
         (state.transitionStatus === "starting" || state.transitionStatus === "ending") &&
-          styles.popupTransitioning,
-        state.transitionStatus === "ending" && styles.popupEnding,
+          motion.popupHidden,
+        state.transitionStatus === "ending" && motion.popupExit,
         xstyle,
       ),
       className,

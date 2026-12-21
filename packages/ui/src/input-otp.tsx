@@ -3,7 +3,6 @@
 import { OTPField } from "@base-ui/react/otp-field";
 import {
   colorVars,
-  motionVars,
   opacityVars,
   radiusVars,
   sizeVars,
@@ -14,8 +13,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -33,11 +34,9 @@ const styles = stylex.create({
     fontSize: typo.fontSizeSm,
     height: sizeVars.controlLg,
     marginInlineStart: `calc(${sizeVars.stroke} * -1)`,
-    outline: "none",
     textAlign: "center",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, border-color, box-shadow, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty:
+      "background-color, border-color, box-shadow, opacity, outline-color, outline-offset",
     width: sizeVars.controlLg,
     ":first-child": {
       borderBottomLeftRadius: radiusVars.lg,
@@ -46,13 +45,7 @@ const styles = stylex.create({
     },
     ":last-child": { borderBottomRightRadius: radiusVars.lg, borderTopRightRadius: radiusVars.lg },
     ":hover:not(:disabled)": { borderColor: colorVars.strokeControl },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-      zIndex: 1,
-    },
+    ":focus-visible": { zIndex: 1 },
     ":disabled": {
       borderColor: colorVars.strokeDefault,
       cursor: "not-allowed",
@@ -100,7 +93,11 @@ export function InputOTPSlot({
   return (
     <OTPField.Input
       {...props}
-      {...mergeStyles(stylex.props(styles.slot, xstyle), className, style)}
+      {...mergeStyles(
+        stylex.props(focusRing.tight, styles.slot, motion.feedback, xstyle),
+        className,
+        style,
+      )}
     />
   );
 }

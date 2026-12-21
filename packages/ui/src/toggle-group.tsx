@@ -4,7 +4,6 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -14,8 +13,10 @@ import * as stylex from "@stylexjs/stylex";
 import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
 
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 import type { ToggleSize, ToggleVariant } from "./toggle";
 
@@ -49,11 +50,9 @@ const styles = stylex.create({
     gap: spacingVars.space1,
     justifyContent: "center",
     isolation: "isolate",
-    outline: "none",
     position: "relative",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, border-color, color, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty:
+      "background-color, border-color, color, opacity, outline-color, outline-offset",
     "::after": {
       backgroundColor: {
         default: colorVars.interactionDefault,
@@ -65,16 +64,8 @@ const styles = stylex.create({
       inset: 0,
       pointerEvents: "none",
       position: "absolute",
-      transitionDuration: motionVars.durationFast,
       transitionProperty: "background-color",
-      transitionTimingFunction: motionVars.easingStandard,
       zIndex: -1,
-    },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
     },
     ":disabled": { cursor: "not-allowed" },
   },
@@ -202,7 +193,9 @@ export function ToggleGroupItem({
   function getToggleStyles(state: TogglePrimitive.State) {
     return mergeStyles(
       stylex.props(
+        focusRing.outside,
         styles.item,
+        motion.feedback,
         itemSizeStyles[finalSize],
         itemVariantStyles[finalVariant],
         finalVariant === "outline" && !state.pressed && !state.disabled && surfaceStyles.control,

@@ -4,7 +4,6 @@ import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/naviga
 import {
   colorVars,
   layerVars,
-  motionVars,
   radiusVars,
   shadowVars,
   sizeVars,
@@ -16,8 +15,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlLayoutStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -56,18 +57,9 @@ const styles = stylex.create({
     fontWeight: typo.fontWeightMedium,
     gap: spacingVars.space1,
     height: sizeVars.controlMd,
-    outline: "none",
     paddingInline: spacingVars.space3,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, color, outline-color, outline-offset",
     ":hover": { backgroundColor: colorVars.interactionHover },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
     ":disabled": {
       backgroundColor: "transparent",
       color: colorVars.fgDisabled,
@@ -87,14 +79,7 @@ const styles = stylex.create({
   content: {
     height: "100%",
     padding: spacingVars.space1,
-    transitionDuration: motionVars.durationNormal,
     transitionProperty: "opacity, transform",
-    transitionTimingFunction: motionVars.easingStandard,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
     width: "auto",
   },
 
@@ -104,31 +89,17 @@ const styles = stylex.create({
     color: colorVars.fgPrimary,
     display: "flex",
     gap: spacingVars.space2,
-    outline: "none",
+    outlineOffset: 0,
     padding: spacingVars.space2,
     textDecoration: "none",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, color, outline-color, outline-offset",
     ":hover": { backgroundColor: colorVars.interactionHover },
-    ":focus-visible": {
-      backgroundColor: colorVars.interactionHover,
-      outlineColor: colorVars.strokeFocus,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
+    ":focus-visible": { backgroundColor: colorVars.interactionHover },
   },
   positioner: {
     height: "var(--positioner-height)",
     maxWidth: "var(--available-width)",
-    transitionDuration: motionVars.durationNormal,
     transitionProperty: "inset, width, height",
-    transitionTimingFunction: motionVars.easingStandard,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
     width: "var(--positioner-width)",
     zIndex: layerVars.popup,
   },
@@ -145,17 +116,9 @@ const styles = stylex.create({
     overflow: "hidden",
     position: "relative",
     transformOrigin: "var(--transform-origin)",
-    transitionDuration: motionVars.durationNormal,
     transitionProperty: "opacity, transform, width, height",
-    transitionTimingFunction: motionVars.easingEnter,
     width: "var(--popup-width)",
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
   },
-  popupTransitioning: { opacity: 0, transform: "scale(0.9)" },
   viewport: {
     fontFamily: typo.fontFamilyBody,
     height: "100%",
@@ -235,6 +198,7 @@ export function NavigationMenuContent({
     return mergeStyles(
       stylex.props(
         styles.content,
+        motion.expand,
         hasDirection && transitionStatus === "starting" && enterStyles[activationDirection],
         hasDirection && transitionStatus === "ending" && exitStyles[activationDirection],
         xstyle,
@@ -263,7 +227,13 @@ export function NavigationMenuTrigger({
 }) {
   function getTriggerStyles(state: NavigationMenuPrimitive.Trigger.State) {
     return mergeStyles(
-      stylex.props(styles.trigger, state.open && styles.triggerOpen, xstyle),
+      stylex.props(
+        focusRing.tight,
+        styles.trigger,
+        motion.feedback,
+        state.open && styles.triggerOpen,
+        xstyle,
+      ),
       className,
       style,
     );
@@ -293,7 +263,11 @@ export function NavigationMenuLink({
   return (
     <NavigationMenuPrimitive.Link
       {...props}
-      {...mergeStyles(stylex.props(styles.link, xstyle), className, style)}
+      {...mergeStyles(
+        stylex.props(focusRing.tight, styles.link, motion.feedback, xstyle),
+        className,
+        style,
+      )}
     />
   );
 }
@@ -319,10 +293,11 @@ export function NavigationMenuViewport({
     return mergeStyles(
       stylex.props(
         styles.popup,
+        motion.expand,
         surfaceStyles.edge,
         surfaceStyles.floating,
         (state.transitionStatus === "starting" || state.transitionStatus === "ending") &&
-          styles.popupTransitioning,
+          motion.popupHidden,
         xstyle,
       ),
       className,
@@ -335,7 +310,7 @@ export function NavigationMenuViewport({
         align={align}
         side={side}
         sideOffset={sideOffset}
-        {...stylex.props(styles.positioner)}
+        {...stylex.props(styles.positioner, motion.expand)}
       >
         <NavigationMenuPrimitive.Popup
           {...props}

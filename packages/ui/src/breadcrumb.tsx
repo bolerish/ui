@@ -2,7 +2,6 @@
 
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -13,8 +12,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps, ReactNode } from "react";
 
 import type { ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: { minWidth: 0 },
@@ -34,18 +35,9 @@ const styles = stylex.create({
   link: {
     borderRadius: radiusVars.sm,
     color: colorVars.fgSecondary,
-    outline: "none",
     textDecoration: "none",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "color, text-decoration-color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "color, text-decoration-color, outline-color, outline-offset",
     ":hover": { color: colorVars.fgPrimary, textDecoration: "underline" },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
   page: { color: colorVars.fgPrimary, fontWeight: typo.fontWeightMedium },
   separator: { alignItems: "center", color: colorVars.fgTertiary, display: "inline-flex" },
@@ -100,7 +92,14 @@ export function BreadcrumbLink({
   ...props
 }: StyledProps<ComponentProps<"a">> & { xstyle?: ControlPlacementStyles }) {
   return (
-    <a {...props} {...mergeStyles(stylex.props(styles.link, xstyle), className, style)}>
+    <a
+      {...props}
+      {...mergeStyles(
+        stylex.props(focusRing.tight, styles.link, motion.feedback, xstyle),
+        className,
+        style,
+      )}
+    >
       {children}
     </a>
   );

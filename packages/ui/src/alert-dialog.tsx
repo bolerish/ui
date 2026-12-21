@@ -4,7 +4,6 @@ import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog
 import {
   colorVars,
   layerVars,
-  motionVars,
   radiusVars,
   shadowVars,
   sizeVars,
@@ -19,28 +18,14 @@ import type { ControlPlacementStyles } from "./styles/control-layout";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
 import { modalBackdropStyles } from "./styles/modal-backdrop";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
   backdrop: {
     inset: 0,
     position: "fixed",
-    transitionDuration: motionVars.durationSlow,
-    transitionProperty: "opacity",
-    transitionTimingFunction: motionVars.easingEnter,
     zIndex: layerVars.modalBackdrop,
-    ":is([data-starting-style])": { opacity: 0 },
-    ":is([data-ending-style])": {
-      opacity: 0,
-      transitionDuration: motionVars.durationNormal,
-      transitionTimingFunction: motionVars.easingExit,
-    },
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-        ":is([data-ending-style])": { transitionDuration: motionVars.durationInstant },
-      },
-    },
   },
   viewport: {
     alignItems: "center",
@@ -67,25 +52,7 @@ const styles = stylex.create({
     overflow: "auto",
     padding: spacingVars.space6,
     position: "relative",
-    transitionDuration: motionVars.durationSlow,
-    transitionProperty: "opacity, transform",
-    transitionTimingFunction: motionVars.easingEnter,
     width: "100%",
-    ":is([data-starting-style], [data-ending-style])": {
-      opacity: 0,
-      transform: "scale(0.95)",
-    },
-    ":is([data-ending-style])": {
-      transitionDuration: motionVars.durationNormal,
-      transitionTimingFunction: motionVars.easingExit,
-    },
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-        ":is([data-ending-style])": { transitionDuration: motionVars.durationInstant },
-        ":is([data-starting-style], [data-ending-style])": { transform: "scale(0.99)" },
-      },
-    },
   },
   header: { display: "flex", flexDirection: "column", gap: spacingVars.space2 },
   footer: {
@@ -143,14 +110,21 @@ export function AlertDialogContent({
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Backdrop
         data-bolerish-modal-backdrop=""
-        {...stylex.props(styles.backdrop, modalBackdropStyles.root)}
+        {...stylex.props(styles.backdrop, motion.modalBackdrop, modalBackdropStyles.root)}
       />
       <AlertDialogPrimitive.Viewport {...stylex.props(styles.viewport)}>
         <AlertDialogPrimitive.Popup
           {...props}
           data-bolerish-modal-popup="visible"
           {...mergeStyles(
-            stylex.props(styles.popup, surfaceStyles.raised, surfaceStyles.edge, xstyle),
+            stylex.props(
+              styles.popup,
+              motion.modalSurface,
+              motion.modalScale,
+              surfaceStyles.raised,
+              surfaceStyles.edge,
+              xstyle,
+            ),
             className,
             style,
           )}

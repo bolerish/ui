@@ -3,7 +3,6 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import {
   colorVars,
-  motionVars,
   opacityVars,
   radiusVars,
   sizeVars,
@@ -14,8 +13,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: {
@@ -44,19 +45,10 @@ const styles = stylex.create({
     minHeight: sizeVars.iconLg,
     minWidth: sizeVars.iconLg,
     opacity: { default: 1, ":is([data-disabled])": opacityVars.disabled },
-    outline: "none",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, border-color, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, border-color, opacity, outline-color, outline-offset",
     width: sizeVars.iconLg,
     // Keep a text baseline whether the checked indicator is mounted or not.
     "::before": { content: '"\\200b"' },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
   indicator: {
     alignItems: "center",
@@ -75,9 +67,13 @@ export function Checkbox({ className, style, xstyle, ...props }: CheckboxProps) 
   return (
     <CheckboxPrimitive.Root
       {...props}
-      {...mergeStyles(stylex.props(styles.root, xstyle), className, style)}
+      {...mergeStyles(
+        stylex.props(focusRing.outside, styles.root, motion.feedback, xstyle),
+        className,
+        style,
+      )}
     >
-      <CheckboxPrimitive.Indicator {...stylex.props(styles.indicator)}>
+      <CheckboxPrimitive.Indicator {...stylex.props(styles.indicator, motion.mark)}>
         <CheckIcon aria-hidden="true" weight="bold" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

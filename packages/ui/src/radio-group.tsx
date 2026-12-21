@@ -4,7 +4,6 @@ import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import {
   colorVars,
-  motionVars,
   opacityVars,
   radiusVars,
   sizeVars,
@@ -14,8 +13,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   group: { display: "flex", flexDirection: "column", gap: spacingVars.space3 },
@@ -31,19 +32,14 @@ const styles = stylex.create({
     height: sizeVars.controlXs,
     justifyContent: "center",
     opacity: { default: 1, ":is([data-disabled])": opacityVars.disabled },
-    outline: "none",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "border-color, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "border-color, opacity, outline-color, outline-offset",
     width: sizeVars.controlXs,
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
-  indicator: { alignItems: "center", display: "inline-flex", justifyContent: "center" },
+  indicator: {
+    alignItems: "center",
+    display: "inline-flex",
+    justifyContent: "center",
+  },
   dot: {
     backgroundColor: colorVars.bgActionPrimary,
     borderRadius: radiusVars.full,
@@ -73,9 +69,13 @@ export function RadioGroupItem({ className, style, xstyle, ...props }: RadioGrou
   return (
     <RadioPrimitive.Root
       {...props}
-      {...mergeStyles(stylex.props(styles.item, xstyle), className, style)}
+      {...mergeStyles(
+        stylex.props(focusRing.outside, styles.item, motion.feedback, xstyle),
+        className,
+        style,
+      )}
     >
-      <RadioPrimitive.Indicator {...stylex.props(styles.indicator)}>
+      <RadioPrimitive.Indicator {...stylex.props(styles.indicator, motion.mark)}>
         <span {...stylex.props(styles.dot)} />
       </RadioPrimitive.Indicator>
     </RadioPrimitive.Root>

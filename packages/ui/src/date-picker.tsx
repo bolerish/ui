@@ -2,7 +2,6 @@
 
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -14,6 +13,8 @@ import { useState } from "react";
 
 import { Calendar } from "./calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { focusRing } from "./styles/focus-ring";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -33,21 +34,14 @@ const styles = stylex.create({
     fontSize: typo.fontSizeSm,
     fontWeight: typo.fontWeightRegular,
     height: sizeVars.controlMd,
-    outline: "none",
     paddingInline: spacingVars.space3,
     textAlign: "left",
     justifyContent: "space-between",
     gap: spacingVars.space2,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, border-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, border-color, color, outline-color, outline-offset",
     width: "100%",
     ":focus-visible": {
       borderColor: colorVars.strokeFocus,
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
     },
     ":disabled": {
       backgroundColor: colorVars.bgSubtle,
@@ -106,7 +100,12 @@ export function DatePicker(props: DatePickerProps) {
             <button
               disabled={disabled}
               type="button"
-              {...stylex.props(styles.trigger, !disabled && surfaceStyles.control)}
+              {...stylex.props(
+                focusRing.tight,
+                styles.trigger,
+                motion.feedback,
+                !disabled && surfaceStyles.control,
+              )}
             >
               {selectedValue ? (
                 <span {...stylex.props(styles.value)}>{format(selectedValue)}</span>

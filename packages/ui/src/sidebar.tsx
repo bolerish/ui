@@ -2,13 +2,7 @@
 
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import { useRender } from "@base-ui/react/use-render";
-import {
-  motionVars,
-  colorVars,
-  radiusVars,
-  spacingVars,
-  typo,
-} from "@bolerish/tokens/semantic.stylex";
+import { colorVars, radiusVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import * as stylex from "@stylexjs/stylex";
 import {
@@ -23,8 +17,10 @@ import {
 
 import { Button, type ButtonProps } from "./button";
 import { Dialog, DialogContent } from "./dialog";
+import { focusRing } from "./styles/focus-ring";
 import type { StyledProps } from "./styles/merge-styles";
 import { mergeStyles } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 export type SidebarProviderProps = {
   children: ReactNode;
@@ -192,6 +188,7 @@ export function Sidebar({
       data-state={collapsed ? "collapsed" : "expanded"}
       {...stylex.props(
         styles.desktop(width),
+        motion.expand,
         state.side === "right" && styles.desktopRight,
         state.variant !== "sidebar" && styles.frame,
       )}
@@ -309,10 +306,14 @@ export function SidebarGroupTrigger({
     <CollapsiblePrimitive.Trigger
       {...props}
       hidden={compact || props.hidden}
-      {...mergeStyles(stylex.props(styles.groupTrigger), className, style)}
+      {...mergeStyles(
+        stylex.props(focusRing.outside, styles.groupTrigger, motion.feedback),
+        className,
+        style,
+      )}
     >
       {children}
-      <CaretDownIcon aria-hidden="true" {...stylex.props(styles.groupArrow)} />
+      <CaretDownIcon aria-hidden="true" {...stylex.props(styles.groupArrow, motion.expand)} />
     </CollapsiblePrimitive.Trigger>
   );
 }
@@ -452,13 +453,6 @@ const styles = stylex.create({
     width,
     overflow: "hidden",
     transitionProperty: "width",
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
-    transitionDuration: motionVars.durationNormal,
-    transitionTimingFunction: motionVars.easingStandard,
   }),
   mobile: (width: string) => ({
     position: "fixed",
@@ -507,9 +501,9 @@ const styles = stylex.create({
     cursor: "pointer",
     fontFamily: typo.fontFamilyBody,
     borderRadius: radiusVars.sm,
-    ":focus-visible": { outline: `2px solid ${colorVars.strokeFocus}`, outlineOffset: 2 },
     fontSize: typo.fontSizeXs,
     fontWeight: typo.fontWeightMedium,
+    transitionProperty: "outline-color, outline-offset",
     ":is([hidden])": { display: "none" },
   },
   groupArrow: {
@@ -517,8 +511,6 @@ const styles = stylex.create({
     flexShrink: 0,
     transform: { default: "rotate(0deg)", ":is([data-panel-open] > *)": "rotate(180deg)" },
     transitionProperty: "transform",
-    transitionDuration: motionVars.durationNormal,
-    "@media (prefers-reduced-motion: reduce)": { transitionDuration: motionVars.durationInstant },
   },
   label: {
     color: colorVars.fgSecondary,

@@ -2,7 +2,6 @@
 
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -13,8 +12,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: { display: "flex", justifyContent: "center", width: "100%" },
@@ -47,17 +48,9 @@ const styles = stylex.create({
     gap: spacingVars.space1,
     justifyContent: "center",
     minHeight: sizeVars.controlMd,
-    outline: "none",
     textDecoration: "none",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, border-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
+    transitionProperty:
+      "background-color, border-color, color, opacity, transform, outline-color, outline-offset",
     "[aria-disabled='true']": {
       color: colorVars.fgDisabled,
       cursor: "not-allowed",
@@ -134,7 +127,14 @@ export function PaginationLink({
       aria-current={isActive ? "page" : undefined}
       {...props}
       {...mergeStyles(
-        stylex.props(styles.link, sizeStyles[size], isActive && styles.active, xstyle),
+        stylex.props(
+          focusRing.tight,
+          styles.link,
+          motion.pressable,
+          sizeStyles[size],
+          isActive && styles.active,
+          xstyle,
+        ),
         className,
         style,
       )}

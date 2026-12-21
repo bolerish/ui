@@ -2,7 +2,6 @@
 
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -11,8 +10,10 @@ import {
 import { DayButton, DayPicker, type DayButtonProps, type DayPickerProps } from "@daypicker/react";
 import * as stylex from "@stylexjs/stylex";
 
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: {
@@ -61,20 +62,12 @@ const styles = stylex.create({
     display: "inline-flex",
     height: sizeVars.controlSm,
     justifyContent: "center",
-    outline: "none",
     padding: 0,
     position: "absolute",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty:
+      "background-color, border-color, color, opacity, transform, outline-color, outline-offset",
     width: sizeVars.controlSm,
     ":hover": { backgroundColor: colorVars.interactionHover },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
   previous: { insetInlineStart: 0, insetBlockStart: 0 },
   next: { insetInlineEnd: 0, insetBlockStart: 0 },
@@ -101,19 +94,10 @@ const styles = stylex.create({
     font: "inherit",
     height: sizeVars.controlMd,
     justifyContent: "center",
-    outline: "none",
     padding: 0,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, color, outline-color, outline-offset",
     width: "100%",
     ":hover": { backgroundColor: colorVars.interactionHover },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
   selected: {
     backgroundColor: colorVars.bgActionPrimary,
@@ -145,8 +129,14 @@ const styles = stylex.create({
 });
 
 const classNames = {
-  button_next: stylex.props(styles.navButton, styles.next).className,
-  button_previous: stylex.props(styles.navButton, styles.previous).className,
+  button_next: stylex.props(focusRing.outside, styles.navButton, motion.pressable, styles.next)
+    .className,
+  button_previous: stylex.props(
+    focusRing.outside,
+    styles.navButton,
+    motion.pressable,
+    styles.previous,
+  ).className,
   caption_label: stylex.props(styles.captionLabel).className,
   day: stylex.props(styles.day).className,
   chevron: stylex.props(styles.chevron).className,
@@ -178,7 +168,9 @@ function CalendarDayButton({ children, modifiers, ...props }: DayButtonProps) {
       aria-label={accessibleLabel}
       modifiers={modifiers}
       {...stylex.props(
+        focusRing.outside,
         styles.dayButton,
+        motion.feedback,
         modifiers.outside && styles.outside,
         modifiers.range_middle && styles.rangeMiddle,
         isSelected && styles.selected,

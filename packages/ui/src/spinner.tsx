@@ -1,19 +1,17 @@
-import { colorVars, motionVars, radiusVars, sizeVars } from "@bolerish/tokens/semantic.stylex";
+import { colorVars, radiusVars, sizeVars } from "@bolerish/tokens/semantic.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlPlacementStyles } from "./styles/control-layout";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const spin = stylex.keyframes({ to: { transform: "rotate(360deg)" } });
 
 const styles = stylex.create({
   root: {
-    animationDuration: motionVars.durationLoading,
-    animationIterationCount: "infinite",
     animationName: spin,
-    animationTimingFunction: "linear",
     borderColor: colorVars.strokeDefault,
     borderRadius: radiusVars.full,
     borderRightColor: colorVars.fgPrimary,
@@ -22,11 +20,6 @@ const styles = stylex.create({
     display: "inline-block",
     height: sizeVars.iconMd,
     width: sizeVars.iconMd,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        animationDuration: motionVars.durationLoadingReduced,
-      },
-    },
   },
 });
 
@@ -40,7 +33,7 @@ export function Spinner({ className, style, xstyle, label = "Loading", ...props 
     <output
       {...props}
       aria-label={label}
-      {...mergeStyles(stylex.props(styles.root, xstyle), className, style)}
+      {...mergeStyles(stylex.props(styles.root, motion.spin, xstyle), className, style)}
     />
   );
 }

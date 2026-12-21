@@ -3,7 +3,6 @@
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -13,13 +12,14 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlLayoutStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
   root: {
-    "--bolerish-input-focus-color": colorVars.strokeFocus,
     appearance: "none",
     backgroundColor: colorVars.bgSurface,
     borderColor: colorVars.strokeControl,
@@ -32,23 +32,14 @@ const styles = stylex.create({
     height: sizeVars.controlMd,
     lineHeight: typo.lineHeightNormal,
     minWidth: 0,
-    outline: "none",
     paddingInline: spacingVars.space3,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "border-color, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "border-color, opacity, outline-color, outline-offset",
     width: "100%",
     "::placeholder": {
       color: colorVars.fgTertiary,
     },
     ":hover:not(:disabled):not([aria-invalid='true']):not(:user-invalid):not(:focus-visible)": {
       borderColor: colorVars.strokeControl,
-    },
-    ":focus-visible": {
-      outlineColor: "var(--bolerish-input-focus-color)",
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
     },
     ":disabled": {
       backgroundColor: colorVars.bgSubtle,
@@ -58,11 +49,8 @@ const styles = stylex.create({
       ":hover": { borderColor: colorVars.strokeDefault },
     },
     ":user-invalid": {
-      "--bolerish-input-focus-color": colorVars.strokeFeedbackError,
+      "--bolerish-focus-color": colorVars.strokeFeedbackError,
       borderColor: colorVars.strokeFeedbackError,
-      ":focus-visible": {
-        outlineColor: colorVars.strokeFeedbackError,
-      },
     },
   },
   inline: {
@@ -75,12 +63,6 @@ const styles = stylex.create({
     fontWeight: "inherit",
     lineHeight: "inherit",
     color: "inherit",
-    ":focus-visible": {
-      outlineColor: "var(--bolerish-input-focus-color)",
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-      outlineOffset: sizeVars.stroke,
-    },
   },
   none: {
     backgroundColor: "transparent",
@@ -99,8 +81,8 @@ const styles = stylex.create({
     borderWidth: 0,
     borderBottomWidth: sizeVars.stroke,
     ":focus-visible": {
-      borderBottomColor: "var(--bolerish-input-focus-color)",
-      boxShadow: `0 ${sizeVars.stroke} 0 var(--bolerish-input-focus-color)`,
+      borderBottomColor: `var(--bolerish-focus-color, ${colorVars.strokeFocus})`,
+      boxShadow: `0 ${sizeVars.stroke} 0 var(--bolerish-focus-color, ${colorVars.strokeFocus})`,
       outlineStyle: "none",
       "@media (forced-colors: active)": {
         borderBottomWidth: sizeVars.focusRing,
@@ -109,11 +91,8 @@ const styles = stylex.create({
     },
   },
   invalid: {
-    "--bolerish-input-focus-color": colorVars.strokeFeedbackError,
+    "--bolerish-focus-color": colorVars.strokeFeedbackError,
     borderColor: colorVars.strokeFeedbackError,
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFeedbackError,
-    },
   },
 });
 
@@ -137,7 +116,9 @@ export function Input({
       aria-invalid={ariaInvalid}
       {...mergeStyles(
         stylex.props(
+          variant !== "underline" && focusRing.tight,
           styles.root,
+          motion.feedback,
           variant === "outline" && !props.disabled && surfaceStyles.control,
           variant === "inline" && styles.inline,
           variant === "none" && styles.none,

@@ -2,7 +2,6 @@
 
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -13,8 +12,10 @@ import type { ComponentProps } from "react";
 
 import { Button, type ButtonProps } from "./button";
 import type { ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -29,9 +30,7 @@ const styles = stylex.create({
     display: "flex",
     minWidth: 0,
     position: "relative",
-    transitionDuration: motionVars.durationFast,
     transitionProperty: "background-color, border-color",
-    transitionTimingFunction: motionVars.easingStandard,
   },
 
   error: {
@@ -84,12 +83,8 @@ const styles = stylex.create({
     borderRadius: "inherit",
     cursor: "pointer",
     inset: 0,
-    outline: {
-      default: "none",
-      ":focus-visible": `${sizeVars.focusRing} solid ${colorVars.strokeFocus}`,
-    },
-    outlineOffset: { default: 0, ":focus-visible": 2 },
     position: "absolute",
+    transitionProperty: "outline-color, outline-offset",
     zIndex: 1,
   },
   group: {
@@ -156,6 +151,7 @@ export function Attachment({
       {...mergeStyles(
         stylex.props(
           styles.root,
+          motion.feedback,
           state !== "error" && surfaceStyles.panel,
           orientationStyles[orientation],
           sizeStyles[size],
@@ -252,7 +248,11 @@ export function AttachmentTrigger({
     <button
       {...props}
       type={type}
-      {...mergeStyles(stylex.props(styles.trigger, xstyle), className, style)}
+      {...mergeStyles(
+        stylex.props(focusRing.outside, styles.trigger, motion.feedback, xstyle),
+        className,
+        style,
+      )}
     />
   );
 }
