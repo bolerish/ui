@@ -15,7 +15,7 @@ export default function Default() {
   return (
     /* @example-start */
     <Dialog>
-      <DialogTrigger render={<Button variant="secondary">Open profile</Button>} />
+      <DialogTrigger render={<Button variant="outline">Open profile</Button>} />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Profile</DialogTitle>

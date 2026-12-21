@@ -7,7 +7,7 @@ export default function States() {
       {/* @example-start */}
       <Button>Save</Button>
       <Button disabled>Save unavailable</Button>
-      <Button disabled variant="secondary">
+      <Button disabled variant="outline">
         Preview unavailable
       </Button>
       <Button disabled variant="outline">

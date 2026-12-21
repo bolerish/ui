@@ -19,7 +19,7 @@ export default function Actions() {
       />
       <>
         <Button
-          variant="secondary"
+          variant="outline"
           onClick={() => {
             const id = toast.add({
               title: "Moved to archive.",
@@ -35,7 +35,7 @@ export default function Actions() {
           Undo archive
         </Button>
         <Button
-          variant="secondary"
+          variant="outline"
           onClick={() =>
             toast.promise(new Promise((resolve) => window.setTimeout(resolve, 1200)), {
               loading: {

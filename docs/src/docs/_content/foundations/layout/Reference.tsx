@@ -98,7 +98,7 @@ export function Size() {
       >
         <Button
           size="icon"
-          variant="secondary"
+          variant="outline"
           aria-label="Information"
           style={{ width: sizeVars.controlXs, height: sizeVars.controlXs }}
         >
@@ -131,7 +131,7 @@ export function Size() {
         usage="Controls in toolbars and dense screens"
         value={sizeVars.controlSm}
       >
-        <Button size="sm" variant="secondary">
+        <Button size="sm" variant="outline">
           Small button
         </Button>
       </TokenRow>
@@ -147,7 +147,7 @@ export function Size() {
         usage="Standalone controls that need more space"
         value={sizeVars.controlLg}
       >
-        <Button size="lg" variant="secondary">
+        <Button size="lg" variant="outline">
           Large button
         </Button>
       </TokenRow>

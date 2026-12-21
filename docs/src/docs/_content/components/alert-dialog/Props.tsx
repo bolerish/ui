@@ -15,7 +15,7 @@ export const propExamples = {
       <AlertDialog>
         <AlertDialogTrigger
           disabled={false}
-          render={<Button variant="secondary">Delete project</Button>}
+          render={<Button variant="outline">Delete project</Button>}
         />
         <AlertDialogContent>
           <AlertDialogTitle>Delete project?</AlertDialogTitle>
@@ -29,7 +29,7 @@ export const propExamples = {
       <AlertDialog>
         <AlertDialogTrigger
           disabled={true}
-          render={<Button variant="secondary">Delete project</Button>}
+          render={<Button variant="outline">Delete project</Button>}
         />
         <AlertDialogContent>
           <AlertDialogTitle>Delete project?</AlertDialogTitle>

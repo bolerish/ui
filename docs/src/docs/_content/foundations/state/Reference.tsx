@@ -55,7 +55,7 @@ export function Opacity() {
           </div>
           <div {...stylex.props(styles.sample)}>
             <span {...stylex.props(styles.label)}>Disabled control</span>
-            <Button variant="secondary" disabled>
+            <Button variant="outline" disabled>
               Disabled
             </Button>
           </div>

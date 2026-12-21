@@ -11,7 +11,7 @@ export const propExamples = {
   align: {
     start: (
       <Popover>
-        <PopoverTrigger render={<Button variant="secondary">Details</Button>} />
+        <PopoverTrigger render={<Button variant="outline">Details</Button>} />
         <PopoverContent align="start">
           <PopoverTitle>Project details</PopoverTitle>
           <PopoverDescription>Recently updated.</PopoverDescription>
@@ -20,7 +20,7 @@ export const propExamples = {
     ),
     center: (
       <Popover>
-        <PopoverTrigger render={<Button variant="secondary">Details</Button>} />
+        <PopoverTrigger render={<Button variant="outline">Details</Button>} />
         <PopoverContent align="center">
           <PopoverTitle>Project details</PopoverTitle>
           <PopoverDescription>Recently updated.</PopoverDescription>
@@ -29,7 +29,7 @@ export const propExamples = {
     ),
     end: (
       <Popover>
-        <PopoverTrigger render={<Button variant="secondary">Details</Button>} />
+        <PopoverTrigger render={<Button variant="outline">Details</Button>} />
         <PopoverContent align="end">
           <PopoverTitle>Project details</PopoverTitle>
           <PopoverDescription>Recently updated.</PopoverDescription>
@@ -40,7 +40,7 @@ export const propExamples = {
   side: {
     top: (
       <Popover>
-        <PopoverTrigger render={<Button variant="secondary">Details</Button>} />
+        <PopoverTrigger render={<Button variant="outline">Details</Button>} />
         <PopoverContent side="top">
           <PopoverTitle>Project details</PopoverTitle>
           <PopoverDescription>Recently updated.</PopoverDescription>
@@ -49,7 +49,7 @@ export const propExamples = {
     ),
     right: (
       <Popover>
-        <PopoverTrigger render={<Button variant="secondary">Details</Button>} />
+        <PopoverTrigger render={<Button variant="outline">Details</Button>} />
         <PopoverContent side="right">
           <PopoverTitle>Project details</PopoverTitle>
           <PopoverDescription>Recently updated.</PopoverDescription>
@@ -58,7 +58,7 @@ export const propExamples = {
     ),
     bottom: (
       <Popover>
-        <PopoverTrigger render={<Button variant="secondary">Details</Button>} />
+        <PopoverTrigger render={<Button variant="outline">Details</Button>} />
         <PopoverContent side="bottom">
           <PopoverTitle>Project details</PopoverTitle>
           <PopoverDescription>Recently updated.</PopoverDescription>
@@ -67,7 +67,7 @@ export const propExamples = {
     ),
     left: (
       <Popover>
-        <PopoverTrigger render={<Button variant="secondary">Details</Button>} />
+        <PopoverTrigger render={<Button variant="outline">Details</Button>} />
         <PopoverContent side="left">
           <PopoverTitle>Project details</PopoverTitle>
           <PopoverDescription>Recently updated.</PopoverDescription>
@@ -76,7 +76,7 @@ export const propExamples = {
     ),
     "inline-start": (
       <Popover>
-        <PopoverTrigger render={<Button variant="secondary">Details</Button>} />
+        <PopoverTrigger render={<Button variant="outline">Details</Button>} />
         <PopoverContent side="inline-start">
           <PopoverTitle>Project details</PopoverTitle>
           <PopoverDescription>Recently updated.</PopoverDescription>
@@ -85,7 +85,7 @@ export const propExamples = {
     ),
     "inline-end": (
       <Popover>
-        <PopoverTrigger render={<Button variant="secondary">Details</Button>} />
+        <PopoverTrigger render={<Button variant="outline">Details</Button>} />
         <PopoverContent side="inline-end">
           <PopoverTitle>Project details</PopoverTitle>
           <PopoverDescription>Recently updated.</PopoverDescription>

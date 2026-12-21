@@ -18,7 +18,7 @@ export default function MultipleNotifications() {
         }}
       />
       <Button
-        variant="secondary"
+        variant="outline"
         onClick={() => {
           for (const notification of [
             ["Design review started.", "Leave feedback by 3 PM today."],

@@ -39,8 +39,8 @@ export default function Vertical() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious variant="secondary" />
-      <CarouselNext variant="secondary" />
+      <CarouselPrevious variant="outline" />
+      <CarouselNext variant="outline" />
     </Carousel>
     /* @example-end */
   );

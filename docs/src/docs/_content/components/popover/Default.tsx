@@ -11,7 +11,7 @@ export default function Default() {
   return (
     /* @example-start */
     <Popover>
-      <PopoverTrigger render={<Button variant="secondary">Align left</Button>} />
+      <PopoverTrigger render={<Button variant="outline">Align left</Button>} />
       <PopoverContent>
         <PopoverHeader>
           <PopoverTitle>Align left</PopoverTitle>

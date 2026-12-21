@@ -14,7 +14,7 @@ export default function Default() {
   return (
     /* @example-start */
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="secondary">Project actions</Button>} />
+      <DropdownMenuTrigger render={<Button variant="outline">Project actions</Button>} />
       <DropdownMenuContent>
         <DropdownMenuGroup>
           <DropdownMenuLabel>Website redesign</DropdownMenuLabel>

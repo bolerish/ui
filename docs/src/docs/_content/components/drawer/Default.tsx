@@ -21,7 +21,7 @@ export default function Default() {
           <DrawerDescription>Choose where to keep this project.</DrawerDescription>
         </DrawerHeader>
         <DrawerFooter>
-          <DrawerClose render={<Button variant="secondary">Cancel</Button>} />
+          <DrawerClose render={<Button variant="outline">Cancel</Button>} />
           <DrawerClose render={<Button>Move project</Button>} />
         </DrawerFooter>
       </DrawerContent>

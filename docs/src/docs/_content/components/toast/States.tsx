@@ -19,7 +19,7 @@ export default function States() {
       />
       <>
         <Button
-          variant="secondary"
+          variant="outline"
           onClick={() =>
             toast.add({
               title: "Saved.",
@@ -30,7 +30,7 @@ export default function States() {
           Save changes
         </Button>
         <Button
-          variant="secondary"
+          variant="outline"
           onClick={() =>
             toast.add({
               title: "Update available.",
@@ -41,7 +41,7 @@ export default function States() {
           View update
         </Button>
         <Button
-          variant="secondary"
+          variant="outline"
           onClick={() =>
             toast.add({
               title: "Storage is running low.",
@@ -52,7 +52,7 @@ export default function States() {
           Manage storage
         </Button>
         <Button
-          variant="secondary"
+          variant="outline"
           onClick={() =>
             toast.add({
               title: "Couldn’t save.",

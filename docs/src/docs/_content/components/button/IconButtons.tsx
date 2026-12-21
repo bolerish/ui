@@ -8,7 +8,7 @@ export default function IconButtons() {
       <Button aria-label="Add item" size="icon">
         <PlusIcon aria-hidden="true" />
       </Button>
-      <Button aria-label="More actions" size="icon" variant="secondary">
+      <Button aria-label="More actions" size="icon" variant="outline">
         <DotsThreeIcon aria-hidden="true" />
       </Button>
       <Button aria-label="Close" size="icon" variant="ghost">
