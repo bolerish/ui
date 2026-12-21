@@ -1,10 +1,4 @@
-import {
-  colorVars,
-  radiusVars,
-  sizeVars,
-  spacingVars,
-  typo,
-} from "@bolerish/tokens/semantic.stylex";
+import { colorVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { Paragraph } from "@bolerish/ui/paragraph";
 import { ToggleGroup, ToggleGroupItem } from "@bolerish/ui/toggle-group";
 import * as stylex from "@stylexjs/stylex";
@@ -17,6 +11,7 @@ import { useDocumentationGlobals } from "@/shared/model/useDocumentationGlobals"
 
 import { CodeBlock } from "./CodeBlock";
 import { getExampleSource } from "./example-source";
+import { previewCanvas } from "./preview-canvas";
 
 const styles = stylex.create({
   content: {
@@ -27,7 +22,6 @@ const styles = stylex.create({
     gap: spacingVars.space3,
     justifyContent: "center",
     lineHeight: typo.lineHeightNormal,
-    padding: { default: spacingVars.space6, "@media (max-width: 760px)": spacingVars.space3 },
     minHeight: "100%",
   },
   layout: { height: "100%", minHeight: 0, overflow: "hidden" },
@@ -45,11 +39,6 @@ const styles = stylex.create({
     minWidth: 0,
   },
   preview: {
-    backgroundColor: "var(--docs-background)",
-    borderColor: colorVars.strokeDefault,
-    borderStyle: "solid",
-    borderWidth: sizeVars.stroke,
-    borderRadius: radiusVars.lg,
     overflow: "auto",
     height: 400,
     maxHeight: 400,
@@ -70,7 +59,7 @@ export function ComponentExample({
   if (isolated) return <ComponentPreview name={name} source="" isolated previewOnly />;
   return (
     <div
-      {...stylex.props(layout ? styles.layout : styles.content)}
+      {...stylex.props(layout ? styles.layout : [styles.content, previewCanvas.inset])}
       data-example-name={name}
       lang="en"
     >
@@ -121,7 +110,7 @@ export function ComponentPreview({
   }, [globals, isolated]);
   const query = new URLSearchParams(Object.entries(initialGlobals));
 
-  const canvas = stylex.props(styles.preview);
+  const canvas = stylex.props(previewCanvas.surface, styles.preview);
   return (
     <div
       {...stylex.props(styles.root)}

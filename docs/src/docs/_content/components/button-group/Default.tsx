@@ -7,25 +7,25 @@ export default function Default() {
     <div style={{ display: "flex", flexWrap: "wrap", gap: spacingVars.space3 }}>
       {/* @example-start */}
       <ButtonGroup aria-label="Navigate back">
-        <Button size="icon" variant="secondary" aria-label="Go back">
+        <Button size="icon" variant="outline" aria-label="Go back">
           <CaretLeftIcon aria-hidden="true" />
         </Button>
       </ButtonGroup>
 
       <ButtonGroup aria-label="Message actions">
-        <Button size="md" variant="secondary">
+        <Button size="md" variant="outline">
           Archive
         </Button>
-        <Button size="md" variant="secondary">
+        <Button size="md" variant="outline">
           Report
         </Button>
       </ButtonGroup>
 
       <ButtonGroup aria-label="More actions">
-        <Button size="md" variant="secondary">
+        <Button size="md" variant="outline">
           Snooze
         </Button>
-        <Button size="icon" variant="secondary" aria-label="More actions">
+        <Button size="icon" variant="outline" aria-label="More actions">
           <DotsThreeIcon aria-hidden="true" />
         </Button>
       </ButtonGroup>

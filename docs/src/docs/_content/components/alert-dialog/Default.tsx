@@ -14,7 +14,7 @@ export default function Default() {
   return (
     /* @example-start */
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="secondary">Delete project</Button>} />
+      <AlertDialogTrigger render={<Button variant="outline">Delete project</Button>} />
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this project?</AlertDialogTitle>

@@ -39,7 +39,7 @@ export const propExamples = {
   showCloseButton: {
     false: (
       <Dialog>
-        <DialogTrigger render={<Button variant="secondary">Open dialog</Button>} />
+        <DialogTrigger render={<Button variant="outline">Open dialog</Button>} />
         <DialogContent showCloseButton={false}>
           <DialogTitle>Project details</DialogTitle>
           <DialogDescription>Edit your project.</DialogDescription>
@@ -49,7 +49,7 @@ export const propExamples = {
     ),
     true: (
       <Dialog>
-        <DialogTrigger render={<Button variant="secondary">Open dialog</Button>} />
+        <DialogTrigger render={<Button variant="outline">Open dialog</Button>} />
         <DialogContent showCloseButton={true}>
           <DialogTitle>Project details</DialogTitle>
           <DialogDescription>Edit your project.</DialogDescription>

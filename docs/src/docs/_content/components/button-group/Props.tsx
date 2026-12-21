@@ -5,14 +5,14 @@ export const propExamples = {
   orientation: {
     horizontal: (
       <ButtonGroup orientation="horizontal">
-        <Button variant="secondary">Archive</Button>
-        <Button variant="secondary">Delete</Button>
+        <Button variant="outline">Archive</Button>
+        <Button variant="outline">Delete</Button>
       </ButtonGroup>
     ),
     vertical: (
       <ButtonGroup orientation="vertical">
-        <Button variant="secondary">Archive</Button>
-        <Button variant="secondary">Delete</Button>
+        <Button variant="outline">Archive</Button>
+        <Button variant="outline">Delete</Button>
       </ButtonGroup>
     ),
   },

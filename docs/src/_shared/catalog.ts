@@ -29,3 +29,21 @@ export const catalog = [
 export function findDocument(section: string, slug: string) {
   return catalog.find((item) => item.section === section && item.slug === slug);
 }
+
+export const sidebarSections = ["foundations", "components", "api"] as const;
+
+export function sectionDocuments(section: string) {
+  const documents = catalog.filter((item) => item.section === section);
+  return section === "guide"
+    ? documents
+    : documents.sort((a, b) => a.title.localeCompare(b.title, "en"));
+}
+
+const readingOrder = ["guide", ...sidebarSections].flatMap(sectionDocuments);
+
+export function adjacentDocuments(page: { section: string; slug: string }) {
+  const index = readingOrder.findIndex(
+    (item) => item.section === page.section && item.slug === page.slug,
+  );
+  return { previous: readingOrder[index - 1], next: readingOrder[index + 1] };
+}

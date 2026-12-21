@@ -20,6 +20,7 @@ import { documentStyles } from "@/shared/styles/document";
 
 import { CodeBlock } from "./CodeBlock";
 import { InstallCommands } from "./InstallCommands";
+import { previewCanvas } from "./preview-canvas";
 
 function DocumentationLink({ href, children, ...props }: ComponentProps<"a">) {
   const locale = useLocale();
@@ -107,7 +108,11 @@ const styles = stylex.create({
   },
   propsTable: { minWidth: "44rem" },
   exampleTable: { minWidth: 0, tableLayout: "fixed" },
-  exampleContainer: { marginBlock: spacingVars.space4, "--docs-prop-row-gap": spacingVars.space4 },
+  examplePanel: {
+    marginBlock: spacingVars.space4,
+    minWidth: 0,
+    "--docs-prop-gap": spacingVars.space4,
+  },
   situationColumn: { width: "30%" },
   choiceColumn: { width: "30%" },
   codeColumn: { width: "40%" },
@@ -202,7 +207,12 @@ export const MarkdownTable: Components["table"] = ({ node: _node, children, ...p
       aria-label={locale === "ko" ? "문서 표" : "Documentation table"}
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables.
       tabIndex={isExampleTable ? undefined : 0}
-      {...stylex.props(isExampleTable ? styles.exampleContainer : styles.scroll)}
+      data-docs={isExampleTable ? "props-panel" : undefined}
+      {...stylex.props(
+        isExampleTable
+          ? [previewCanvas.surface, previewCanvas.inset, styles.examplePanel]
+          : styles.scroll,
+      )}
     >
       <table
         {...props}
@@ -227,13 +237,31 @@ export const MarkdownTable: Components["table"] = ({ node: _node, children, ...p
   );
 };
 
+/* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role -- CSS lays Value | Preview tables out as cards, which can drop native table semantics, so the roles are stated explicitly. */
+export const MarkdownThead = Object.assign(
+  (({ node: _node, ...props }) => <thead role="rowgroup" {...props} />) as Components["thead"] &
+    object,
+  { tag: "thead" },
+);
+
+export const MarkdownTbody: Components["tbody"] = ({ node: _node, ...props }) => (
+  <tbody role="rowgroup" {...props} />
+);
+
+export const MarkdownTr = Object.assign(
+  (({ node: _node, ...props }) => <tr role="row" {...props} />) as Components["tr"] & object,
+  { tag: "tr" },
+);
+
 export const MarkdownTh: Components["th"] = ({ node: _node, ...props }) => (
-  <th {...props} {...stylex.props(styles.cell, styles.th)} />
+  <th role="columnheader" {...props} {...stylex.props(styles.cell, styles.th)} />
 );
 
 export const MarkdownTd: Components["td"] = ({ node: _node, ...props }) => (
-  <td {...props} {...stylex.props(styles.cell)} />
+  <td role="cell" {...props} {...stylex.props(styles.cell)} />
 );
+
+/* oxlint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
 
 export const MarkdownCode: Components["code"] = ({ node: _node, ...props }) => (
   <code {...props} {...stylex.props(styles.code)} />

@@ -60,7 +60,7 @@ export const propExamples = {
   showSwipeHandle: {
     false: (
       <Drawer showSwipeHandle={false}>
-        <DrawerTrigger render={<Button variant="secondary">Open drawer</Button>} />
+        <DrawerTrigger render={<Button variant="outline">Open drawer</Button>} />
         <DrawerContent>
           <DrawerTitle>Project details</DrawerTitle>
           <DrawerDescription>Edit your project.</DrawerDescription>
@@ -70,7 +70,7 @@ export const propExamples = {
     ),
     true: (
       <Drawer showSwipeHandle={true}>
-        <DrawerTrigger render={<Button variant="secondary">Open drawer</Button>} />
+        <DrawerTrigger render={<Button variant="outline">Open drawer</Button>} />
         <DrawerContent>
           <DrawerTitle>Project details</DrawerTitle>
           <DrawerDescription>Edit your project.</DrawerDescription>
@@ -82,7 +82,7 @@ export const propExamples = {
   swipeDirection: {
     up: (
       <Drawer swipeDirection="up">
-        <DrawerTrigger render={<Button variant="secondary">Open drawer</Button>} />
+        <DrawerTrigger render={<Button variant="outline">Open drawer</Button>} />
         <DrawerContent>
           <DrawerTitle>Project details</DrawerTitle>
           <DrawerDescription>Edit your project.</DrawerDescription>
@@ -92,7 +92,7 @@ export const propExamples = {
     ),
     down: (
       <Drawer swipeDirection="down">
-        <DrawerTrigger render={<Button variant="secondary">Open drawer</Button>} />
+        <DrawerTrigger render={<Button variant="outline">Open drawer</Button>} />
         <DrawerContent>
           <DrawerTitle>Project details</DrawerTitle>
           <DrawerDescription>Edit your project.</DrawerDescription>
@@ -102,7 +102,7 @@ export const propExamples = {
     ),
     left: (
       <Drawer swipeDirection="left">
-        <DrawerTrigger render={<Button variant="secondary">Open drawer</Button>} />
+        <DrawerTrigger render={<Button variant="outline">Open drawer</Button>} />
         <DrawerContent>
           <DrawerTitle>Project details</DrawerTitle>
           <DrawerDescription>Edit your project.</DrawerDescription>
@@ -112,7 +112,7 @@ export const propExamples = {
     ),
     right: (
       <Drawer swipeDirection="right">
-        <DrawerTrigger render={<Button variant="secondary">Open drawer</Button>} />
+        <DrawerTrigger render={<Button variant="outline">Open drawer</Button>} />
         <DrawerContent>
           <DrawerTitle>Project details</DrawerTitle>
           <DrawerDescription>Edit your project.</DrawerDescription>

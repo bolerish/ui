@@ -26,7 +26,6 @@ import {
 import { Input } from "@bolerish/ui/input";
 import { InputGroup } from "@bolerish/ui/input-group";
 import { NativeSelect } from "@bolerish/ui/native-select";
-import { Paragraph } from "@bolerish/ui/paragraph";
 import { Popover, PopoverTrigger, PopoverContent } from "@bolerish/ui/popover";
 import {
   CheckIcon,
@@ -43,7 +42,7 @@ import * as stylex from "@stylexjs/stylex";
 import { Link, Outlet, useNavigate, useLocation, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type RefCallback } from "react";
 
-import { catalog } from "@/_shared/catalog";
+import { sectionDocuments, sidebarSections } from "@/_shared/catalog";
 import { isNewComponent } from "@/shared/lib/component-releases";
 import { documentLink, localizedPath } from "@/shared/lib/paths";
 import { parseSearchQuery, searchDocuments, type SearchDocument } from "@/shared/lib/search";
@@ -386,11 +385,11 @@ function DocumentationSearch({ onNavigate }: { onNavigate: () => void }) {
                 </Link>
               ))}
               {ready && searching && visible.length === 0 ? (
-                <Paragraph>
+                <p {...stylex.props(styles.searchEmpty)}>
                   {settings.locale === "ko"
                     ? "일치하는 문서가 없습니다."
                     : "No matching documents."}
-                </Paragraph>
+                </p>
               ) : null}
             </nav>
           </div>
@@ -463,55 +462,50 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
       id="docs-navigation"
     >
       <nav aria-label="Documentation">
-        {catalog
-          .filter((item) => item.section === "guide")
-          .map((item) => (
-            <Link
-              key={item.slug}
-              {...documentLink(item, settings.locale)}
-              search={{}}
-              activeProps={{ "aria-current": "page" }}
-              {...stylex.props(styles.sidebarLink)}
-              onClick={onNavigate}
-            >
-              {item.title}
-            </Link>
-          ))}
+        {sectionDocuments("guide").map((item) => (
+          <Link
+            key={item.slug}
+            {...documentLink(item, settings.locale)}
+            search={{}}
+            activeProps={{ "aria-current": "page" }}
+            {...stylex.props(styles.sidebarLink)}
+            onClick={onNavigate}
+          >
+            {item.title}
+          </Link>
+        ))}
         <Accordion
           defaultValue={["foundations", "components", "api"]}
           multiple
           xstyle={styles.sections}
         >
-          {["foundations", "components", "api"].map((section) => (
+          {sidebarSections.map((section) => (
             <AccordionItem key={section} value={section} xstyle={styles.section}>
               <AccordionTrigger {...stylex.props(styles.sectionTrigger)}>
                 {sectionNames[section]}
               </AccordionTrigger>
               <AccordionContent xstyle={styles.sectionContent}>
-                {catalog
-                  .filter((item) => item.section === section)
-                  .sort((a, b) => a.title.localeCompare(b.title, "en"))
-                  .map((item) => (
-                    <Link
-                      key={item.slug}
-                      {...documentLink(item, settings.locale)}
-                      search={{}}
-                      activeProps={{ "aria-current": "page" }}
-                      {...stylex.props(styles.sidebarLink)}
-                      onClick={onNavigate}
-                    >
-                      {item.title}
-                      {isNewComponent(item.section, item.slug) ? (
-                        <Badge
-                          variant="secondary"
-                          xstyle={styles.newBadge}
-                          data-docs="component-new-badge"
-                        >
-                          New
-                        </Badge>
-                      ) : null}
-                    </Link>
-                  ))}
+                {sectionDocuments(section).map((item) => (
+                  <Link
+                    key={item.slug}
+                    {...documentLink(item, settings.locale)}
+                    search={{}}
+                    activeProps={{ "aria-current": "page" }}
+                    {...stylex.props(styles.sidebarLink)}
+                    onClick={onNavigate}
+                  >
+                    {item.title}
+                    {isNewComponent(item.section, item.slug) ? (
+                      <Badge
+                        variant="secondary"
+                        xstyle={styles.newBadge}
+                        data-docs="component-new-badge"
+                      >
+                        New
+                      </Badge>
+                    ) : null}
+                  </Link>
+                ))}
               </AccordionContent>
             </AccordionItem>
           ))}
@@ -864,6 +858,13 @@ const styles = stylex.create({
     overflowY: "auto",
     maxHeight: "min(50dvh, 440px)",
     minHeight: "80px",
+  },
+  searchEmpty: {
+    color: colorVars.fgSecondary,
+    fontSize: typo.fontSizeSm,
+    lineHeight: typo.lineHeightNormal,
+    margin: "0",
+    padding: spacingVars.space3,
   },
   searchResult: {
     color: colorVars.fgPrimary,

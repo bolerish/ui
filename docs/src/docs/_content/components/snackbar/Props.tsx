@@ -5,7 +5,7 @@ function SnackbarPosition({ position }: Pick<SnackbarProps, "position">) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         Show {position}
       </Button>
       <Snackbar position={position} open={open} onOpenChange={setOpen} duration={3000}>

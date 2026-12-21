@@ -22,7 +22,7 @@ export default function ActionAlignment() {
             </ItemDescription>
           </ItemContent>
           <ItemActions>
-            <Button size={size} variant="secondary">
+            <Button size={size} variant="outline">
               Edit
             </Button>
           </ItemActions>

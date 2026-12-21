@@ -50,7 +50,7 @@ export default function GradientExample() {
         {palettes.map((item) => (
           <Button
             key={item.name}
-            variant="secondary"
+            variant="outline"
             aria-pressed={palette.name === item.name}
             onClick={() => setPalette(item)}
           >

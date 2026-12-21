@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useRef, useState } from "react";
 
 const styles = stylex.create({
+  root: { width: "100%", maxWidth: sizeVars.contentSm },
   list: { display: "grid", gap: spacingVars.space2, listStyleType: "none", padding: 0 },
   item: {
     backgroundColor: colorVars.bgSurface,
@@ -32,7 +33,8 @@ const styles = stylex.create({
       backgroundColor: colorVars.strokeDropIndicator,
     },
   },
-  message: { color: colorVars.fgSecondary },
+  message: { color: colorVars.fgSecondary, display: "block", minBlockSize: "2lh" },
+  statusHidden: { visibility: "hidden" },
 });
 
 export default function DragExample() {
@@ -62,7 +64,7 @@ export default function DragExample() {
   }
 
   return (
-    <section aria-label="Drag roles">
+    <section aria-label="Drag roles" {...stylex.props(styles.root)}>
       <output {...stylex.props(styles.message)}>{message}</output>
       <ul {...stylex.props(styles.list)}>
         {items.map((item) => (
@@ -107,7 +109,7 @@ export default function DragExample() {
           >
             <span>
               {item}
-              {moving === item ? " — Moving" : ""}
+              <span {...stylex.props(moving !== item && styles.statusHidden)}> — Moving</span>
             </span>
             <Button
               size="sm"
