@@ -1,12 +1,13 @@
 "use client";
 
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
-import { colorVars, motionVars, radiusVars, spacingVars } from "@bolerish/tokens/semantic.stylex";
+import { colorVars, radiusVars, spacingVars } from "@bolerish/tokens/semantic.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps, ReactNode } from "react";
 
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: { overflow: "hidden", position: "relative" },
@@ -18,9 +19,7 @@ const styles = stylex.create({
     opacity: { default: 0, ":is([data-hovering], [data-scrolling])": 1 },
     pointerEvents: { default: "none", ":is([data-hovering], [data-scrolling])": "auto" },
     touchAction: "none",
-    transitionDuration: motionVars.durationFast,
     transitionProperty: "background-color, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
     userSelect: "none",
   },
 
@@ -28,9 +27,7 @@ const styles = stylex.create({
     backgroundColor: colorVars.strokeControl,
     borderRadius: radiusVars.full,
     flexShrink: 0,
-    transitionDuration: motionVars.durationFast,
     transitionProperty: "background-color",
-    transitionTimingFunction: motionVars.easingStandard,
     ":hover": { backgroundColor: colorVars.strokeStrong },
   },
   corner: { backgroundColor: "transparent" },
@@ -90,14 +87,14 @@ export function ScrollBar({
     <ScrollAreaPrimitive.Scrollbar
       {...props}
       {...mergeStyles(
-        stylex.props(styles.scrollbar, orientationStyles[orientation], xstyle),
+        stylex.props(styles.scrollbar, motion.feedback, orientationStyles[orientation], xstyle),
         className,
         style,
       )}
       orientation={orientation}
     >
       <ScrollAreaPrimitive.Thumb
-        {...stylex.props(styles.thumb, thumbOrientationStyles[orientation])}
+        {...stylex.props(styles.thumb, motion.feedback, thumbOrientationStyles[orientation])}
       />
     </ScrollAreaPrimitive.Scrollbar>
   );

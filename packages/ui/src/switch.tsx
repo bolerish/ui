@@ -1,19 +1,15 @@
 "use client";
 
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-import {
-  colorVars,
-  motionVars,
-  radiusVars,
-  sizeVars,
-  spacingVars,
-} from "@bolerish/tokens/semantic.stylex";
+import { colorVars, radiusVars, sizeVars, spacingVars } from "@bolerish/tokens/semantic.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: {
@@ -30,17 +26,8 @@ const styles = stylex.create({
     cursor: { default: "pointer", ":is([data-disabled])": "not-allowed" },
     display: "inline-flex",
     flexShrink: 0,
-    outline: "none",
     padding: spacingVars.space0_5,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
+    transitionProperty: "background-color, opacity, outline-color, outline-offset",
   },
   thumb: {
     backgroundColor: {
@@ -49,14 +36,7 @@ const styles = stylex.create({
     },
     borderRadius: radiusVars.full,
     display: "block",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, transform",
-    transitionTimingFunction: motionVars.easingStandard,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
+    transitionProperty: "transform",
   },
 });
 
@@ -93,9 +73,15 @@ export function Switch({ className, style, size = "md", xstyle, ...props }: Swit
   return (
     <SwitchPrimitive.Root
       {...props}
-      {...mergeStyles(stylex.props(styles.root, sizeStyles[size], xstyle), className, style)}
+      {...mergeStyles(
+        stylex.props(focusRing.outside, styles.root, motion.feedback, sizeStyles[size], xstyle),
+        className,
+        style,
+      )}
     >
-      <SwitchPrimitive.Thumb {...stylex.props(styles.thumb, thumbSizeStyles[size])} />
+      <SwitchPrimitive.Thumb
+        {...stylex.props(styles.thumb, motion.travel, thumbSizeStyles[size])}
+      />
     </SwitchPrimitive.Root>
   );
 }

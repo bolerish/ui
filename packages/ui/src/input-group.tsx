@@ -3,7 +3,6 @@
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -16,6 +15,7 @@ import { Button, type ButtonProps } from "./button";
 import type { InputProps } from "./input";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 import type { TextareaProps } from "./textarea";
 
@@ -31,9 +31,11 @@ const styles = stylex.create({
     flexWrap: "wrap",
     minHeight: sizeVars.controlMd,
     minWidth: 0,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "border-color",
-    transitionTimingFunction: motionVars.easingStandard,
+    outlineColor: "transparent",
+    outlineOffset: 0,
+    outlineStyle: "solid",
+    outlineWidth: sizeVars.focusRing,
+    transitionProperty: "border-color, outline-color, outline-offset",
     width: "100%",
     ":has(input:disabled, textarea:disabled)": {
       borderColor: colorVars.strokeDefault,
@@ -41,17 +43,18 @@ const styles = stylex.create({
     },
     ":focus-within": {
       borderColor: colorVars.strokeFocus,
-      outlineColor: colorVars.strokeFocus,
+      outlineColor: `var(--bolerish-focus-color, ${colorVars.strokeFocus})`,
       outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
+    },
+    "@media (forced-colors: active)": {
+      outlineStyle: { default: "none", ":focus-within": "solid" },
     },
   },
   invalid: {
+    "--bolerish-focus-color": colorVars.strokeFeedbackError,
     borderColor: colorVars.strokeFeedbackError,
     ":focus-within": {
       borderColor: colorVars.strokeFeedbackError,
-      outlineColor: colorVars.strokeFeedbackError,
     },
   },
   addon: {
@@ -148,7 +151,13 @@ export function InputGroup({
       {...props}
       data-invalid={invalid || undefined}
       {...mergeStyles(
-        stylex.props(styles.root, surfaceStyles.control, invalid && styles.invalid, xstyle),
+        stylex.props(
+          styles.root,
+          motion.feedback,
+          surfaceStyles.control,
+          invalid && styles.invalid,
+          xstyle,
+        ),
         className,
         style,
       )}

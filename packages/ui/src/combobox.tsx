@@ -4,7 +4,6 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import {
   colorVars,
   layerVars,
-  motionVars,
   radiusVars,
   shadowVars,
   sizeVars,
@@ -18,6 +17,7 @@ import type { ComponentProps, ReactNode } from "react";
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -31,9 +31,11 @@ const styles = stylex.create({
     display: "flex",
     height: sizeVars.controlMd,
     paddingInlineStart: spacingVars.space3,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "border-color",
-    transitionTimingFunction: motionVars.easingStandard,
+    outlineColor: "transparent",
+    outlineOffset: 0,
+    outlineStyle: "solid",
+    outlineWidth: sizeVars.focusRing,
+    transitionProperty: "border-color, outline-color, outline-offset",
     width: "14rem",
     ":has(input:disabled, textarea:disabled)": {
       borderColor: colorVars.strokeDefault,
@@ -43,8 +45,9 @@ const styles = stylex.create({
       borderColor: colorVars.strokeFocus,
       outlineColor: colorVars.strokeFocus,
       outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
+    },
+    "@media (forced-colors: active)": {
+      outlineStyle: { default: "none", ":focus-within": "solid" },
     },
   },
   inline: {
@@ -86,9 +89,7 @@ const styles = stylex.create({
     display: "inline-flex",
     justifyContent: "center",
     outline: "none",
-    transitionDuration: motionVars.durationFast,
     transitionProperty: "color",
-    transitionTimingFunction: motionVars.easingStandard,
     width: sizeVars.controlMd,
   },
   triggerDisabled: {
@@ -112,27 +113,6 @@ const styles = stylex.create({
     outline: "none",
     overflow: "hidden",
     padding: spacingVars.space1,
-    transform: "scale(1)",
-    transformOrigin: "var(--transform-origin)",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "opacity, transform",
-    transitionTimingFunction: motionVars.easingEnter,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transform: "none",
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
-  },
-  popupTransitioning: { opacity: 0, transform: "scale(0.98)" },
-  popupEnding: {
-    transitionDuration: motionVars.durationFast,
-    transitionTimingFunction: motionVars.easingExit,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
   },
   list: {
     overflowX: "hidden",
@@ -231,7 +211,7 @@ export function ComboboxInput({
     return stylex.props(styles.input, state.disabled && styles.inputDisabled);
   }
   function getTriggerStyles(state: ComboboxPrimitive.Trigger.State) {
-    return stylex.props(styles.trigger, state.disabled && styles.triggerDisabled);
+    return stylex.props(styles.trigger, motion.feedback, state.disabled && styles.triggerDisabled);
   }
 
   return (
@@ -239,6 +219,7 @@ export function ComboboxInput({
       {...mergeStyles(
         stylex.props(
           styles.inputGroup,
+          motion.feedback,
           variant !== "inline" && surfaceStyles.control,
           variant === "inline" && styles.inline,
           xstyle,
@@ -292,11 +273,12 @@ export function ComboboxPopup({
     return mergeStyles(
       stylex.props(
         styles.popup,
+        motion.popup,
         surfaceStyles.edge,
         surfaceStyles.floating,
         (state.transitionStatus === "starting" || state.transitionStatus === "ending") &&
-          styles.popupTransitioning,
-        state.transitionStatus === "ending" && styles.popupEnding,
+          motion.popupHidden,
+        state.transitionStatus === "ending" && motion.popupExit,
         xstyle,
       ),
       className,

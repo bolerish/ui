@@ -205,6 +205,8 @@ export { Progress } from "./progress";
 export type { ProgressProps } from "./progress";
 export { RadioGroup, RadioGroupItem } from "./radio-group";
 export type { RadioGroupItemProps, RadioGroupProps } from "./radio-group";
+export { RollingNumber } from "./rolling-number";
+export type { RollingNumberProps } from "./rolling-number";
 export { ScrollArea, ScrollAreaViewport, ScrollAreaContent, ScrollBar } from "./scroll-area";
 export type { ScrollAreaProps } from "./scroll-area";
 export { Separator } from "./separator";

@@ -123,6 +123,7 @@ for (const theme of ["default", "light", "dark"]) {
           .click();
       const target = page.getByRole(role, example === "popover" ? {} : { name, exact: true });
       await expect(target).toBeVisible();
+      const surface = example === "tabs" ? page.locator("[data-bolerish-tabs-indicator]") : target;
       let expected: readonly (readonly number[])[] = layers;
       if (theme === "dark") {
         const darkLayers = {
@@ -143,7 +144,7 @@ for (const theme of ["default", "light", "dark"]) {
       }
       await expect
         .poll(() =>
-          target.evaluate((node, values) => {
+          surface.evaluate((node, values) => {
             const probe = document.createElement("div");
             probe.style.boxShadow = values
               .map(([y, blur, alpha]) => `0 ${y}px ${blur}px lab(0 0 0 / ${alpha}%)`)
@@ -157,7 +158,7 @@ for (const theme of ["default", "light", "dark"]) {
         .toBe(true);
       if (example === "tabs") {
         await expect(target).toHaveAttribute("aria-selected", "true");
-        expect(await target.evaluate((node) => getComputedStyle(node).boxShadow)).toContain(
+        expect(await surface.evaluate((node) => getComputedStyle(node).boxShadow)).toContain(
           "inset",
         );
       }

@@ -3,7 +3,6 @@
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -14,8 +13,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps, ReactNode } from "react";
 
 import type { ControlLayoutStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: {
@@ -44,23 +45,14 @@ const styles = stylex.create({
     gap: spacingVars.space2,
     lineHeight: typo.lineHeightNormal,
     justifyContent: "center",
-    outline: "none",
     paddingBlock: spacingVars.space1,
     paddingInline: spacingVars.space3,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, color, outline-color, outline-offset",
     width: "fit-content",
     maxWidth: "100%",
     overflowWrap: "anywhere",
     textAlign: "start",
     ":hover": { backgroundColor: colorVars.interactionHover },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
     ":disabled": { cursor: "not-allowed" },
   },
   triggerDisabled: {
@@ -79,15 +71,8 @@ const styles = stylex.create({
     overflow: "clip",
     // Leave room for control focus outlines without exposing collapsed content.
     overflowClipMargin: `calc(${sizeVars.focusRing} * 2)`,
-    transitionDuration: motionVars.durationNormal,
     transitionProperty: "height, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
     width: "100%",
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
   },
   panelTransitioning: { height: 0, opacity: 0 },
   panelContent: {
@@ -132,7 +117,13 @@ export function CollapsibleTrigger({
 }) {
   function getTriggerStyles(state: CollapsiblePrimitive.Trigger.State) {
     return mergeStyles(
-      stylex.props(styles.trigger, state.disabled && styles.triggerDisabled, xstyle),
+      stylex.props(
+        focusRing.outside,
+        styles.trigger,
+        motion.feedback,
+        state.disabled && styles.triggerDisabled,
+        xstyle,
+      ),
       className,
       style,
     );
@@ -166,6 +157,7 @@ export function CollapsiblePanel({
     return mergeStyles(
       stylex.props(
         styles.panel,
+        motion.expand,
         (state.transitionStatus === "starting" || state.transitionStatus === "ending") &&
           styles.panelTransitioning,
         xstyle,

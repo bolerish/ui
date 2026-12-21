@@ -18,6 +18,8 @@ export const colorVars = stylex.defineVars({
   bgCurrent: colorPalette.alphaBlack6,
   bgOverlay: colorPalette.alphaBlack40,
   bgSkeleton: colorPalette.fog,
+  /** Moving highlight band over bgSkeleton. */
+  bgSkeletonHighlight: colorPalette.alphaWhite50,
   bgActionPrimaryHover: colorPalette.primaryMuted,
   bgActionPrimary: colorPalette.primarySolid,
   bgActionDestructive: "oklch(62.5565% 0.19334 23.0261 / 12%)",
@@ -163,14 +165,33 @@ export const opacityVars = stylex.defineVars({
 
 export const motionVars = stylex.defineVars({
   durationInstant: "0.01ms",
+  durationQuick: "80ms",
   durationFast: "120ms",
   durationNormal: "180ms",
   durationSlow: "240ms",
+  durationSpring: "320ms",
   durationLoading: "700ms",
   durationLoadingReduced: "1.5s",
+  durationShimmer: "1.6s",
   easingStandard: "cubic-bezier(0.2, 0, 0, 1)",
   easingEnter: "cubic-bezier(0.16, 1, 0.3, 1)",
   easingExit: "cubic-bezier(0.4, 0, 1, 1)",
+  /**
+   * Critically damped spring (damping ratio 1, no overshoot) sampled as CSS `linear()`.
+   * Pair with `durationSpring`. Unlike a Bezier it keeps a long, soft tail.
+   */
+  easingSpring:
+    "linear(0, 0.0196, 0.0684, 0.1344, 0.2093, 0.2872, 0.3643, 0.438, 0.5068, 0.5698, 0.6268, 0.6777, 0.7228, 0.7625, 0.7971, 0.8272, 0.8532, 0.8755, 0.8947, 0.9111, 0.9251, 0.937, 0.9471, 0.9556, 0.9628, 0.9689, 0.974, 0.9783, 0.9819, 0.9849, 0.9874, 0.9895, 0.9913, 0.9928, 0.994, 0.995, 0.9959, 0.9966, 0.9972, 0.9977, 1)",
+  /**
+   * Under-damped spring (damping ratio 0.7, about 4.6% overshoot) as CSS `linear()`.
+   * Only for motion that follows a flick or throw. Never on colors or opacity.
+   */
+  easingSpringBounce:
+    "linear(0, 0.0204, 0.0737, 0.1493, 0.2386, 0.3345, 0.4316, 0.5259, 0.6143, 0.695, 0.7668, 0.8292, 0.8822, 0.9261, 0.9616, 0.9895, 1.0106, 1.0259, 1.0362, 1.0424, 1.0454, 1.0459, 1.0445, 1.0416, 1.0379, 1.0337, 1.0293, 1.0248, 1.0206, 1.0166, 1.013, 1.0098, 1.0071, 1.0048, 1.0029, 1.0013, 1.0002, 0.9993, 0.9986, 0.9982, 1)",
+  /** Scale applied while a control is pressed. */
+  scalePress: "0.97",
+  /** Scale a surface grows from as it appears. One value for every popup and modal. */
+  scaleEnter: "0.96",
 });
 
 /** Compatibility export; new code uses typo. */

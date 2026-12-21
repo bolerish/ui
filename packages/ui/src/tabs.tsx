@@ -3,7 +3,6 @@
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import {
   colorVars,
-  motionVars,
   radiusVars,
   shadowVars,
   sizeVars,
@@ -11,11 +10,13 @@ import {
   typo,
 } from "@bolerish/tokens/semantic.stylex";
 import * as stylex from "@stylexjs/stylex";
-import { createContext, type ComponentProps, useContext } from "react";
+import { createContext, type ComponentProps, useContext, useMemo } from "react";
 
 import type { ControlLayoutStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: { minWidth: 0, width: "100%" },
@@ -41,20 +42,11 @@ const styles = stylex.create({
     fontSize: typo.fontSizeSm,
     fontWeight: typo.fontWeightMedium,
     justifyContent: "center",
-    outline: "none",
     position: "relative",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, color, box-shadow, outline-color, outline-offset",
     whiteSpace: "nowrap",
     zIndex: 1,
     ":hover": { color: colorVars.fgPrimary },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: `calc(${sizeVars.stroke} * -1)`,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
 
   triggerActive: { color: colorVars.fgPrimary },
@@ -68,16 +60,9 @@ const styles = stylex.create({
     left: 0,
     position: "absolute",
     transform: "translateX(var(--active-tab-left))",
-    transitionDuration: motionVars.durationNormal,
     transitionProperty: "transform, width, height",
-    transitionTimingFunction: motionVars.easingEnter,
     width: "var(--active-tab-width)",
     zIndex: 0,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
   },
 
   panel: {
@@ -86,14 +71,8 @@ const styles = stylex.create({
     lineHeight: typo.lineHeightNormal,
     marginTop: spacingVars.space3,
     minWidth: 0,
-    outline: "none",
+    transitionProperty: "outline-color, outline-offset",
     width: "100%",
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
 });
 
@@ -130,16 +109,40 @@ const triggerVariantStyles = stylex.create({
   },
 });
 
-const selectedStyles = stylex.create({
+const segmentedPill = {
+  backgroundColor: colorVars.interactionSelected,
+  boxShadow: `inset 0 0 0 ${sizeVars.stroke} ${colorVars.strokeDefault}, ${shadowVars.subtle}`,
+} as const;
+const underlineMark = {
+  boxShadow: `inset 0 calc(${sizeVars.focusRing} * -1) 0 ${colorVars.fgAction}`,
+} as const;
+
+const selectedFade = stylex.create({
+  segmented: segmentedPill,
+  underline: underlineMark,
+});
+
+const selectedSlide = stylex.create({
   segmented: {
-    backgroundColor: colorVars.interactionSelected,
-    boxShadow: `inset 0 0 0 ${sizeVars.stroke} ${colorVars.strokeDefault}, ${shadowVars.subtle}`,
+    backgroundColor: {
+      default: "transparent",
+      ":not(:has(~ [data-bolerish-tabs-indicator]:not([hidden])))": segmentedPill.backgroundColor,
+    },
+    boxShadow: {
+      default: null,
+      ":not(:has(~ [data-bolerish-tabs-indicator]:not([hidden])))": segmentedPill.boxShadow,
+    },
+  },
+  underline: {
+    boxShadow: {
+      default: null,
+      ":not(:has(~ [data-bolerish-tabs-indicator]:not([hidden])))": underlineMark.boxShadow,
+    },
   },
 });
 
 const indicatorVariantStyles = stylex.create({
   segmented: {
-    display: "none",
     backgroundColor: colorVars.interactionSelected,
     borderRadius: radiusVars.md,
     boxShadow: `inset 0 0 0 ${sizeVars.stroke} ${colorVars.strokeDefault}, ${shadowVars.subtle}`,
@@ -156,19 +159,36 @@ const indicatorVariantStyles = stylex.create({
 export type TabsVariant = "segmented" | "underline";
 export type TabsProps = StyledProps<ComponentProps<typeof TabsPrimitive.Root>> & {
   variant?: TabsVariant;
+  /**
+   * Move one indicator from the old tab to the new one. Pass `false` to change the colors
+   * of the two tabs in place instead. Defaults to `true`.
+   */
+  slide?: boolean;
   xstyle?: stylex.StyleXStyles;
 };
 
-const TabsVariantContext = createContext<TabsVariant>("segmented");
+type TabsContextValue = { variant: TabsVariant; slide: boolean };
+const TabsContext = createContext<TabsContextValue>({
+  variant: "segmented",
+  slide: true,
+});
 
-export function Tabs({ className, style, xstyle, variant = "segmented", ...props }: TabsProps) {
+export function Tabs({
+  className,
+  style,
+  xstyle,
+  variant = "segmented",
+  slide = true,
+  ...props
+}: TabsProps) {
+  const context = useMemo(() => ({ variant, slide }), [variant, slide]);
   return (
-    <TabsVariantContext.Provider value={variant}>
+    <TabsContext.Provider value={context}>
       <TabsPrimitive.Root
         {...props}
         {...mergeStyles(stylex.props(styles.root, xstyle), className, style)}
       />
-    </TabsVariantContext.Provider>
+    </TabsContext.Provider>
   );
 }
 
@@ -181,7 +201,7 @@ export function TabsList({
 }: StyledProps<ComponentProps<typeof TabsPrimitive.List>> & {
   xstyle?: stylex.StyleXStyles;
 }) {
-  const variant = useContext(TabsVariantContext);
+  const { variant, slide } = useContext(TabsContext);
 
   return (
     <TabsPrimitive.List
@@ -193,9 +213,12 @@ export function TabsList({
       )}
     >
       {children}
-      <TabsPrimitive.Indicator
-        {...stylex.props(styles.indicator, indicatorVariantStyles[variant])}
-      />
+      {slide ? (
+        <TabsPrimitive.Indicator
+          data-bolerish-tabs-indicator=""
+          {...stylex.props(styles.indicator, motion.travel, indicatorVariantStyles[variant])}
+        />
+      ) : null}
     </TabsPrimitive.List>
   );
 }
@@ -208,15 +231,17 @@ export function TabsTrigger({
 }: StyledProps<ComponentProps<typeof TabsPrimitive.Tab>> & {
   xstyle?: ControlLayoutStyles;
 }) {
-  const variant = useContext(TabsVariantContext);
+  const { variant, slide } = useContext(TabsContext);
 
   function getTabStyles(state: TabsPrimitive.Tab.State) {
     return mergeStyles(
       stylex.props(
+        focusRing.inside,
         styles.trigger,
+        motion.feedback,
         triggerVariantStyles[variant],
         state.active && styles.triggerActive,
-        state.active && variant === "segmented" && selectedStyles.segmented,
+        state.active && (slide ? selectedSlide[variant] : selectedFade[variant]),
         state.disabled && styles.triggerDisabled,
         xstyle,
       ),
@@ -244,7 +269,11 @@ export function TabsContent({
   return (
     <TabsPrimitive.Panel
       {...props}
-      {...mergeStyles(stylex.props(styles.panel, xstyle), className, style)}
+      {...mergeStyles(
+        stylex.props(focusRing.outside, styles.panel, motion.feedback, xstyle),
+        className,
+        style,
+      )}
     />
   );
 }

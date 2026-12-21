@@ -3,7 +3,6 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import {
   colorVars,
-  motionVars,
   radiusVars,
   sizeVars,
   spacingVars,
@@ -13,8 +12,10 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlLayoutStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
@@ -32,11 +33,9 @@ const styles = stylex.create({
     gap: spacingVars.space1,
     justifyContent: "center",
     isolation: "isolate",
-    outline: "none",
     position: "relative",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, border-color, color, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty:
+      "background-color, border-color, color, opacity, transform, outline-color, outline-offset",
     "::after": {
       backgroundColor: {
         default: colorVars.interactionDefault,
@@ -48,16 +47,8 @@ const styles = stylex.create({
       inset: 0,
       pointerEvents: "none",
       position: "absolute",
-      transitionDuration: motionVars.durationFast,
       transitionProperty: "background-color",
-      transitionTimingFunction: motionVars.easingStandard,
       zIndex: -1,
-    },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
     },
     ":disabled": { cursor: "not-allowed" },
   },
@@ -120,7 +111,9 @@ export function Toggle({
   function getToggleStyles(state: TogglePrimitive.State) {
     return mergeStyles(
       stylex.props(
+        focusRing.outside,
         styles.root,
+        motion.pressable,
         sizeStyles[size],
         variantStyles[variant],
         variant === "outline" && !state.pressed && !state.disabled && surfaceStyles.control,

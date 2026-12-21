@@ -61,6 +61,7 @@ import {
 } from "../../dist/sidebar.js";
 import { Snackbar } from "../../dist/snackbar.js";
 import { StatusPill } from "../../dist/status-pill.js";
+import { Tabs, TabsList, TabsTrigger } from "../../dist/tabs.js";
 import { themeClassNames } from "../../dist/theme.js";
 import { Toaster, toast } from "../../dist/toast.js";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "../../dist/tooltip.js";
@@ -245,6 +246,26 @@ function App() {
       content
     );
   }
+  if (fixture === "tabs-selection")
+    return (
+      <main>
+        {(["slide", "fade"] as const).flatMap((selectionMotion) =>
+          (["segmented", "underline"] as const).map((variant) => (
+            <Tabs
+              key={`${selectionMotion}-${variant}`}
+              defaultValue="one"
+              slide={selectionMotion === "slide"}
+              variant={variant}
+            >
+              <TabsList aria-label={`${selectionMotion} ${variant}`}>
+                <TabsTrigger value="one">One {selectionMotion}</TabsTrigger>
+                <TabsTrigger value="two">Two {selectionMotion}</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )),
+        )}
+      </main>
+    );
   if (fixture === "status-position") return <SnackbarPositionExample />;
   if (fixture === "documentation") return <DocumentationExample name={params.get("example")!} />;
   if (fixture === "select") return <SelectExample />;

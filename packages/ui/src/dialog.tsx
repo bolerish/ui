@@ -4,7 +4,6 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import {
   colorVars,
   layerVars,
-  motionVars,
   radiusVars,
   shadowVars,
   sizeVars,
@@ -16,31 +15,18 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps, ReactNode } from "react";
 
 import type { ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
 import { modalBackdropStyles } from "./styles/modal-backdrop";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
 const styles = stylex.create({
   backdrop: {
     inset: 0,
     position: "fixed",
-    transitionDuration: motionVars.durationSlow,
-    transitionProperty: "opacity",
-    transitionTimingFunction: motionVars.easingEnter,
     zIndex: layerVars.modalBackdrop,
-    ":is([data-starting-style])": { opacity: 0 },
-    ":is([data-ending-style])": {
-      opacity: 0,
-      transitionDuration: motionVars.durationNormal,
-      transitionTimingFunction: motionVars.easingExit,
-    },
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-        ":is([data-ending-style])": { transitionDuration: motionVars.durationInstant },
-      },
-    },
   },
   viewport: {
     alignItems: "center",
@@ -67,25 +53,7 @@ const styles = stylex.create({
     overflow: "auto",
     padding: spacingVars.space6,
     position: "relative",
-    transitionDuration: motionVars.durationSlow,
-    transitionProperty: "opacity, transform",
-    transitionTimingFunction: motionVars.easingEnter,
     width: "100%",
-    ":is([data-starting-style], [data-ending-style])": {
-      opacity: 0,
-      transform: "scale(0.95)",
-    },
-    ":is([data-ending-style])": {
-      transitionDuration: motionVars.durationNormal,
-      transitionTimingFunction: motionVars.easingExit,
-    },
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-        ":is([data-ending-style])": { transitionDuration: motionVars.durationInstant },
-        ":is([data-starting-style], [data-ending-style])": { transform: "scale(0.99)" },
-      },
-    },
   },
   close: {
     alignItems: "center",
@@ -99,21 +67,12 @@ const styles = stylex.create({
     display: "inline-flex",
     height: sizeVars.touchTarget,
     justifyContent: "center",
-    outline: "none",
     position: "absolute",
     right: spacingVars.space3,
     top: spacingVars.space3,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, color, outline-color, outline-offset",
     width: sizeVars.touchTarget,
     ":hover": { backgroundColor: colorVars.interactionHover, color: colorVars.fgPrimary },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
   header: {
     display: "flex",
@@ -192,21 +151,31 @@ export function DialogContent({
     <DialogPrimitive.Portal container={portalContainer}>
       <DialogPrimitive.Backdrop
         data-bolerish-modal-backdrop=""
-        {...stylex.props(styles.backdrop, modalBackdropStyles.root)}
+        {...stylex.props(styles.backdrop, motion.modalBackdrop, modalBackdropStyles.root)}
       />
       <DialogPrimitive.Viewport {...stylex.props(styles.viewport)}>
         <DialogPrimitive.Popup
           {...props}
           data-bolerish-modal-popup="visible"
           {...mergeStyles(
-            stylex.props(styles.popup, surfaceStyles.raised, surfaceStyles.edge, xstyle),
+            stylex.props(
+              styles.popup,
+              motion.modalSurface,
+              motion.modalScale,
+              surfaceStyles.raised,
+              surfaceStyles.edge,
+              xstyle,
+            ),
             className,
             style,
           )}
         >
           {children}
           {showCloseButton ? (
-            <DialogPrimitive.Close aria-label={closeLabel} {...stylex.props(styles.close)}>
+            <DialogPrimitive.Close
+              aria-label={closeLabel}
+              {...stylex.props(focusRing.tight, styles.close, motion.feedback)}
+            >
               <XIcon aria-hidden="true" />
             </DialogPrimitive.Close>
           ) : null}

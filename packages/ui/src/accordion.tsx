@@ -1,20 +1,16 @@
 "use client";
 
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
-import {
-  colorVars,
-  motionVars,
-  sizeVars,
-  spacingVars,
-  typo,
-} from "@bolerish/tokens/semantic.stylex";
+import { colorVars, sizeVars, spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
 import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
 import type { ControlLayoutStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 
 const styles = stylex.create({
   root: { minWidth: 0, width: "100%" },
@@ -39,20 +35,11 @@ const styles = stylex.create({
     fontWeight: typo.fontWeightMedium,
     justifyContent: "space-between",
     lineHeight: typo.lineHeightNormal,
-    outline: "none",
     paddingBlock: spacingVars.space4,
     paddingInline: 0,
     textAlign: "start",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "color, outline-color, outline-offset",
     ":hover": { textDecoration: "underline", textUnderlineOffset: spacingVars.space1 },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.focusRing,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
     ":disabled": { cursor: "not-allowed" },
   },
   triggerDisabled: {
@@ -80,15 +67,8 @@ const styles = stylex.create({
     overflow: "clip",
     // Leave room for control focus outlines without exposing collapsed content.
     overflowClipMargin: `calc(${sizeVars.focusRing} * 2)`,
-    transitionDuration: motionVars.durationNormal,
     transitionProperty: "height, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
     width: "100%",
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
-      },
-    },
   },
   panelTransitioning: { height: 0, opacity: 0 },
   panelContent: {
@@ -141,7 +121,13 @@ export function AccordionTrigger({
 }) {
   function getTriggerStyles(state: AccordionPrimitive.Trigger.State) {
     return mergeStyles(
-      stylex.props(styles.trigger, state.disabled && styles.triggerDisabled, xstyle),
+      stylex.props(
+        focusRing.outside,
+        styles.trigger,
+        motion.feedback,
+        state.disabled && styles.triggerDisabled,
+        xstyle,
+      ),
       className,
       style,
     );
@@ -174,6 +160,7 @@ export function AccordionContent({
   function getPanelStyles(state: AccordionPrimitive.Panel.State) {
     return stylex.props(
       styles.panel,
+      motion.expand,
       (state.transitionStatus === "starting" || state.transitionStatus === "ending") &&
         styles.panelTransitioning,
     );

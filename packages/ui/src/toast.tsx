@@ -4,7 +4,6 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import {
   colorVars,
   layerVars,
-  motionVars,
   radiusVars,
   shadowVars,
   sizeVars,
@@ -21,8 +20,10 @@ import {
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
+import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 import { toastViewportVars } from "./toast.stylex";
 import { typographyStyles } from "./typography";
@@ -75,7 +76,6 @@ const styles = stylex.create({
     boxShadow: shadowVars.overlay,
     color: colorVars.fgPrimary,
     height: "var(--toast-frontmost-height, var(--toast-height))",
-    outline: "none",
     overflow: "hidden",
     pointerEvents: "auto",
     position: "absolute",
@@ -83,7 +83,6 @@ const styles = stylex.create({
     right: "calc(min(var(--toast-index), 2) * 5%)",
     transform: `translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * ${spacingVars.space3})))`,
     transformOrigin: "bottom",
-    transition: `transform ${motionVars.durationSlow} ${motionVars.easingEnter}, opacity ${motionVars.durationNormal} ${motionVars.easingStandard}, height ${motionVars.durationNormal} ${motionVars.easingStandard}, left ${motionVars.durationSlow} ${motionVars.easingEnter}, right ${motionVars.durationSlow} ${motionVars.easingEnter}`,
     userSelect: "none",
     width: "auto",
     zIndex: "calc(1000 - var(--toast-index))",
@@ -95,12 +94,6 @@ const styles = stylex.create({
       top: "100%",
       width: "100%",
     },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
     ":is([data-expanded])": {
       height: "var(--toast-height)",
       left: 0,
@@ -109,7 +102,6 @@ const styles = stylex.create({
       transform: `translateX(var(--toast-swipe-movement-x)) translateY(calc((var(--toast-offset-y) * -1) - (var(--toast-index) * ${spacingVars.space3}) + var(--toast-swipe-movement-y)))`,
     },
     ":is([data-limited])": { opacity: 0, pointerEvents: "none" },
-    ":is([data-swiping])": { transitionDuration: "0ms" },
     ":is([data-starting-style])": { opacity: 0, transform: "translateY(150%)" },
     ":is([data-ending-style])": { opacity: 0, transform: "translateY(150%)" },
     ":is([data-ending-style][data-swipe-direction='up'])": {
@@ -126,7 +118,6 @@ const styles = stylex.create({
     },
     "@media (prefers-reduced-motion: reduce)": {
       ":not(:root[data-bolerish-motion='on'] *)": {
-        transitionDuration: motionVars.durationInstant,
         ":is([data-starting-style])": { transform: "translateY(24%)" },
         ":is([data-ending-style])": { transform: "translateY(24%)" },
       },
@@ -164,9 +155,7 @@ const styles = stylex.create({
     overflow: "hidden",
     padding: spacingVars.space4,
     position: "relative",
-    transitionDuration: motionVars.durationNormal,
     transitionProperty: "opacity",
-    transitionTimingFunction: motionVars.easingStandard,
     ":is([data-behind]:not([data-expanded]))": { opacity: 0, pointerEvents: "none" },
   },
   message: {
@@ -198,10 +187,7 @@ const styles = stylex.create({
     "::before": { content: '"\\200b"' },
   },
   loadingIcon: {
-    animationDuration: motionVars.durationLoading,
-    animationIterationCount: "infinite",
     animationName: spin,
-    animationTimingFunction: "linear",
     borderColor: colorVars.strokeDefault,
     borderRadius: radiusVars.full,
     borderStyle: "solid",
@@ -209,11 +195,6 @@ const styles = stylex.create({
     flexShrink: 0,
     height: sizeVars.iconMd,
     width: sizeVars.iconMd,
-    "@media (prefers-reduced-motion: reduce)": {
-      ":not(:root[data-bolerish-motion='on'] *)": {
-        animationDuration: motionVars.durationLoadingReduced,
-      },
-    },
   },
   action: {
     alignSelf: "baseline",
@@ -233,18 +214,9 @@ const styles = stylex.create({
     lineHeight: typo.lineHeightTight,
     height: sizeVars.controlXs,
     justifyContent: "center",
-    outline: "none",
     paddingInline: spacingVars.space3,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "color, outline-color, outline-offset",
     ":hover": { textDecoration: "underline" },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
   close: {
     alignSelf: "baseline",
@@ -265,20 +237,11 @@ const styles = stylex.create({
     lineHeight: typo.lineHeightTight,
     height: sizeVars.controlXs,
     justifyContent: "center",
-    outline: "none",
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, color, outline-color, outline-offset",
     width: sizeVars.controlXs,
     // Match the title's text baseline while centering the icon in its hit area.
     "::before": { content: '"\\200b"' },
     ":hover": { backgroundColor: colorVars.interactionHover, color: colorVars.fgPrimary },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
   clearAll: {
     appearance: "none",
@@ -293,7 +256,6 @@ const styles = stylex.create({
     fontSize: typo.fontSizeXs,
     fontWeight: typo.fontWeightMedium,
     height: sizeVars.controlSm,
-    outline: "none",
     paddingBlock: spacingVars.space1,
     paddingInline: spacingVars.space2,
     opacity: toastViewportVars.clearActionOpacity,
@@ -301,17 +263,9 @@ const styles = stylex.create({
     position: "absolute",
     right: 0,
     top: 0,
-    transitionDuration: motionVars.durationFast,
-    transitionProperty: "background-color, color, opacity",
-    transitionTimingFunction: motionVars.easingStandard,
+    transitionProperty: "background-color, color, opacity, outline-color, outline-offset",
     zIndex: 1001,
     ":hover": { backgroundColor: colorVars.bgRaised, color: colorVars.fgPrimary },
-    ":focus-visible": {
-      outlineColor: colorVars.strokeFocus,
-      outlineOffset: sizeVars.stroke,
-      outlineStyle: "solid",
-      outlineWidth: sizeVars.focusRing,
-    },
   },
   clearAllTop: { bottom: 0, top: "auto" },
 });
@@ -370,7 +324,7 @@ function ToastStatusIcon({ type }: { type?: string }) {
   if (type === "loading") {
     return (
       <span aria-hidden="true" {...stylex.props(styles.statusIcon)}>
-        <span {...stylex.props(styles.loadingIcon)} />
+        <span {...stylex.props(styles.loadingIcon, motion.spin)} />
       </span>
     );
   }
@@ -494,13 +448,15 @@ function ToastStack({
           toast={item}
           data-bolerish-toast-root=""
           {...stylex.props(
+            focusRing.tight,
             styles.root,
+            motion.stack,
             surfaceStyles.raised,
             surfaceStyles.edge,
             isTop && styles.rootTop,
           )}
         >
-          <ToastPrimitive.Content {...stylex.props(styles.content)}>
+          <ToastPrimitive.Content {...stylex.props(styles.content, motion.expand)}>
             <ToastStatusIcon type={item.type} />
             <div {...stylex.props(styles.message)}>
               <ToastPrimitive.Title {...stylex.props(typographyStyles.title, styles.title)} />
@@ -508,8 +464,15 @@ function ToastStack({
                 {...stylex.props(typographyStyles.description, styles.description)}
               />
             </div>
-            {item.actionProps ? <ToastPrimitive.Action {...stylex.props(styles.action)} /> : null}
-            <ToastPrimitive.Close aria-label={closeLabel} {...stylex.props(styles.close)}>
+            {item.actionProps ? (
+              <ToastPrimitive.Action
+                {...stylex.props(focusRing.tight, styles.action, motion.feedback)}
+              />
+            ) : null}
+            <ToastPrimitive.Close
+              aria-label={closeLabel}
+              {...stylex.props(focusRing.tight, styles.close, motion.feedback)}
+            >
               <XIcon aria-hidden="true" />
             </ToastPrimitive.Close>
           </ToastPrimitive.Content>
@@ -520,7 +483,12 @@ function ToastStack({
           {...clearAllProps}
           type="button"
           onClick={() => toast.close()}
-          {...stylex.props(styles.clearAll, isTop && styles.clearAllTop)}
+          {...stylex.props(
+            focusRing.tight,
+            styles.clearAll,
+            motion.feedback,
+            isTop && styles.clearAllTop,
+          )}
         >
           {clearAllProps?.children ?? "Clear all"}
         </button>
