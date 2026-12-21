@@ -1,7 +1,7 @@
 name: PR and issue metadata
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened]
   issues:
     types: [opened, reopened]
@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   metadata:
+    # A fork's token is read-only, so metadata is only written for same-repository PRs and issues.
+    if: ${{ github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
