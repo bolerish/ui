@@ -13,6 +13,7 @@ import { defineConfig } from "vite";
 
 import { compactEmptyJsx } from "./scripts/compact-empty-jsx.ts";
 import { documentHeadings } from "./scripts/document-headings.ts";
+import { propCaptions } from "./scripts/prop-captions.ts";
 import {
   layerStylexVariables,
   layerDevelopmentStylexVariables,
@@ -93,7 +94,7 @@ export default defineConfig({
         exclude: /\?raw/,
         providerImportSource: "@mdx-js/react",
         remarkPlugins: [remarkGfm],
-        rehypePlugins: [rehypeSlug, documentHeadings],
+        rehypePlugins: [rehypeSlug, documentHeadings, propCaptions],
       }),
       enforce: "pre",
     },

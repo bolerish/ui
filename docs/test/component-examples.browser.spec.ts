@@ -54,12 +54,12 @@ test("props examples remain usable in tables at wide and narrow widths", async (
       .getByRole("heading", { name: "variant", exact: true })
       .locator("xpath=following::table[1]");
     await expect(table.getByRole("columnheader")).toHaveText(["Value", "Preview"]);
-    await expect(table.locator("tbody tr td:first-child")).toHaveText([
-      "primary",
-      "secondary",
-      "outline",
-      "ghost",
-      "destructive",
+    await expect(table.locator("tbody tr td:first-child code")).toHaveText([
+      'variant="primary"',
+      'variant="secondary"',
+      'variant="outline"',
+      'variant="ghost"',
+      'variant="destructive"',
     ]);
     for (const row of await table.locator("tbody tr").all()) {
       await expect(row.getByRole("button", { name: "Save", exact: true })).toBeVisible();
@@ -118,12 +118,12 @@ test("each Snackbar position can be shown from its own value row", async ({ page
     .getByRole("heading", { name: "position", exact: true })
     .locator("xpath=following::table[1]");
   await expect(table.locator("tbody tr td:first-child")).toHaveText([
-    "top-left",
-    "top-center",
-    "top-right",
-    "bottom-left",
-    "bottom-center",
-    "bottom-right",
+    'position="top-left"',
+    'position="top-center"',
+    'position="top-right"',
+    'position="bottom-left"',
+    'position="bottom-center"',
+    'position="bottom-right"',
   ]);
   await table.getByRole("button", { name: "Show top-left", exact: true }).click();
   const message = page.locator('[data-bolerish-status-position="top-left"] [data-visible="true"]');
@@ -211,7 +211,7 @@ test("Props attributes appear as nested TOC links and navigate to their headings
   await expect(heading).toBeInViewport();
 });
 
-test("prop tables keep aligned columns while expanding and reflow without horizontal scrolling", async ({
+test("prop value captions sit under their previews, share rows when they fit, and never scroll sideways", async ({
   page,
 }) => {
   for (const width of [1440, 768, 390, 320]) {
@@ -225,13 +225,8 @@ test("prop tables keep aligned columns while expanding and reflow without horizo
         const cells = table.locator("tbody tr").first().locator(":scope > td");
         const value = (await cells.nth(0).boundingBox())!;
         const preview = (await cells.nth(1).boundingBox())!;
-        if (width > 600) {
-          expect(value.width).toBeCloseTo(160, 0);
-          expect(preview.x).toBeCloseTo(value.x + value.width, 0);
-        } else {
-          expect(preview.x).toBeCloseTo(value.x, 0);
-          expect(preview.y).toBeGreaterThanOrEqual(value.y + value.height - 1);
-        }
+        expect(value.x + value.width / 2).toBeCloseTo(preview.x + preview.width / 2, 0);
+        expect(value.y).toBeGreaterThanOrEqual(preview.y + preview.height - 1);
         expect(await table.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
       }
       if (slug === "accordion") {
@@ -284,4 +279,78 @@ test("all component prop tables fit a narrow viewport", async ({ page }) => {
       slug,
     ).toBe(true);
   }
+});
+
+test("each prop shows its values in one preview panel, captioned with their JSX", async ({
+  page,
+}) => {
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/docs/components/button");
+    await page.waitForLoadState("networkidle");
+    const canvas = page.locator('[data-docs="preview-canvas"]').first();
+    const panels = page.locator('[data-docs="props-panel"]');
+    await expect(panels).toHaveCount(5);
+    const variant = page
+      .getByRole("heading", { name: "variant", exact: true })
+      .locator("xpath=following::*[@data-docs='props-panel'][1]");
+    for (const property of [
+      "border-top-color",
+      "border-top-width",
+      "border-top-left-radius",
+      "background-color",
+    ])
+      await expect(variant).toHaveCSS(
+        property,
+        await canvas.evaluate(
+          (node, name) => getComputedStyle(node).getPropertyValue(name),
+          property,
+        ),
+      );
+    await expect(variant.getByRole("table")).toHaveCount(1);
+    await expect(variant.getByRole("button", { name: "Save", exact: true })).toHaveCount(5);
+    const rows = await variant.locator("tbody tr").all();
+    const tops = await Promise.all(rows.map(async (row) => (await row.boundingBox())!.y));
+    for (const top of tops) expect(top).toBeCloseTo(tops[0]!, 0);
+    const disabled = page
+      .getByRole("heading", { name: "disabled", exact: true })
+      .locator("xpath=following::*[@data-docs='props-panel'][1]");
+    await expect(disabled.locator("tbody td:first-child code")).toHaveText([
+      "disabled={false}",
+      "disabled",
+    ]);
+    await expect(disabled.locator("tbody td:first-child code").first()).toBeVisible();
+    await expect(page.getByText("Default:", { exact: false }).first()).toBeVisible();
+  }
+  await page.goto("/docs/components/button/ko");
+  await expect(
+    page
+      .getByRole("heading", { name: "size", exact: true })
+      .locator("xpath=following::*[@data-docs='props-panel'][1]")
+      .locator("tbody td:first-child code"),
+  ).toHaveText(['size="sm"', 'size="md"', 'size="lg"', 'size="icon"']);
+});
+
+test("non-string prop values read as JSX expressions", async ({ page }) => {
+  await page.goto("/docs/components/aspect-ratio");
+  await expect(page.locator('[data-docs="props-table"] tbody td:first-child code')).toHaveText([
+    "ratio={1}",
+    "ratio={4 / 3}",
+    "ratio={16 / 9}",
+  ]);
+  await page.goto("/docs/components/dialog");
+  await expect(
+    page
+      .getByRole("heading", { name: "modal", exact: true })
+      .locator("xpath=following::table[1]")
+      .locator("tbody td:first-child code"),
+  ).toHaveText(["modal={false}", "modal", 'modal="trap-focus"']);
+});
+
+test("prop tables keep their table roles for assistive technology", async ({ page }) => {
+  await page.goto("/docs/components/button");
+  const table = page.getByRole("table").first();
+  await expect(table.getByRole("columnheader", { name: "Value" })).toHaveCount(1);
+  expect(await table.getByRole("row").count()).toBeGreaterThan(2);
+  expect(await table.getByRole("cell").count()).toBeGreaterThan(2);
 });

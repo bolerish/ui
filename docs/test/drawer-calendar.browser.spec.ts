@@ -10,7 +10,7 @@ for (const width of [1280, 360]) {
       .locator("xpath=following::table[1]");
     for (const direction of ["up", "down", "left", "right"]) {
       const row = table.getByRole("row").filter({
-        has: page.getByRole("cell", { name: direction, exact: true }),
+        has: page.getByRole("cell", { name: `swipeDirection="${direction}"`, exact: true }),
       });
       const trigger = row.getByRole("button", { name: "Open drawer", exact: true });
       await trigger.click();
@@ -55,7 +55,7 @@ for (const colorMode of ["light", "dark"]) {
       .getByRole("heading", { name: "mode", exact: true })
       .locator("xpath=following::table[1]");
     const range = table.getByRole("row").filter({
-      has: page.getByRole("cell", { name: "range", exact: true }),
+      has: page.getByRole("cell", { name: 'mode="range"', exact: true }),
     });
     const start = range.getByRole("button", { name: /^10, / });
     const end = range.getByRole("button", { name: /^15, / });
