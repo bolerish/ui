@@ -32,10 +32,6 @@ Set `outlineStyle`, `outlineWidth`, and `outlineOffset` alongside the focus colo
 
 ## Examples
 
-### When focus returns to a selected item
-
-A selected item should keep its selection treatment when focus returns. The focus indicator adds the current keyboard position. Using only a pressed color for selection loses that information once the control is released.
-
 ### Apply state styles
 
 Start with `Button` for an action and `Toggle` for persistent selection. The example shows how CSS properties connect to state when building a new control. Hover over **Pin project**, press, and release. The selected background, border, and check mark remain while the pressed layer disappears. Tab to the control to add focus without losing selection.
@@ -57,15 +53,21 @@ even when their values match. The existing `interactionSelected` name and values
 | Drop receiving area             | `bgDropTarget`        | `fgPrimary`, `strokeDropIndicator` boundary           | Describe the result, such as “Move into this folder”        |
 | Exact insertion position        | None                  | `strokeDropIndicator`, `sizeVars.focusRing` thickness | Line and “Move before this item” label                      |
 
-Segmented Tabs and soft Toggle Groups share the selection surface color. Segmented Tabs add a shadow; soft Toggle Groups use the selected background. Tabs switch panels;
+Segmented Tabs and soft Toggle Groups share the selection surface color. Segmented Tabs add a subtle
+`strokeDefault` inset edge and shadow; soft Toggle Groups use the selected background. Tabs switch panels;
 Toggle Groups choose values. Keep their distinct semantics and keyboard behavior.
-A standalone soft Toggle uses `bgSelected`; only outline Toggle keeps a selection boundary.
+Default and soft Toggles use `bgSelected` without adding a border; only outline Toggle keeps a
+selection boundary. Primary buttons use `bgActionPrimaryHover` for their monochrome hover state.
 
 ### Overlapping states
 
-1. Keep the selected background and indicator through hover and press.
+1. Keep the selected background and indicator through hover, press, and returning focus. A pressed
+   color alone disappears on release, so it cannot show what was chosen.
 2. Add translucent hover and press layers without replacing the background. Press wins over hover.
 3. Draw focus as a separate outline without removing an error border or selection indicator.
+   Invalid fields keep their error boundary while focused; active fields use `strokeControl` and
+   disabled fields use `strokeDefault`. Surface color and shape never replace HTML state or an
+   accessible error description.
 4. Disabled controls block input and hover/press feedback but retain the stored selection.
    Use `fgDisabled` without reducing the entire control's opacity again.
 5. A forbidden drop removes receiving highlights and insertion lines. Show a prohibition cue and
@@ -81,9 +83,3 @@ The application owns drag eligibility, ordering and persistence. Provide equival
 menus for keyboard and touch users. Clear temporary indicators on cancel and completion.
 The example below moves real items and offers equivalent “Move before” buttons. It ignores external
 files and drags from outside the list; dropping on the source does not change the order.
-
-Primary buttons use `bgActionPrimaryHover` for their monochrome hover state. Segmented Tabs use a subtle `strokeDefault` inset edge and shadow; soft Toggle Group uses the selected background.
-
-Default and soft Toggle/Toggle Group use the selected background without adding an inset border. Only outline keeps the selected boundary. Segmented Tabs use strokeDefault and the subtle shadow for the selected surface. Keyboard focus remains independent of selection.
-
-Keep persistent selection visible during hover and keyboard focus. Invalid fields retain their error boundary when focused; active fields use strokeControl and disabled fields use strokeDefault. Surface color and shape do not replace HTML state or accessible error descriptions.
