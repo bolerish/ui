@@ -64,6 +64,7 @@ const styles = stylex.create({
     fontVariantNumeric: "tabular-nums",
   },
   lineContent: { flex: 1 },
+  code: { fontFamily: "inherit" },
   status: { color: colorVars.fgSecondary, fontSize: typo.fontSizeXs },
 });
 
@@ -101,7 +102,7 @@ export function CodeBlock({ code, language = "tsx" }: { code: string; language?:
         <Highlight code={code} language={language} theme={{ plain: {}, styles: [] }}>
           {({ tokens }) => (
             <pre {...stylex.props(documentStyles.pre)}>
-              <code>
+              <code {...stylex.props(styles.code)}>
                 {tokens.map((line, index) => (
                   <div key={index} {...stylex.props(styles.line)}>
                     <span
