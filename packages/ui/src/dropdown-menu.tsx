@@ -14,6 +14,7 @@ import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react/ssr";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps, ReactNode } from "react";
 
+import { choiceIndicator } from "./styles/choice-indicator";
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
@@ -66,14 +67,6 @@ const styles = stylex.create({
   },
   inset: { paddingInlineStart: spacingVars.space8 },
   destructive: { color: colorVars.fgFeedbackError },
-  choiceItem: { paddingInlineStart: spacingVars.space8 },
-  indicator: {
-    alignItems: "center",
-    display: "inline-flex",
-    insetInlineStart: spacingVars.space2,
-    justifyContent: "center",
-    position: "absolute",
-  },
   radioDot: {
     backgroundColor: "currentColor",
     borderRadius: radiusVars.full,
@@ -240,7 +233,6 @@ export function DropdownMenuCheckboxItem({
     return mergeStyles(
       stylex.props(
         styles.item,
-        styles.choiceItem,
         state.highlighted && styles.itemHighlighted,
         state.disabled && styles.itemDisabled,
         xstyle,
@@ -255,10 +247,12 @@ export function DropdownMenuCheckboxItem({
       className={(state) => getCheckboxItemStyles(state).className}
       style={(state) => getCheckboxItemStyles(state).style}
     >
-      <MenuPrimitive.CheckboxItemIndicator {...stylex.props(styles.indicator)}>
-        <CheckIcon aria-hidden="true" />
-      </MenuPrimitive.CheckboxItemIndicator>
       {children}
+      <span {...stylex.props(choiceIndicator.slot)}>
+        <MenuPrimitive.CheckboxItemIndicator>
+          <CheckIcon aria-hidden="true" />
+        </MenuPrimitive.CheckboxItemIndicator>
+      </span>
     </MenuPrimitive.CheckboxItem>
   );
 }
@@ -278,7 +272,6 @@ export function DropdownMenuRadioItem({
     return mergeStyles(
       stylex.props(
         styles.item,
-        styles.choiceItem,
         state.highlighted && styles.itemHighlighted,
         state.disabled && styles.itemDisabled,
         xstyle,
@@ -293,10 +286,12 @@ export function DropdownMenuRadioItem({
       className={(state) => getRadioItemStyles(state).className}
       style={(state) => getRadioItemStyles(state).style}
     >
-      <MenuPrimitive.RadioItemIndicator {...stylex.props(styles.indicator)}>
-        {indicator ?? <span {...stylex.props(styles.radioDot)} />}
-      </MenuPrimitive.RadioItemIndicator>
       {children}
+      <span {...stylex.props(choiceIndicator.slot)}>
+        <MenuPrimitive.RadioItemIndicator>
+          {indicator ?? <span {...stylex.props(styles.radioDot)} />}
+        </MenuPrimitive.RadioItemIndicator>
+      </span>
     </MenuPrimitive.RadioItem>
   );
 }

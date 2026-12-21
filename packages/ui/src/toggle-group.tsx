@@ -18,7 +18,8 @@ import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
 import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
-import type { ToggleSize, ToggleVariant } from "./toggle";
+import { resolveToggleVariant } from "./toggle";
+import type { ToggleSize, ToggleVariant, ToggleVariantInput } from "./toggle";
 
 const styles = stylex.create({
   root: { alignItems: "center", display: "inline-flex", width: "fit-content" },
@@ -88,7 +89,7 @@ const styles = stylex.create({
 });
 
 const variantStyles = stylex.create({
-  default: { gap: spacingVars.space1 },
+  ghost: { gap: spacingVars.space1 },
   soft: {
     gap: spacingVars.space0_5,
     padding: spacingVars.space0_5,
@@ -127,7 +128,7 @@ const itemSizeStyles = stylex.create({
 });
 
 const itemVariantStyles = stylex.create({
-  default: { backgroundColor: "transparent" },
+  ghost: { backgroundColor: "transparent" },
   soft: { backgroundColor: "transparent" },
   outline: { backgroundColor: colorVars.bgSurface, borderColor: colorVars.strokeDefault },
 });
@@ -135,13 +136,14 @@ const itemVariantStyles = stylex.create({
 type ToggleGroupContextValue = { size: ToggleSize; variant: ToggleVariant };
 const ToggleGroupContext = createContext<ToggleGroupContextValue>({
   size: "md",
-  variant: "default",
+  variant: "outline",
 });
 
 export type ToggleGroupProps = StyledProps<ComponentProps<typeof ToggleGroupPrimitive>> & {
   children: ReactNode;
   size?: ToggleSize;
-  variant?: ToggleVariant;
+  /** `ghost` has no border or fill until pressed. `default` is a deprecated alias of `ghost`. */
+  variant?: ToggleVariantInput;
   xstyle?: ControlLayoutStyles;
 };
 
@@ -150,10 +152,11 @@ export function ToggleGroup({
   style,
   children,
   size = "md",
-  variant = "default",
+  variant: variantProp = "outline",
   xstyle,
   ...props
 }: ToggleGroupProps) {
+  const variant = resolveToggleVariant(variantProp);
   return (
     <ToggleGroupPrimitive
       {...props}
@@ -175,7 +178,7 @@ export function ToggleGroup({
 
 export type ToggleGroupItemProps = StyledProps<ComponentProps<typeof TogglePrimitive>> & {
   size?: ToggleSize;
-  variant?: ToggleVariant;
+  variant?: ToggleVariantInput;
   xstyle?: ControlPlacementStyles;
 };
 
@@ -189,7 +192,7 @@ export function ToggleGroupItem({
 }: ToggleGroupItemProps) {
   const context = useContext(ToggleGroupContext);
   const finalSize = size ?? context.size;
-  const finalVariant = variant ?? context.variant;
+  const finalVariant = variant === undefined ? context.variant : resolveToggleVariant(variant);
   function getToggleStyles(state: TogglePrimitive.State) {
     return mergeStyles(
       stylex.props(

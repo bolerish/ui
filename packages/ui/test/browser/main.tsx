@@ -43,6 +43,7 @@ import {
 } from "../../dist/dropdown-menu.js";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "../../dist/hover-card.js";
 import { Input } from "../../dist/input.js";
+import { Link } from "../../dist/link.js";
 import { Popover, PopoverTrigger, PopoverContent } from "../../dist/popover.js";
 import {
   Select,
@@ -102,6 +103,24 @@ function SelectExample() {
     </Select>
   );
 }
+function ComboboxMultipleExample() {
+  return (
+    <Combobox items={["React", "Vue", "Svelte"]} multiple defaultValue={["React", "Vue"]}>
+      <ComboboxInput aria-label="Frameworks" />
+      <ComboboxPopup>
+        <ComboboxList>
+          <ComboboxCollection>
+            {(value: string) => (
+              <ComboboxItem key={value} value={value}>
+                {value}
+              </ComboboxItem>
+            )}
+          </ComboboxCollection>
+        </ComboboxList>
+      </ComboboxPopup>
+    </Combobox>
+  );
+}
 function ComboboxExample() {
   return (
     <Combobox items={options}>
@@ -122,6 +141,39 @@ function ComboboxExample() {
         </ComboboxList>
       </ComboboxPopup>
     </Combobox>
+  );
+}
+function ModalBehaviorExample() {
+  const [count, setCount] = useState(0);
+  const modalParam = params.get("modal") ?? "true";
+  const modal = modalParam === "true" ? true : modalParam === "false" ? false : "trap-focus";
+  const Content = (
+    <>
+      <DialogTitle>Edit project</DialogTitle>
+      <DialogDescription>Change the project name.</DialogDescription>
+    </>
+  );
+  return (
+    <main>
+      <button onClick={() => setCount((value) => value + 1)}>Behind {count}</button>
+      {params.get("kind") === "drawer" ? (
+        <Drawer
+          modal={modal}
+          {...(params.has("overlay") ? { overlay: params.get("overlay") as "visible" } : {})}
+        >
+          <DrawerTrigger render={<Button>Open drawer</Button>} />
+          <DrawerContent>
+            <DrawerTitle>Edit project</DrawerTitle>
+            <DrawerDescription>Change the project name.</DrawerDescription>
+          </DrawerContent>
+        </Drawer>
+      ) : (
+        <Dialog modal={modal}>
+          <DialogTrigger render={<Button>Open dialog</Button>} />
+          <DialogContent>{Content}</DialogContent>
+        </Dialog>
+      )}
+    </main>
   );
 }
 function DialogExample() {
@@ -246,6 +298,15 @@ function App() {
       content
     );
   }
+  if (fixture === "link-arrow")
+    return (
+      <main>
+        <Link href="#" arrow>
+          With arrow
+        </Link>
+        <Link href="#">Without arrow</Link>
+      </main>
+    );
   if (fixture === "tabs-selection")
     return (
       <main>
@@ -270,6 +331,8 @@ function App() {
   if (fixture === "documentation") return <DocumentationExample name={params.get("example")!} />;
   if (fixture === "select") return <SelectExample />;
   if (fixture === "combobox") return <ComboboxExample />;
+  if (fixture === "modal-behavior") return <ModalBehaviorExample />;
+  if (fixture === "combobox-multiple") return <ComboboxMultipleExample />;
   if (fixture === "menu")
     return (
       <DropdownMenu>

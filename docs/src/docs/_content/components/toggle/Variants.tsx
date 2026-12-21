@@ -21,7 +21,7 @@ export default function Variants() {
   return (
     <div {...stylex.props(layout.preview)}>
       {/* @example-start */}
-      {(["default", "outline", "soft"] as const).map((variant) => (
+      {(["ghost", "outline", "soft"] as const).map((variant) => (
         <div key={variant} {...stylex.props(layout.preview)}>
           <Toggle variant={variant}>{variant}</Toggle>
           <Toggle variant={variant} defaultPressed>

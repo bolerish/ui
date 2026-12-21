@@ -16,7 +16,7 @@ export default function Default() {
     <div {...stylex.props(styles.row)}>
       {/* @example-start */}
       <Toggle defaultPressed>Bold</Toggle>
-      <Toggle variant="outline">Italic</Toggle>
+      <Toggle>Italic</Toggle>
       {/* @example-end */}
     </div>
   );

@@ -86,17 +86,24 @@ const sizeStyles = stylex.create({
 });
 
 const variantStyles = stylex.create({
-  default: { backgroundColor: "transparent" },
+  ghost: { backgroundColor: "transparent" },
   soft: { backgroundColor: colorVars.bgSubtle },
   outline: { backgroundColor: colorVars.bgSurface, borderColor: colorVars.strokeDefault },
 });
 
 export type ToggleSize = "lg" | "md" | "sm";
-export type ToggleVariant = "default" | "outline" | "soft";
+export type ToggleVariant = "ghost" | "outline" | "soft";
+/** `"default"` is the former name of `"ghost"` and is kept so existing code keeps working. */
+export type ToggleVariantInput = ToggleVariant | "default";
+
+export function resolveToggleVariant(variant: ToggleVariantInput): ToggleVariant {
+  return variant === "default" ? "ghost" : variant;
+}
 
 export type ToggleProps = StyledProps<ComponentProps<typeof TogglePrimitive>> & {
   size?: ToggleSize;
-  variant?: ToggleVariant;
+  /** `ghost` has no border or fill until pressed. `default` is a deprecated alias of `ghost`. */
+  variant?: ToggleVariantInput;
   xstyle?: ControlLayoutStyles;
 };
 
@@ -104,10 +111,11 @@ export function Toggle({
   className,
   style,
   size = "md",
-  variant = "default",
+  variant: variantProp = "outline",
   xstyle,
   ...props
 }: ToggleProps) {
+  const variant = resolveToggleVariant(variantProp);
   function getToggleStyles(state: TogglePrimitive.State) {
     return mergeStyles(
       stylex.props(

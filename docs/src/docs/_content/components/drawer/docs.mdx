@@ -32,6 +32,8 @@ Keep a supporting task in an edge panel with space suited to its content.
 
 기본값: `true`
 
+페이지를 얼마나 가릴지 정합니다. `true`는 페이지를 막고 포커스를 가둡니다. `trap-focus`는 포커스만 가두고, `false`는 페이지와 계속 상호작용할 수 있습니다. `false`와 `trap-focus`에서는 `overlay`를 지정하지 않으면 `none`이 됩니다. 드로어를 연 채로 옆의 "Page button"을 눌러 차이를 확인하세요.
+
 | Value        | Preview                               |
 | ------------ | ------------------------------------- |
 | `false`      | {propExamples["modal"]["false"]}      |
@@ -40,7 +42,9 @@ Keep a supporting task in an edge panel with space suited to its content.
 
 ### overlay
 
-기본값: `visible`
+기본값: `visible` (`modal`이 `false`/`trap-focus`이면 `none`)
+
+드로어 뒤의 막을 정합니다. `visible`은 페이지를 어둡게 덮고 클릭을 막습니다(모달 기본값). `transparent`는 어둡게 하지 않지만 클릭은 막습니다. `none`은 막을 그리지 않아 페이지가 그대로 클릭됩니다(`modal`이 `false`/`trap-focus`일 때의 기본값).
 
 | Value         | Preview                                  |
 | ------------- | ---------------------------------------- |
@@ -78,6 +82,8 @@ Keep a supporting task in an edge panel with space suited to its content.
 
 Default: `true`
 
+How much of the page the drawer takes over. `true` blocks the page and traps focus. `trap-focus` only traps focus, and `false` keeps the page usable. With `false` or `trap-focus`, `overlay` defaults to `none` unless you set it. Open a drawer and press the "Page button" beside it to see the difference.
+
 | Value        | Preview                               |
 | ------------ | ------------------------------------- |
 | `false`      | {propExamples["modal"]["false"]}      |
@@ -86,7 +92,9 @@ Default: `true`
 
 ### overlay
 
-Default: `visible`
+Default: `visible` (`none` when `modal` is `false` or `trap-focus`)
+
+The layer behind the drawer. `visible` dims the page and blocks clicks (the default when modal). `transparent` does not dim but still blocks clicks. `none` draws no layer, so the page stays clickable (the default when `modal` is `false` or `trap-focus`).
 
 | Value         | Preview                                  |
 | ------------- | ---------------------------------------- |

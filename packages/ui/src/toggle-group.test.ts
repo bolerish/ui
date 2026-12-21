@@ -22,7 +22,7 @@ function background(html: string) {
 }
 
 test("disabled toggles retain the selected surface in every variant", () => {
-  for (const variant of ["default", "outline", "soft"] as const) {
+  for (const variant of ["ghost", "default", "outline", "soft"] as const) {
     for (const grouped of [false, true]) {
       function render(pressed: boolean, disabled: boolean) {
         if (!grouped) {
@@ -66,7 +66,7 @@ test("outlined toggle groups do not clip external keyboard focus rings", () => {
 });
 
 test("only grouped outline toggles add a selected inset border", () => {
-  for (const variant of ["default", "outline", "soft"] as const) {
+  for (const variant of ["ghost", "default", "outline", "soft"] as const) {
     for (const grouped of [false, true]) {
       const element = createElement(Toggle, { pressed: true, variant }, "Choice");
       const html = renderToStaticMarkup(

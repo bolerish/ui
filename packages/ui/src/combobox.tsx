@@ -10,11 +10,14 @@ import {
   spacingVars,
   typo,
 } from "@bolerish/tokens/semantic.stylex";
-import { CaretDownIcon, CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon, CheckIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react/ssr";
 import * as stylex from "@stylexjs/stylex";
+import { createContext, useContext } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
+import { choiceIndicator } from "./styles/choice-indicator";
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
+import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
 import { motion } from "./styles/motion";
@@ -49,6 +52,64 @@ const styles = stylex.create({
     "@media (forced-colors: active)": {
       outlineStyle: { default: "none", ":focus-within": "solid" },
     },
+  },
+  multiple: {
+    alignItems: "flex-start",
+    height: "auto",
+    maxWidth: "100%",
+    minHeight: sizeVars.controlMd,
+    paddingBlock: spacingVars.space1,
+    paddingInlineStart: spacingVars.space1,
+    width: "20rem",
+  },
+  chips: {
+    alignItems: "center",
+    display: "flex",
+    flex: 1,
+    flexWrap: "wrap",
+    gap: spacingVars.space1,
+    minWidth: 0,
+  },
+  chip: {
+    alignItems: "center",
+    backgroundColor: colorVars.bgSubtle,
+    borderColor: colorVars.strokeDefault,
+    borderRadius: radiusVars.md,
+    borderStyle: "solid",
+    borderWidth: sizeVars.stroke,
+    color: colorVars.fgPrimary,
+    display: "inline-flex",
+    fontFamily: typo.fontFamilyBody,
+    fontSize: typo.fontSizeXs,
+    gap: spacingVars.space0_5,
+    height: sizeVars.controlSm,
+    maxWidth: "100%",
+    paddingInlineStart: spacingVars.space2,
+    transitionProperty: "outline-color, outline-offset",
+  },
+  chipDisabled: { color: colorVars.fgDisabled },
+  chipRemove: {
+    alignItems: "center",
+    appearance: "none",
+    backgroundColor: "transparent",
+    borderRadius: radiusVars.md,
+    borderStyle: "none",
+    borderWidth: 0,
+    color: colorVars.fgSecondary,
+    cursor: "pointer",
+    display: "inline-flex",
+    height: "100%",
+    justifyContent: "center",
+    paddingInline: spacingVars.space1,
+    transitionProperty: "color, outline-color, outline-offset",
+    ":hover": { color: colorVars.fgPrimary },
+    ":disabled": { color: colorVars.fgDisabled, cursor: "not-allowed" },
+  },
+  multipleInput: {
+    flex: "1 1 4rem",
+    height: sizeVars.controlSm,
+    minWidth: "4rem",
+    paddingInline: spacingVars.space1,
   },
   inline: {
     width: "100%",
@@ -130,8 +191,7 @@ const styles = stylex.create({
     gap: spacingVars.space2,
     minHeight: sizeVars.controlMd,
     outline: "none",
-    paddingInlineEnd: spacingVars.space3,
-    paddingInlineStart: spacingVars.space8,
+    paddingInline: spacingVars.space3,
     position: "relative",
     userSelect: "none",
   },
@@ -146,13 +206,6 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: colorVars.fgDisabled,
     cursor: "not-allowed",
-  },
-  indicator: {
-    alignItems: "center",
-    display: "inline-flex",
-    insetInlineStart: spacingVars.space2,
-    justifyContent: "center",
-    position: "absolute",
   },
   empty: {
     color: colorVars.fgSecondary,
@@ -176,7 +229,27 @@ const styles = stylex.create({
   },
 });
 
-export const Combobox = ComboboxPrimitive.Root;
+const ComboboxMultipleContext = createContext(false);
+
+/**
+ * With `multiple`, `ComboboxInput` shows the selected values as removable chips before the
+ * text field.
+ */
+export function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(
+  props: ComboboxPrimitive.Root.Props<Value, Multiple, Item>,
+) {
+  return (
+    <ComboboxMultipleContext value={props.multiple === true}>
+      <ComboboxPrimitive.Root {...props} />
+    </ComboboxMultipleContext>
+  );
+}
+
+function chipLabel(value: unknown): string {
+  if (typeof value === "object" && value !== null && "label" in value) return String(value.label);
+  return String(value);
+}
+
 export const ComboboxCollection = ComboboxPrimitive.Collection;
 export function ComboboxGroup({
   className,
@@ -199,6 +272,7 @@ export function ComboboxInput({
   startAddon,
   endAddon,
   triggerLabel = "Open options",
+  removeLabel = (label) => `Remove ${label}`,
   ...props
 }: StyledProps<ComponentProps<typeof ComboboxPrimitive.Input>> & {
   xstyle?: ControlLayoutStyles;
@@ -206,9 +280,16 @@ export function ComboboxInput({
   startAddon?: ReactNode;
   endAddon?: ReactNode;
   triggerLabel?: string;
+  /** Accessible name of a chip's remove button, used with `multiple`. */
+  removeLabel?: (label: string) => string;
 }) {
+  const multiple = useContext(ComboboxMultipleContext);
   function getInputStyles(state: ComboboxPrimitive.Input.State) {
-    return stylex.props(styles.input, state.disabled && styles.inputDisabled);
+    return stylex.props(
+      styles.input,
+      multiple && styles.multipleInput,
+      state.disabled && styles.inputDisabled,
+    );
   }
   function getTriggerStyles(state: ComboboxPrimitive.Trigger.State) {
     return stylex.props(styles.trigger, motion.feedback, state.disabled && styles.triggerDisabled);
@@ -222,6 +303,7 @@ export function ComboboxInput({
           motion.feedback,
           variant !== "inline" && surfaceStyles.control,
           variant === "inline" && styles.inline,
+          multiple && styles.multiple,
           xstyle,
         ),
         className,
@@ -229,15 +311,57 @@ export function ComboboxInput({
       )}
     >
       {startAddon === undefined ? (
-        <MagnifyingGlassIcon aria-hidden="true" {...stylex.props(styles.searchIcon)} />
+        multiple ? null : (
+          <MagnifyingGlassIcon aria-hidden="true" {...stylex.props(styles.searchIcon)} />
+        )
       ) : (
         startAddon
       )}
-      <ComboboxPrimitive.Input
-        {...props}
-        className={(state) => getInputStyles(state).className}
-        style={(state) => getInputStyles(state).style}
-      />
+      {multiple ? (
+        <ComboboxPrimitive.Chips {...stylex.props(styles.chips)}>
+          <ComboboxPrimitive.Value>
+            {(selected: unknown[]) => (
+              <>
+                {selected.map((value) => {
+                  const label = chipLabel(value);
+                  return (
+                    <ComboboxPrimitive.Chip
+                      key={label}
+                      className={(state) =>
+                        stylex.props(styles.chip, state.disabled && styles.chipDisabled)
+                          .className ?? ""
+                      }
+                      style={(state) =>
+                        stylex.props(styles.chip, state.disabled && styles.chipDisabled).style
+                      }
+                    >
+                      {label}
+                      <ComboboxPrimitive.ChipRemove
+                        aria-label={removeLabel(label)}
+                        {...stylex.props(focusRing.inside, styles.chipRemove)}
+                      >
+                        <XIcon aria-hidden="true" />
+                      </ComboboxPrimitive.ChipRemove>
+                    </ComboboxPrimitive.Chip>
+                  );
+                })}
+                <ComboboxPrimitive.Input
+                  {...props}
+                  placeholder={selected.length > 0 ? undefined : props.placeholder}
+                  className={(state) => getInputStyles(state).className}
+                  style={(state) => getInputStyles(state).style}
+                />
+              </>
+            )}
+          </ComboboxPrimitive.Value>
+        </ComboboxPrimitive.Chips>
+      ) : (
+        <ComboboxPrimitive.Input
+          {...props}
+          className={(state) => getInputStyles(state).className}
+          style={(state) => getInputStyles(state).style}
+        />
+      )}
       {endAddon === undefined ? (
         <ComboboxPrimitive.Trigger
           aria-label={triggerLabel}
@@ -332,10 +456,12 @@ export function ComboboxItem({
       className={(state) => getItemStyles(state).className}
       style={(state) => getItemStyles(state).style}
     >
-      <ComboboxPrimitive.ItemIndicator {...stylex.props(styles.indicator)}>
-        <CheckIcon aria-hidden="true" />
-      </ComboboxPrimitive.ItemIndicator>
       {children}
+      <span {...stylex.props(choiceIndicator.slot)}>
+        <ComboboxPrimitive.ItemIndicator>
+          <CheckIcon aria-hidden="true" />
+        </ComboboxPrimitive.ItemIndicator>
+      </span>
     </ComboboxPrimitive.Item>
   );
 }

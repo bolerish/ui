@@ -12,6 +12,7 @@ import {
 } from "@bolerish/tokens/semantic.stylex";
 import { XIcon } from "@phosphor-icons/react/ssr";
 import * as stylex from "@stylexjs/stylex";
+import { createContext, useContext } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import type { ControlPlacementStyles } from "./styles/control-layout";
@@ -34,10 +35,12 @@ const styles = stylex.create({
     inset: 0,
     justifyContent: "center",
     padding: spacingVars.space4,
+    pointerEvents: "none",
     position: "fixed",
     zIndex: layerVars.modal,
   },
   popup: {
+    pointerEvents: "auto",
     backgroundColor: colorVars.bgRaised,
     borderColor: colorVars.strokeDefault,
     borderRadius: radiusVars.xl,
@@ -102,7 +105,19 @@ const styles = stylex.create({
   },
 });
 
-export const Dialog = DialogPrimitive.Root;
+const DialogModalContext = createContext<boolean | "trap-focus">(true);
+
+/**
+ * `modal` decides how much of the page the dialog takes over: `true` dims and blocks it,
+ * `"trap-focus"` and `false` leave it visible and usable.
+ */
+export function Dialog<Payload = unknown>(props: DialogPrimitive.Root.Props<Payload>) {
+  return (
+    <DialogModalContext value={props.modal ?? true}>
+      <DialogPrimitive.Root {...props} />
+    </DialogModalContext>
+  );
+}
 export function DialogTrigger({
   className,
   style,
@@ -147,12 +162,15 @@ export function DialogContent({
   xstyle,
   ...props
 }: DialogContentProps) {
+  const modal = useContext(DialogModalContext);
   return (
     <DialogPrimitive.Portal container={portalContainer}>
-      <DialogPrimitive.Backdrop
-        data-bolerish-modal-backdrop=""
-        {...stylex.props(styles.backdrop, motion.modalBackdrop, modalBackdropStyles.root)}
-      />
+      {modal === true ? (
+        <DialogPrimitive.Backdrop
+          data-bolerish-modal-backdrop=""
+          {...stylex.props(styles.backdrop, motion.modalBackdrop, modalBackdropStyles.root)}
+        />
+      ) : null}
       <DialogPrimitive.Viewport {...stylex.props(styles.viewport)}>
         <DialogPrimitive.Popup
           {...props}
