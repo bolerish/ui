@@ -1,4 +1,18 @@
-# @bolerish/lint
+# @bolerish/ui-lint
+
+## 0.5.0
+
+### Minor Changes
+
+- 229fc2e: Report raw colors that bypassed the token rules. `color-tokens` now reads color shorthands (`background`, `border*`, `outline`, `columnRule`, `boxShadow`, `textShadow`) and reports only their color literals, leaving widths and styles alone. The new `color-format` rule, included in `recommended` and `configs.color`, requires `oklch()` in `stylex.defineVars`, `createTheme`, `defineConsts` and `--*` custom properties, where a raw hex value was previously read through `var()` without a diagnostic. Enable `color-format` for apps only; skip the package that generates the palette. Add `bolerish-ui/color-format` to explicit Oxlint rule lists to opt in.
+- da5c89e: Add `bolerish-ui/prefer-components`, which reports raw JSX elements that `@bolerish/ui` already ships, such as `<button>`, `<input type="checkbox">` or `<h2>`, and names the component to import instead. The rule is included in `configs.recommended` as a warning and is available on its own as `configs.components`. Elements that carry their own styling (`style`, `className`, `class` or a spread of a call such as `{...stylex.props(styles.row)}`) are treated as deliberate composition and are not reported, so only unstyled raw elements are. It works in ESLint and Oxlint, has no autofix, and honors rule-specific disable comments.
+- 98db802: Rename `@bolerish/lint` to `@bolerish/ui-lint`. Replace package imports, the Oxlint `specifier` and `@bolerish/lint/foundations` or `/declarations` subpaths with the new name; `bolerish-ui/*` rule names, presets and comment exceptions are unchanged. The old package is not a compatibility alias.
+  
+  Style names that match a CSS property, such as `fill: { minHeight: "100%" }` or `gap: { display: "grid" }`, no longer make the declarations inside them report as token violations. Real conditional values (`default`, `:hover`, `@media`) still check the property that contains them.
+
+### Patch Changes
+
+- 0222de6: Accept ESLint 10 as a peer. The optional `eslint` peer range is now `^9.0.0 || ^10.0.0`, so ESLint 10 projects install without a peer warning. CI now runs the rules on ESLint 9.39.x and the latest ESLint 10.x, each with Oxlint 1.80.0 and the latest Oxlint 1.x. Oxlint's JS plugin API remains alpha. Rule behavior, presets and diagnostics are unchanged; no migration is needed.
 
 ## 0.4.0
 
