@@ -48,7 +48,7 @@ bun add --dev @bolerish/ui-lint
 | Token definitions and `--*` values       | `oklch()`                           | `bolerish-ui/color-format`      |
 | A raw `<button>`, `<a>`, `<h2>`…         | The `@bolerish/ui` component        | `bolerish-ui/prefer-components` |
 
-Rules inspect literal values in imported `stylex.create()` calls and JSX `style` objects, including nested states and conditional values. Color shorthands (`background`, `border*`, `outline`, `boxShadow`, `textShadow`) are checked for color literals only, so widths and styles stay free. `prefer-components` reports unstyled raw elements that `@bolerish/ui` ships; an element with `style`, `className` or `stylex.props` is left alone. `color-format` checks `stylex.defineVars`, `createTheme` and `--*` values, where colors are authored. Diagnostics explain which token family to use for the property. Choose the semantic role for your content; the plugin does not choose one exact token or autofix it.
+Rules inspect literal values in imported `stylex.create()` calls and JSX `style` objects, including nested states and conditional values. Color shorthands (`background`, `border*`, `outline`, `boxShadow`, `textShadow`) are checked for color literals only, so widths and styles stay free. `prefer-components` reports unstyled raw elements that `@bolerish/ui` ships; an element with `style`, `className` or `stylex.props` is left alone. `color-format` checks `stylex.defineVars`, `createTheme`, `defineConsts` and `--*` values, where colors are authored; enable it for apps, not for the package that generates the palette. Diagnostics explain which token family to use for the property. Choose the semantic role for your content; the plugin does not choose one exact token or autofix it.
 
 For example, use `colorVars.fgPrimary` for primary text and `spacingRoleVars.fieldGap` between fields, rather than `color: "oklch(32.109251% 0 0)"` and `gap: 13`.
 
@@ -71,7 +71,7 @@ In an app with the plugin installed, enable the recommended warning rules. Confi
 | 토큰 정의·`--*` 값              | `oklch()`                         | `bolerish-ui/color-format`      |
 | 원시 `<button>`·`<a>`·`<h2>` 등 | 해당하는 `@bolerish/ui` 컴포넌트  | `bolerish-ui/prefer-components` |
 
-가져온 `stylex.create()` 호출과 JSX `style` 객체의 직접 값을 검사하며, 중첩된 상태와 조건부 값도 포함합니다. 색상 단축 속성(`background`, `border*`, `outline`, `boxShadow`, `textShadow`)은 색상 리터럴만 검사하므로 굵기와 스타일은 자유롭게 쓸 수 있습니다. `prefer-components`는 `@bolerish/ui`가 제공하는 원시 요소 중 스타일이 없는 것만 진단하며, `style`·`className`·`stylex.props`가 있는 요소는 건너뜁니다. `color-format`은 색을 작성하는 `stylex.defineVars`, `createTheme`, `--*` 값을 검사합니다. 진단은 속성에 맞는 토큰 계열을 안내합니다. 실제 콘텐츠에 맞는 의미 역할은 직접 선택해야 합니다. 플러그인이 정확한 토큰 하나를 고르거나 자동으로 수정하지는 않습니다.
+가져온 `stylex.create()` 호출과 JSX `style` 객체의 직접 값을 검사하며, 중첩된 상태와 조건부 값도 포함합니다. 색상 단축 속성(`background`, `border*`, `outline`, `boxShadow`, `textShadow`)은 색상 리터럴만 검사하므로 굵기와 스타일은 자유롭게 쓸 수 있습니다. `prefer-components`는 `@bolerish/ui`가 제공하는 원시 요소 중 스타일이 없는 것만 진단하며, `style`·`className`·`stylex.props`가 있는 요소는 건너뜁니다. `color-format`은 색을 작성하는 `stylex.defineVars`, `createTheme`, `defineConsts`, `--*` 값을 검사하며, 앱에서만 켜고 팔레트를 생성하는 패키지에서는 끄세요. 진단은 속성에 맞는 토큰 계열을 안내합니다. 실제 콘텐츠에 맞는 의미 역할은 직접 선택해야 합니다. 플러그인이 정확한 토큰 하나를 고르거나 자동으로 수정하지는 않습니다.
 
 예를 들어 기본 본문 색상은 `colorVars.fgPrimary`, 필드 사이 간격은 `spacingRoleVars.fieldGap`을 사용하세요. `color: "oklch(32.109251% 0 0)"`, `gap: 13`처럼 직접 지정하면 진단합니다.
 
@@ -127,7 +127,7 @@ Register the same plugin in `.oxlintrc.json`:
 
 ## Narrow or disable checks
 
-For ESLint, `configs.color`, `configs.typography`, `configs.spacing` and `configs.radius` enable one group. With either engine, configure individual rule IDs as `off`, `warn` or `error` in file overrides.
+For ESLint, `configs.color`, `configs.typography`, `configs.spacing`, `configs.radius` and `configs.components` enable one group. With either engine, configure individual rule IDs as `off`, `warn` or `error` in file overrides.
 
 For a deliberate exception, put the rule-specific comment directly above the value and explain why. ESLint and Oxlint support this form when inline comments are enabled; Oxlint also accepts its `oxlint-*` comments.
 
@@ -137,7 +137,7 @@ For a deliberate exception, put the rule-specific comment directly above the val
 
 ## 범위 조정과 예외
 
-ESLint의 `configs.color`, `configs.typography`, `configs.spacing`, `configs.radius`로 한 그룹만 켤 수 있습니다. 두 엔진 모두 파일별 설정에서 규칙 ID의 값을 `off`, `warn`, `error`로 지정할 수 있습니다.
+ESLint의 `configs.color`, `configs.typography`, `configs.spacing`, `configs.radius`, `configs.components`로 한 그룹만 켤 수 있습니다. 두 엔진 모두 파일별 설정에서 규칙 ID의 값을 `off`, `warn`, `error`로 지정할 수 있습니다.
 
 의도적인 예외는 해당 값 바로 위에 규칙별 주석과 이유를 적으세요. 인라인 주석을 허용한 ESLint와 Oxlint에서 아래 형식을 지원하며, Oxlint의 `oxlint-*` 주석도 사용할 수 있습니다.
 
@@ -156,7 +156,7 @@ const styles = stylex.create({
 
 ## Limits
 
-CSS files, class strings, referenced style objects and shorthand properties such as `background` are outside these checks. Variables and expressions are not proof of valid token use. Width, height, contrast, accessibility and the right semantic role still need review. This plugin does not support Biome.
+CSS files, class strings and referenced style objects are outside these checks, and color shorthands are read for color literals only. Variables and expressions are not proof of valid token use. Width, height, contrast, accessibility and the right semantic role still need review. This plugin does not support Biome. ESLint 9 and 10 are supported as an optional peer; CI runs ESLint 9.39.x and the latest 10.x, each with Oxlint 1.80.0 and the latest 1.x. Oxlint's JS plugin API is alpha and outside Oxlint's semver guarantees.
 
 Positive `em` typography, positive unitless line heights and proportional `em` margins/gaps are allowed. Fixed layout spacing, fixed corner radii and raw colors are reported; `0` stays allowed for square corners. Use [Foundations](/docs/foundations/overview) to choose the role, and [Styling](/docs/styling) for component extension boundaries.
 
@@ -166,7 +166,7 @@ Positive `em` typography, positive unitless line heights and proportional `em` m
 
 ## 검사 한계
 
-CSS 파일, 클래스 문자열, 다른 변수로 전달한 스타일 객체와 `background` 같은 축약 속성은 검사하지 않습니다. 변수나 표현식을 사용했다고 올바른 토큰이라는 뜻은 아닙니다. 너비·높이·대비·접근성과 적절한 의미 역할은 별도로 검토해야 합니다. 이 플러그인은 Biome을 지원하지 않습니다.
+CSS 파일, 클래스 문자열, 다른 변수로 전달한 스타일 객체는 검사하지 않으며, 색상 축약 속성은 색상 리터럴만 읽습니다. 변수나 표현식을 사용했다고 올바른 토큰이라는 뜻은 아닙니다. 너비·높이·대비·접근성과 적절한 의미 역할은 별도로 검토해야 합니다. 이 플러그인은 Biome을 지원하지 않습니다. ESLint 9와 10을 선택적 피어로 지원하며, CI는 ESLint 9.39.x와 최신 10.x를 각각 Oxlint 1.80.0, 최신 1.x와 함께 실행합니다. Oxlint의 JS 플러그인 API는 알파이며 Oxlint의 semver 보장 범위 밖입니다.
 
 양수 `em` 글꼴 크기, 양수 단위 없는 줄 높이와 비례하는 `em` 마진·간격은 허용합니다. 고정 간격·고정 모서리 반경과 직접 색상 값은 진단하며, 각진 모서리를 만드는 `0`은 허용합니다. 역할 선택은 [Foundations](/docs/foundations/overview), 컴포넌트 확장 범위는 [스타일링](/docs/styling)을 확인하세요.
 

@@ -1,6 +1,6 @@
 {
   "name": "@bolerish/ui-lint",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Foundations token and component rules for custom React UI in ESLint and Oxlint.",
   "keywords": [
     "design-system",
