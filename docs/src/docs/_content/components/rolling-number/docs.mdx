@@ -1,0 +1,46 @@
+import { LocaleContent } from "@/shared/model/locale";
+import { LocalizedMarkdown } from "@/docs/_ui/LocalizedMarkdown";
+import { ComponentPreview } from "@/docs/_ui/ComponentPreview";
+import DefaultSource from "./Default.tsx?raw";
+
+<LocaleContent locale="ko">
+
+# RollingNumber
+
+값이 바뀔 때 각 자릿수가 제자리에서 굴러 새 값으로 이어지게 보여 줍니다.
+
+</LocaleContent>
+
+<LocaleContent locale="en">
+
+# RollingNumber
+
+Show a value change by rolling each digit in place to its new value.
+
+</LocaleContent>
+
+<LocalizedMarkdown text={"## Preview"} />
+
+<ComponentPreview name="rolling-number--Default" source={DefaultSource} />
+
+<LocaleContent locale="ko">
+
+## 사용 방법
+
+- 화면에 보이는 숫자 대신 포맷된 전체 값이 보조 기술에 전달됩니다. 롤링하는 자릿수는 장식입니다.
+- `locales`와 `format`은 `Intl.NumberFormat`과 같습니다. 통화, 퍼센트, 소수 자릿수를 그대로 쓸 수 있습니다.
+- 자릿수는 소수점에서의 거리로 식별됩니다. `999`가 `1,000`이 되어도 기존 자릿수가 다시 만들어지지 않고 이어서 굴러갑니다.
+- 움직임 줄이기를 켜면 롤링 없이 즉시 바뀝니다. 값은 항상 정확히 표시됩니다.
+
+</LocaleContent>
+
+<LocaleContent locale="en">
+
+## Usage
+
+- Assistive technology reads the full formatted value. The rolling digits are decoration.
+- `locales` and `format` match `Intl.NumberFormat`, so currency, percent and fraction digits work as they do there.
+- Digits are identified by their distance from the decimal point. When `999` becomes `1,000`, existing digits keep rolling instead of remounting.
+- With reduced motion, the value changes at once. It is always shown exactly.
+
+</LocaleContent>

@@ -41,6 +41,7 @@ export const defaultExamples = [
   "popover",
   "progress",
   "radio-group",
+  "rolling-number",
   "scroll-area",
   "select",
   "separator",

@@ -65,6 +65,7 @@
     "./pagination": "./dist/pagination.js",
     "./progress": "./dist/progress.js",
     "./radio-group": "./dist/radio-group.js",
+    "./rolling-number": "./dist/rolling-number.js",
     "./scroll-area": "./dist/scroll-area.js",
     "./separator": "./dist/separator.js",
     "./select": "./dist/select.js",
