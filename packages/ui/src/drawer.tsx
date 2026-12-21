@@ -32,8 +32,9 @@ const styles = stylex.create({
     WebkitBackdropFilter: "none",
     backdropFilter: "none",
   },
-  viewport: { inset: 0, position: "fixed", zIndex: layerVars.modal },
+  viewport: { inset: 0, pointerEvents: "none", position: "fixed", zIndex: layerVars.modal },
   popup: {
+    pointerEvents: "auto",
     backgroundColor: colorVars.bgRaised,
     borderColor: colorVars.strokeDefault,
     borderStyle: "solid",
@@ -226,18 +227,23 @@ const DrawerContext = createContext<DrawerContextValue>({
 export type DrawerProps = StyledProps<
   Omit<ComponentProps<typeof DrawerPrimitive.Root>, "swipeDirection">
 > & {
-  /** Controls the backdrop behind the Drawer. */
+  /**
+   * Controls the backdrop behind the Drawer. Defaults to `visible` for a modal drawer and
+   * `none` when `modal` is `false` or `"trap-focus"`, so the page stays usable.
+   */
   overlay?: DrawerOverlayMode;
   showSwipeHandle?: boolean;
   swipeDirection?: DrawerSwipeDirection;
 };
 
 export function Drawer({
-  overlay = "visible",
+  overlay: overlayProp,
   showSwipeHandle = false,
   swipeDirection = "down",
   ...props
 }: DrawerProps) {
+  const overlay =
+    overlayProp ?? (props.modal === false || props.modal === "trap-focus" ? "none" : "visible");
   return (
     <DrawerContext.Provider value={{ overlay, showSwipeHandle, swipeDirection }}>
       <DrawerPrimitive.Root {...props} swipeDirection={swipeDirection} />

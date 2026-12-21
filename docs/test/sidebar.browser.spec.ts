@@ -139,13 +139,12 @@ test("mobile sidebar stays inside preview", async ({ page }) => {
     await expect(popup).toBeVisible();
     await page.screenshot({ path: `/tmp/sidebar-scoped-${width}.png` });
     const canvas = await preview.locator('[data-docs="preview-canvas"]').boundingBox();
-    for (const element of [popup, page.locator("[data-bolerish-modal-backdrop]").first()]) {
-      const rect = await element.boundingBox();
-      expect(rect!.y).toBeGreaterThanOrEqual(canvas!.y);
-      expect(rect!.y + rect!.height).toBeLessThanOrEqual(canvas!.y + canvas!.height);
-      expect(rect!.x).toBeGreaterThanOrEqual(canvas!.x);
-      expect(rect!.x + rect!.width).toBeLessThanOrEqual(canvas!.x + canvas!.width);
-    }
+    await expect(page.locator("[data-bolerish-modal-backdrop]")).toHaveCount(0);
+    const rect = await popup.boundingBox();
+    expect(rect!.y).toBeGreaterThanOrEqual(canvas!.y);
+    expect(rect!.y + rect!.height).toBeLessThanOrEqual(canvas!.y + canvas!.height);
+    expect(rect!.x).toBeGreaterThanOrEqual(canvas!.x);
+    expect(rect!.x + rect!.width).toBeLessThanOrEqual(canvas!.x + canvas!.width);
     await page.keyboard.press("Escape");
     await expect(popup).toBeHidden();
     await expect(preview.getByRole("button", { name: "Toggle sidebar" })).toBeFocused();

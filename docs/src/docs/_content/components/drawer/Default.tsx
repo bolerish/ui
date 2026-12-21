@@ -13,8 +13,8 @@ import {
 export default function Default() {
   return (
     /* @example-start */
-    <Drawer showSwipeHandle swipeDirection="right">
-      <DrawerTrigger render={<Button>Open right drawer</Button>} />
+    <Drawer showSwipeHandle>
+      <DrawerTrigger render={<Button variant="outline">Open drawer</Button>} />
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>Move to folder</DrawerTitle>
