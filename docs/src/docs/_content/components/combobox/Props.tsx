@@ -98,6 +98,42 @@ export const propExamples = {
       </Combobox>
     ),
   },
+  multiple: {
+    false: (
+      <Combobox items={["React", "Vue", "Svelte"]} multiple={false}>
+        <ComboboxInput aria-label="Framework" placeholder="Search frameworks" />
+        <ComboboxPopup>
+          <ComboboxEmpty>No results.</ComboboxEmpty>
+          <ComboboxList>
+            <ComboboxCollection>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxCollection>
+          </ComboboxList>
+        </ComboboxPopup>
+      </Combobox>
+    ),
+    true: (
+      <Combobox items={["React", "Vue", "Svelte"]} multiple defaultValue={["React", "Vue"]}>
+        <ComboboxInput aria-label="Frameworks" placeholder="Search frameworks" />
+        <ComboboxPopup>
+          <ComboboxEmpty>No results.</ComboboxEmpty>
+          <ComboboxList>
+            <ComboboxCollection>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxCollection>
+          </ComboboxList>
+        </ComboboxPopup>
+      </Combobox>
+    ),
+  },
   side: {
     top: (
       <Combobox items={["React", "Vue", "Svelte"]}>

@@ -102,6 +102,24 @@ function SelectExample() {
     </Select>
   );
 }
+function ComboboxMultipleExample() {
+  return (
+    <Combobox items={["React", "Vue", "Svelte"]} multiple defaultValue={["React", "Vue"]}>
+      <ComboboxInput aria-label="Frameworks" />
+      <ComboboxPopup>
+        <ComboboxList>
+          <ComboboxCollection>
+            {(value: string) => (
+              <ComboboxItem key={value} value={value}>
+                {value}
+              </ComboboxItem>
+            )}
+          </ComboboxCollection>
+        </ComboboxList>
+      </ComboboxPopup>
+    </Combobox>
+  );
+}
 function ComboboxExample() {
   return (
     <Combobox items={options}>
@@ -270,6 +288,7 @@ function App() {
   if (fixture === "documentation") return <DocumentationExample name={params.get("example")!} />;
   if (fixture === "select") return <SelectExample />;
   if (fixture === "combobox") return <ComboboxExample />;
+  if (fixture === "combobox-multiple") return <ComboboxMultipleExample />;
   if (fixture === "menu")
     return (
       <DropdownMenu>

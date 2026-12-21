@@ -14,6 +14,7 @@ import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react/ssr";
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps, ReactNode } from "react";
 
+import { choiceIndicator } from "./styles/choice-indicator";
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
 import { focusRing } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
@@ -95,8 +96,7 @@ const styles = stylex.create({
     gap: spacingVars.space2,
     minHeight: sizeVars.controlMd,
     outline: "none",
-    paddingInlineEnd: spacingVars.space3,
-    paddingInlineStart: spacingVars.space8,
+    paddingInline: spacingVars.space3,
     position: "relative",
     userSelect: "none",
   },
@@ -111,13 +111,6 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: colorVars.fgDisabled,
     cursor: "not-allowed",
-  },
-  indicator: {
-    alignItems: "center",
-    display: "inline-flex",
-    insetInlineStart: spacingVars.space2,
-    justifyContent: "center",
-    position: "absolute",
   },
   label: {
     color: colorVars.fgSecondary,
@@ -280,10 +273,12 @@ export function SelectItem({
       className={(state) => getItemStyles(state).className}
       style={(state) => getItemStyles(state).style}
     >
-      <SelectPrimitive.ItemIndicator {...stylex.props(styles.indicator)}>
-        <CheckIcon aria-hidden="true" />
-      </SelectPrimitive.ItemIndicator>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <span {...stylex.props(choiceIndicator.slot)}>
+        <SelectPrimitive.ItemIndicator>
+          <CheckIcon aria-hidden="true" />
+        </SelectPrimitive.ItemIndicator>
+      </span>
     </SelectPrimitive.Item>
   );
 }
