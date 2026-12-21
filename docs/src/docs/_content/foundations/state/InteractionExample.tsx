@@ -52,6 +52,7 @@ const styles = stylex.create({
   },
   selected: { backgroundColor: colorVars.bgSelected, borderColor: colorVars.strokeStrong },
   content: { position: "relative" },
+  markHidden: { visibility: "hidden" },
 });
 
 export default function InteractionExample() {
@@ -65,7 +66,10 @@ export default function InteractionExample() {
         {...stylex.props(styles.control, pinned && styles.selected)}
       >
         <span {...stylex.props(styles.content)}>
-          <span aria-hidden="true">{pinned ? "✓ " : ""}</span>Pin project
+          <span aria-hidden="true" {...stylex.props(!pinned && styles.markHidden)}>
+            ✓{" "}
+          </span>
+          Pin project
         </span>
       </button>
       <button type="button" disabled {...stylex.props(styles.control)}>

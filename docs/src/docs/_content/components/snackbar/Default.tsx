@@ -1,5 +1,5 @@
-import { Button } from "@bolerish/ui/button";
 import { Snackbar } from "@bolerish/ui/snackbar";
+import { Toggle } from "@bolerish/ui/toggle";
 import { useState } from "react";
 
 export default function Default() {
@@ -10,9 +10,9 @@ export default function Default() {
   return (
     <>
       {/* @example-start */}
-      <Button onClick={() => setOpen((value) => !value)}>
-        {open ? "Hide status" : "Show status"}
-      </Button>
+      <Toggle pressed={open} onPressedChange={setOpen}>
+        Show status
+      </Toggle>
       <Snackbar tone="success" open={open} onOpenChange={setOpen}>
         <output>Operational</output>
       </Snackbar>
