@@ -50,8 +50,8 @@ export const propExamples = {
     ),
   },
   variant: {
-    default: (
-      <ToggleGroup aria-label="Text style" defaultValue={["bold"]} variant="default">
+    ghost: (
+      <ToggleGroup aria-label="Text style" defaultValue={["bold"]} variant="ghost">
         <ToggleGroupItem value="bold">Bold</ToggleGroupItem>
         <ToggleGroupItem value="italic">Italic</ToggleGroupItem>
       </ToggleGroup>

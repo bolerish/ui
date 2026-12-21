@@ -17,8 +17,10 @@ export default function RolesExample() {
   return (
     <div {...stylex.props(styles.root)}>
       <div {...stylex.props(styles.row)}>
-        <Toggle defaultPressed>Flat selection</Toggle>
-        <Toggle defaultPressed disabled>
+        <Toggle variant="ghost" defaultPressed>
+          Flat selection
+        </Toggle>
+        <Toggle variant="ghost" defaultPressed disabled>
           Selected, unavailable
         </Toggle>
         <ToggleGroup variant="soft" defaultValue={["list"]} aria-label="Layout setting">

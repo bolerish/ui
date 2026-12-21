@@ -15,7 +15,7 @@ export const propExamples = {
     lg: <Toggle size="lg">Bold</Toggle>,
   },
   variant: {
-    default: <Toggle variant="default">Bold</Toggle>,
+    ghost: <Toggle variant="ghost">Bold</Toggle>,
     outline: <Toggle variant="outline">Bold</Toggle>,
     soft: <Toggle variant="soft">Bold</Toggle>,
   },
