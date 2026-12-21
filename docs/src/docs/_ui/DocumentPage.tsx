@@ -7,6 +7,7 @@ import type { loadDocumentPage } from "@/docs/_shared/documents";
 import { documentStyles } from "@/shared/styles/document";
 
 import { documentationComponents } from "./components";
+import { DocumentPager } from "./DocumentPager";
 import { TableOfContents } from "./TableOfContents";
 
 export function DocumentPage({ page }: Awaited<ReturnType<typeof loadDocumentPage>>) {
@@ -21,6 +22,7 @@ export function DocumentPage({ page }: Awaited<ReturnType<typeof loadDocumentPag
             <Page />
           </Suspense>
         </MDXProvider>
+        <DocumentPager page={page} />
       </article>
       <TableOfContents headings={module.documentHeadings ?? {}} />
     </div>
