@@ -194,6 +194,12 @@ const backgroundTokens = [
   ["bgCurrent", colorVars.bgCurrent, colorVars.fgPrimary, "Current item indicator"],
   ["bgSkeleton", colorVars.bgSkeleton, colorVars.fgPrimary, "Loading placeholder"],
   [
+    "bgSkeletonHighlight",
+    colorVars.bgSkeletonHighlight,
+    colorVars.fgPrimary,
+    "Moving highlight over a loading placeholder",
+  ],
+  [
     "bgActionPrimary",
     colorVars.bgActionPrimary,
     colorVars.fgOnActionPrimary,

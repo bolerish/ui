@@ -36,6 +36,20 @@ const styles = stylex.create({
     width: "100%",
   },
   timing: (animationTimingFunction: string) => ({ animationTimingFunction }),
+  enterDot: {
+    backgroundColor: colorVars.bgActionPrimary,
+    borderRadius: radiusVars.full,
+    height: sizeVars.iconMd,
+    transform: `scale(${motionVars.scaleEnter})`,
+    width: sizeVars.iconMd,
+  },
+  pressDot: {
+    backgroundColor: colorVars.bgActionPrimary,
+    borderRadius: radiusVars.full,
+    height: sizeVars.iconMd,
+    transform: `scale(${motionVars.scalePress})`,
+    width: sizeVars.iconMd,
+  },
   motionDot: (animationDuration: string) => ({
     animationDuration,
     animationIterationCount: "infinite",
@@ -51,9 +65,16 @@ const motionTokens = [
   ["durationLoading", motionVars.durationLoading, "Loading animation cycle"],
   ["durationLoadingReduced", motionVars.durationLoadingReduced, "Reduced loading animation cycle"],
   ["durationInstant", motionVars.durationInstant, "Reduced motion fallback"],
-  ["durationFast", motionVars.durationFast, "Hover and small state changes"],
+  ["durationQuick", motionVars.durationQuick, "Popup exit, about 70% of its entrance"],
+  ["durationFast", motionVars.durationFast, "Feedback, press-in and popup entrance"],
   ["durationNormal", motionVars.durationNormal, "Surface and content transitions"],
   ["durationSlow", motionVars.durationSlow, "Large surface transitions, such as Dialog and Toast"],
+  [
+    "durationSpring",
+    motionVars.durationSpring,
+    "Travel on easingSpring: thumbs, indicators, marks",
+  ],
+  ["durationShimmer", motionVars.durationShimmer, "Skeleton highlight sweep"],
 ] as const;
 export function Motion() {
   return (
@@ -86,6 +107,52 @@ export function Motion() {
               styles.timing(motionVars.easingEnter),
             )}
           />
+        </div>
+      </TokenRow>
+      <TokenRow
+        name="motionVars.easingSpring"
+        usage="Critically damped spring for elements that travel"
+        value="linear(…)"
+      >
+        <div {...stylex.props(styles.motionTrack)}>
+          <div
+            {...stylex.props(
+              styles.motionDot(motionVars.durationSpring),
+              styles.timing(motionVars.easingSpring),
+            )}
+          />
+        </div>
+      </TokenRow>
+      <TokenRow
+        name="motionVars.easingSpringBounce"
+        usage="Spring with about 5% overshoot, only after a flick or throw"
+        value="linear(…)"
+      >
+        <div {...stylex.props(styles.motionTrack)}>
+          <div
+            {...stylex.props(
+              styles.motionDot(motionVars.durationSpring),
+              styles.timing(motionVars.easingSpringBounce),
+            )}
+          />
+        </div>
+      </TokenRow>
+      <TokenRow
+        name="motionVars.scaleEnter"
+        usage="Start scale of every popup and modal"
+        value={motionVars.scaleEnter}
+      >
+        <div {...stylex.props(styles.motionTrack)}>
+          <div {...stylex.props(styles.enterDot)} />
+        </div>
+      </TokenRow>
+      <TokenRow
+        name="motionVars.scalePress"
+        usage="Scale of a pressed Button or Toggle"
+        value={motionVars.scalePress}
+      >
+        <div {...stylex.props(styles.motionTrack)}>
+          <div {...stylex.props(styles.pressDot)} />
         </div>
       </TokenRow>
       <TokenRow
