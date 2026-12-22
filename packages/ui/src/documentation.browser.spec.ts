@@ -10,6 +10,14 @@ import {
   openedExamples,
 } from "../test/browser/example-coverage";
 
+/**
+ * CI audits only the examples a change can affect, as a JSON array of component names in
+ * UI_EXAMPLES. Unset means every example. The coverage test above always checks all of them.
+ */
+const selected = process.env.UI_EXAMPLES
+  ? new Set(JSON.parse(process.env.UI_EXAMPLES) as string[])
+  : undefined;
+
 const directory = new URL("../../../docs/src/docs/_content/components/", import.meta.url);
 test("all documented Default examples have an explicit audit decision", async () => {
   const actual = readdirSync(directory)
@@ -35,7 +43,7 @@ test("all documented Default examples have an explicit audit decision", async ()
 });
 
 for (const theme of ["light", "dark"]) {
-  for (const name of defaultExamples) {
+  for (const name of defaultExamples.filter((example) => !selected || selected.has(example))) {
     test(`Default ${name} / ${theme}: WCAG axe`, async ({ page }) => {
       await page.goto(`/?fixture=documentation&example=${name}&theme=${theme}`);
       await expect(page.getByTestId("documentation-example")).toBeVisible();

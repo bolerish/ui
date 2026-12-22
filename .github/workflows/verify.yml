@@ -23,6 +23,10 @@ jobs:
       docs: ${{ steps.scope.outputs.docs }}
       lint: ${{ steps.scope.outputs.lint }}
       routes: ${{ steps.scope.outputs.routes }}
+      ui_specs: ${{ steps.scope.outputs.ui_specs }}
+      ui_examples: ${{ steps.scope.outputs.ui_examples }}
+      components: ${{ steps.scope.outputs.components }}
+      docs_matrix: ${{ steps.scope.outputs.docs_matrix }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -51,7 +55,7 @@ jobs:
       - if: needs.changes.outputs.format_only != 'true'
         run: pnpm check
       - if: needs.changes.outputs.format_only != 'true'
-        run: node --experimental-strip-types --test scripts/ci-scope.test.ts docs/test/responsive-routes.test.ts .github/workflows/metadata.test.mjs
+        run: node --experimental-strip-types --test scripts/ci-scope.test.ts scripts/ci-impact.test.ts scripts/ci-suites.test.ts docs/test/responsive-routes.test.ts .github/workflows/metadata.test.mjs
       - if: needs.changes.outputs.format_only != 'true'
         run: pnpm test
 
@@ -59,6 +63,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ui == 'true'
     uses: ./.github/workflows/verify-ui.yml
+    with:
+      specs: ${{ needs.changes.outputs.ui_specs }}
+      examples: ${{ needs.changes.outputs.ui_examples }}
 
   docs:
     needs: changes
@@ -66,6 +73,8 @@ jobs:
     uses: ./.github/workflows/verify-docs.yml
     with:
       routes: ${{ needs.changes.outputs.routes }}
+      components: ${{ needs.changes.outputs.components }}
+      matrix: ${{ needs.changes.outputs.docs_matrix }}
 
   ui-lint-engines:
     needs: changes

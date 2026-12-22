@@ -1,0 +1,121 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+
+/** What can be selected in the browser jobs. Read from the working tree by `readSuites`. */
+export type Suites = {
+  /** Public UI module names, from `packages/ui/src/<name>.tsx`. */
+  uiModules: readonly string[];
+  /** UI browser spec paths relative to `packages/ui`, such as `src/select.browser.spec.ts`. */
+  uiSpecs: readonly string[];
+  /** Docs browser spec paths relative to `docs`, mapped to the component pages they open by path. */
+  docsSpecs: ReadonlyMap<string, readonly string[]>;
+};
+
+export const DOCS_WIDTHS = [320, 390, 768, 1024, 1440];
+/** The UI spec that runs the accessibility audit of each documented example. */
+export const EXAMPLE_AUDIT = "src/documentation.browser.spec.ts";
+export const COMPONENT_EXAMPLES = "test/component-examples.browser.spec.ts";
+const BROWSER_SPEC = ".browser.spec.ts";
+
+export function readSuites(root: string): Suites {
+  const ui = join(root, "packages/ui/src");
+  const uiModules: string[] = [];
+  const uiSpecs: string[] = [];
+  const walk = (directory: string) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith(BROWSER_SPEC))
+        uiSpecs.push(relative(join(root, "packages/ui"), path));
+      else if (
+        directory === ui &&
+        /^[a-z0-9.-]+\.tsx?$/.test(entry.name) &&
+        !/\.(?:test|spec)\.|\.d\.ts$/.test(entry.name)
+      )
+        uiModules.push(entry.name.replace(/\.tsx?$/, ""));
+    }
+  };
+  if (existsSync(ui)) walk(ui);
+
+  const components = join(root, "docs/src/docs/_content/components");
+  const slugs = existsSync(components) ? readdirSync(components) : [];
+  const docsSpecs = new Map<string, string[]>();
+  const tests = join(root, "docs/test");
+  for (const name of existsSync(tests) ? readdirSync(tests) : []) {
+    if (!name.endsWith(BROWSER_SPEC)) continue;
+    const text = readFileSync(join(tests, name), "utf8");
+    // Match page paths only. Bare names such as "button" or "link" are also ARIA roles.
+    docsSpecs.set(
+      `test/${name}`,
+      slugs.filter((slug) => new RegExp(`/docs/components/${slug}(?![a-z0-9-])`).test(text)),
+    );
+  }
+  return { uiModules: uiModules.sort(), uiSpecs: uiSpecs.sort(), docsSpecs };
+}
+
+/** The module a spec exercises (longest name prefix), or undefined for a cross-cutting spec. */
+function moduleOf(spec: string, modules: readonly string[]) {
+  if (spec.startsWith("src/styles/")) return undefined;
+  const base = spec.slice("src/".length, -BROWSER_SPEC.length);
+  return modules
+    .filter((name) => base === name || base.startsWith(`${name}-`))
+    .sort((a, b) => b.length - a.length)[0];
+}
+
+/**
+ * Specs for the affected modules plus every cross-cutting spec, which exercise shared behavior such
+ * as focus rings, surfaces and motion across components.
+ */
+export function uiSpecsFor(modules: ReadonlySet<string>, suites: Suites) {
+  return suites.uiSpecs.filter((spec) => {
+    const owner = moduleOf(spec, suites.uiModules);
+    return owner === undefined || modules.has(owner);
+  });
+}
+
+/** `component-examples` loops over component pages, so it always runs; the rest run when they open an affected page. */
+export function docsSpecsFor(slugs: ReadonlySet<string>, suites: Suites) {
+  return [...suites.docsSpecs]
+    .filter(
+      ([spec, visited]) => spec === COMPONENT_EXAMPLES || visited.some((slug) => slugs.has(slug)),
+    )
+    .map(([spec]) => spec)
+    .sort();
+}
+
+export type DocsGroup = {
+  name: string;
+  project: "chromium" | "mobile-webkit";
+  static?: "1";
+  grep?: string;
+  invert?: string;
+  files?: string;
+};
+
+/**
+ * The docs browser jobs. A page audit per viewport width only pays for its own runner when every
+ * route is audited; a narrowed run audits all widths on one. `specs` of null runs every spec.
+ */
+export function docsMatrix(routes: readonly string[], specs: readonly string[] | null) {
+  const audits: DocsGroup[] =
+    routes.length === 0
+      ? DOCS_WIDTHS.map((width) => ({
+          name: `width ${width}`,
+          project: "chromium",
+          static: "1",
+          grep: `all pages ${width}/`,
+        }))
+      : [{ name: "page audits", project: "chromium", static: "1", grep: "all pages " }];
+  if (specs?.length === 0) return audits;
+  const files = specs ? { files: specs.join(" ") } : {};
+  return [
+    ...audits,
+    {
+      name: "other",
+      project: "chromium",
+      invert: specs ? "all pages" : `all pages (${DOCS_WIDTHS.join("|")})/`,
+      ...files,
+    },
+    { name: "mobile webkit", project: "mobile-webkit", ...files },
+  ] satisfies DocsGroup[];
+}
