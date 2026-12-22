@@ -12,11 +12,6 @@
 | 짧은 맥락 메뉴·선택           | `Popover`, Dropdown Menu | `<Popover>…</Popover>` |
 | 집중이 필요한 작업            | `Dialog`, `Drawer`       | `<Dialog>…</Dialog>`   |
 | 결과 목록·비교 가능한 값      | `Table`                  | `<Table>…</Table>`     |
-| 컴포넌트를 행·열·격자로 배치  | `Stack`                  | `<Stack>…</Stack>`     |
-
-### 컴포넌트 배치
-
-자식을 배치하는 역할만 하는 요소라면 flex·grid 스타일을 준 `div` 대신 `Stack`을 사용합니다. `row`, `column`, `columns`를 지정한 `grid` 중에서 고르고, `gap`은 Spacing 토큰에서 고릅니다. Stack은 CSS처럼 교차 축으로 자식을 늘리는 것이 기본입니다. 자식의 크기를 유지해야 하면 `align`을 지정합니다. 반응형 열 수나 이름 있는 격자 영역처럼 Stack이 표현하지 않는 배치는 `xstyle`이나 앱 CSS로 지정합니다.
 
 ### 폭과 간격
 
