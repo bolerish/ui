@@ -24,21 +24,9 @@ import type { ToggleSize, ToggleVariant, ToggleVariantInput } from "./toggle";
 const styles = stylex.create({
   root: { alignItems: "center", display: "inline-flex", width: "fit-content" },
 
-  outlineItem: {
-    borderColor: "transparent",
-    borderRadius: 0,
-    marginInlineStart: `calc(${sizeVars.stroke} * -1)`,
-    ":first-child": {
-      borderStartStartRadius: radiusVars.lg,
-      borderEndStartRadius: radiusVars.lg,
-    },
-    ":last-child": {
-      borderStartEndRadius: radiusVars.lg,
-      borderEndEndRadius: radiusVars.lg,
-    },
-  },
   item: {
     alignItems: "center",
+    backgroundColor: "transparent",
     borderColor: "transparent",
     borderRadius: radiusVars.md,
     borderStyle: "solid",
@@ -78,9 +66,6 @@ const styles = stylex.create({
     backgroundColor: colorVars.bgSelected,
     color: colorVars.fgPrimary,
   },
-  outlinePressed: {
-    boxShadow: `inset 0 0 0 ${sizeVars.stroke} ${colorVars.strokeDefault}`,
-  },
   unavailable: { backgroundColor: colorVars.interactionDisabled },
   itemDisabled: {
     color: colorVars.fgDisabled,
@@ -105,7 +90,8 @@ const variantStyles = stylex.create({
     borderRadius: radiusVars.lg,
     borderStyle: "solid",
     borderWidth: sizeVars.stroke,
-    gap: 0,
+    gap: spacingVars.space0_5,
+    padding: spacingVars.space0_5,
   },
 });
 
@@ -125,12 +111,6 @@ const itemSizeStyles = stylex.create({
     minWidth: sizeVars.controlLg,
     paddingInline: spacingVars.space4,
   },
-});
-
-const itemVariantStyles = stylex.create({
-  ghost: { backgroundColor: "transparent" },
-  soft: { backgroundColor: "transparent" },
-  outline: { backgroundColor: colorVars.bgSurface, borderColor: colorVars.strokeDefault },
 });
 
 type ToggleGroupContextValue = { size: ToggleSize; variant: ToggleVariant };
@@ -200,14 +180,10 @@ export function ToggleGroupItem({
         styles.item,
         motion.feedback,
         itemSizeStyles[finalSize],
-        itemVariantStyles[finalVariant],
-        finalVariant === "outline" && !state.pressed && !state.disabled && surfaceStyles.control,
         state.pressed && styles.itemPressed,
-        state.pressed && finalVariant === "outline" && styles.outlinePressed,
         state.pressed && finalVariant === "soft" && styles.softPressed,
         state.disabled && !state.pressed && styles.unavailable,
         state.disabled && styles.itemDisabled,
-        finalVariant === "outline" && styles.outlineItem,
         xstyle,
       ),
       className,
