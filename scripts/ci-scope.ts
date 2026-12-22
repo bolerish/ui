@@ -3,6 +3,22 @@ import { pathToFileURL } from "node:url";
 
 import { buildImpact, isUiTest, readSources, type Impact } from "./ci-impact.ts";
 
+/**
+ * Pull-request rules for files that cannot change a build or what a page renders. Pushes to main
+ * ignore them and keep the coarse rules below.
+ */
+const NO_JOBS = [
+  /^\.gitignore$/,
+  /^lefthook\.yml$/,
+  /^design\//,
+  // Workflows that do not define the verification jobs, and GitHub metadata.
+  /^\.github\/(?!workflows\/verify|actions\/)/,
+];
+/** Tooling that only changes lint configuration or the scope rules themselves. */
+const LINT_ONLY = [/^\.oxlintrc\.json$/, /^scripts\/ci-[a-z-]+(?:\.test)?\.ts$/];
+/** Browser specs other than the page audits run in the docs jobs and nowhere else. */
+const DOCS_SPEC = /^docs\/test\/(?!responsive|static-server)[^/]+$/;
+
 export function browserScope(files: readonly string[], impact?: Impact) {
   let ui = false;
   let docs = false;
@@ -21,6 +37,18 @@ export function browserScope(files: readonly string[], impact?: Impact) {
       // Specs beside the UI sources run in the UI browser job and nowhere else.
       ui = true;
       continue;
+    }
+    if (impact) {
+      if (NO_JOBS.some((pattern) => pattern.test(file))) continue;
+      if (LINT_ONLY.some((pattern) => pattern.test(file))) {
+        lint = true;
+        continue;
+      }
+      if (DOCS_SPEC.test(file)) {
+        docs = true;
+        routes.add("/");
+        continue;
+      }
     }
     const document = file.match(
       /^docs\/src\/docs\/_content\/(components|foundations|api)\/([a-z0-9-]+)\/docs\.mdx$/,

@@ -130,19 +130,33 @@ test("without an impact graph the scope is unchanged", () => {
   assert.deepEqual(browserScope([`${ui}/select.tsx`]).routes, []);
 });
 
-test("CI configuration and non-audit browser specs impact no page, but the audits still run in full", () => {
+test("verification workflows run every job but audit only the home page", () => {
   const impact = buildImpact(repo());
+  for (const file of [".github/workflows/verify.yml", ".github/actions/setup/action.yml"])
+    assert.deepEqual(browserScope([file], impact), {
+      ui: true,
+      docs: true,
+      lint: true,
+      routes: ["/"],
+    });
+});
+
+test("pull requests skip jobs a file cannot affect, and pushes keep the coarse rules", () => {
+  const impact = buildImpact(repo());
+  const none = { ui: false, docs: false, lint: false, routes: [] };
   for (const file of [
-    ".github/workflows/verify.yml",
+    ".gitignore",
     "lefthook.yml",
-    ".oxlintrc.json",
-    "scripts/ci-scope.ts",
-    "scripts/ci-impact.test.ts",
-    "docs/test/navigation.browser.spec.ts",
-    "docs/test/dev.test.ts",
+    ".github/workflows/metadata.yml",
+    ".github/workflows/publish.yml",
+    ".github/CODEOWNERS",
   ])
-    assert.deepEqual(browserScope([file], impact).routes, ["/"], file);
-  // Changing the audits, their routes or their server must re-run every route.
+    assert.deepEqual(browserScope([file], impact), none, file);
+  for (const file of [".oxlintrc.json", "scripts/ci-scope.ts", "scripts/ci-impact.test.ts"])
+    assert.deepEqual(browserScope([file], impact), { ...none, lint: true }, file);
+  for (const file of ["docs/test/navigation.browser.spec.ts", "docs/test/dev.test.ts"])
+    assert.deepEqual(browserScope([file], impact), { ...none, docs: true, routes: ["/"] }, file);
+  // Changing the audits, their routes or their server must re-run every route and the UI jobs.
   for (const file of [
     "docs/test/responsive.browser.spec.ts",
     "docs/test/responsive-routes.ts",
@@ -150,6 +164,13 @@ test("CI configuration and non-audit browser specs impact no page, but the audit
     "docs/playwright.config.ts",
   ])
     assert.deepEqual(browserScope([file], impact).routes, [], file);
+  // Without a graph (pushes to main) none of this applies.
+  assert.deepEqual(browserScope(["lefthook.yml"]), {
+    ui: true,
+    docs: true,
+    lint: true,
+    routes: [],
+  });
 });
 
 test("specs beside the UI sources run only the UI browser job", () => {

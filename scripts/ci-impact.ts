@@ -19,18 +19,10 @@ const IMPORT = /(?:from\s*|import\s*\(?\s*)["']([^"']+)["']/g;
 const UI_MODULE = /^[a-z0-9.-]+$/;
 
 /**
- * Files that cannot change what any docs page renders: CI and repo configuration, CI scope tooling,
- * and the browser specs. The page audits and the static server they run against are excluded,
- * because a change there changes the audits themselves.
+ * Verification workflows and setup actions change how checks run, not what a page renders, so they
+ * run every job but need no page audit beyond the home page.
  */
-const NO_PAGE_EFFECT = [
-  /^\.github\//,
-  /^\.gitignore$/,
-  /^lefthook\.yml$/,
-  /^\.oxlintrc\.json$/,
-  /^scripts\/ci-[a-z-]+(?:\.test)?\.ts$/,
-  /^docs\/test\/(?!responsive|static-server)[^/]+$/,
-];
+const NO_PAGE_EFFECT = [/^\.github\/(?:workflows\/verify[^/]*\.yml|actions\/)/];
 
 /** Unit and browser specs beside the UI sources only exercise the UI package. */
 export const isUiTest = (file: string) => file.startsWith(UI_SRC) && TEST_FILE.test(file);
