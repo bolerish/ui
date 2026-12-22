@@ -228,6 +228,8 @@ export { Slider } from "./slider";
 export type { SliderProps } from "./slider";
 export { Spinner } from "./spinner";
 export type { SpinnerProps } from "./spinner";
+export { Stack } from "./stack";
+export type { StackGap, StackProps } from "./stack";
 export { Switch } from "./switch";
 export type { SwitchProps } from "./switch";
 export {

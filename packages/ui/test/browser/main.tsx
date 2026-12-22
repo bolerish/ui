@@ -70,8 +70,10 @@ import { themeClassNames } from "../../dist/theme.js";
 import { Toaster, toast } from "../../dist/toast.js";
 import { Toggle } from "../../dist/toggle.js";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "../../dist/tooltip.js";
+import { VisualSheet } from "../visual/VisualSheet";
 import { DocumentationExample } from "./documentation-examples";
 import SnackbarPositionExample from "./SnackbarOptions";
+import StackLayouts from "./StackLayouts";
 import { brandColors, brandShadows } from "./theme.stylex";
 
 import "../../dist/global.css";
@@ -237,6 +239,7 @@ function DatePickerExample() {
 }
 function App() {
   if (fixture === "date-picker-value") return <DatePickerExample />;
+  if (fixture === "visual") return <VisualSheet id={params.get("sheet")!} />;
   if (fixture === "destructive")
     return (
       <>
@@ -342,6 +345,7 @@ function App() {
       </main>
     );
   if (fixture === "status-position") return <SnackbarPositionExample />;
+  if (fixture === "stack") return <StackLayouts />;
   if (fixture === "documentation") return <DocumentationExample name={params.get("example")!} />;
   if (fixture === "select") return <SelectExample />;
   if (fixture === "combobox") return <ComboboxExample />;
