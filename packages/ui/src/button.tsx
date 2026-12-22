@@ -157,7 +157,7 @@ const variantStyles = stylex.create({
     color: colorVars.fgPrimary,
   },
   destructive: {
-    backgroundColor: `color-mix(in srgb, ${colorVars.bgActionDestructive} 97%, black)`,
+    backgroundColor: colorVars.bgActionDestructive,
     borderColor: colorVars.interactionDefault,
     color: colorVars.fgOnActionDestructive,
   },
