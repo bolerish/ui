@@ -25,6 +25,6 @@ Use this map to answer a specific UI question without loading the whole document
 
 ## Keep repository guidance aligned
 
-`docs/scripts/build-guidelines.ts` exports the canonical documentation to public references and generates `docs/public/agent/SKILL.md` with the name `bolerish`. That generated skill and this repository-owned `bolerish-ui` skill route to the same sources. Do not hand-edit generated output, change the generator to install this skill, or maintain a parallel props/token manual here.
+`docs/scripts/build-guidelines.ts` exports the canonical documentation to public references and generates `docs/public/agent/SKILL.md` with the name `bolerish`. That generated skill and the repository-owned `ui-doctor` skill routes to the same sources. Do not hand-edit generated output, change the generator to install this skill, or maintain a parallel props/token manual here.
 
 Read original React example files rather than reconstructing examples from previews or Storybook metadata. In documentation UI, display the actual source using the project's `?raw` convention. Examples illustrate composition; verify their imports, props, and styling approach against the consumer's installed environment before reuse.

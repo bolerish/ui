@@ -53,6 +53,7 @@ test("public guides are readable Markdown and search discovery lists canonical p
     "styling",
     "lint",
     "mcp",
+    "skills",
     "changelog",
   ]) {
     const english = await readFile(new URL(`guides/${slug}.en.md`, root), "utf8");

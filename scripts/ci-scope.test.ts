@@ -52,7 +52,7 @@ test("lint engine checks run for the lint package and root inputs, not other wor
     "apps/preview/src/main.tsx",
     "docs/src/shared/theme.ts",
     "README.md",
-    "skills/bolerish-ui/SKILL.md",
+    "skills/ui-doctor/SKILL.md",
     ".oxfmtrc.json",
   ])
     assert.equal(browserScope([file]).lint, false, file);
@@ -61,8 +61,9 @@ test("lint engine checks run for the lint package and root inputs, not other wor
 test("repository guidance alone needs no browser jobs and cannot hide other changes", () => {
   const guidance = [
     "README.md",
-    "skills/bolerish-ui/SKILL.md",
-    "skills/bolerish-ui/references/source-map.md",
+    "skills/ui-doctor/SKILL.md",
+    "skills/ui-doctor/references/source-map.md",
+    "skills/ui-doctor/references/forward-tests.md",
   ];
   assert.deepEqual(browserScope(guidance), { ui: false, docs: false, lint: false, routes: [] });
   assert.deepEqual(
