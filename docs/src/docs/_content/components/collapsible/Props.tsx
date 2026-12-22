@@ -7,7 +7,7 @@ import {
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@bolerish/ui/item";
 import type { ComponentProps } from "react";
 
-// Same order card as the Usage example so every value is judged on real content.
+// Same order card as the Default example so every value is judged on real content.
 function Order(props: ComponentProps<typeof Collapsible>) {
   return (
     <Collapsible {...props}>

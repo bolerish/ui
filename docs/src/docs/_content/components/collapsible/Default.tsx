@@ -6,7 +6,7 @@ import {
 } from "@bolerish/ui/collapsible";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@bolerish/ui/item";
 
-export default function Usage() {
+export default function Default() {
   return (
     /* @example-start */
     <Collapsible defaultOpen>
