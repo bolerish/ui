@@ -1,5 +1,11 @@
 # @bolerish/docs-mcp
 
+## 0.2.3
+
+### Patch Changes
+
+- 2eb4abd: Require `@modelcontextprotocol/server` 2.6.0 (was 2.4.0) and `postcss` 8.5.35 (was 8.5.26). The tools, their inputs and their results are unchanged, and no migration is needed.
+
 ## 0.2.2
 
 ### Patch Changes
