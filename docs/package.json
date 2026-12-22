@@ -21,8 +21,8 @@
     "@bolerish/ui": "workspace:*",
     "@phosphor-icons/react": "catalog:2026-08-27-stable",
     "@stylexjs/stylex": "catalog:2026-08-27-stable",
-    "@tanstack/react-router": "^1.170.45",
-    "@tanstack/react-start": "^1.169.3",
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
     "prism-react-renderer": "^2.4.1",
     "react": "catalog:2026-08-27-stable",
     "react-dom": "catalog:2026-08-27-stable"
@@ -33,16 +33,16 @@
     "@mdx-js/rollup": "^3.1.1",
     "@playwright/test": "1.63.0",
     "@stylexjs/unplugin": "catalog:2026-08-27-stable",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.12",
     "@types/react": "catalog:2026-08-27-stable",
     "@types/react-dom": "catalog:2026-08-27-stable",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "catalog:2026-08-27-stable",
     "react-markdown": "10.1.0",
     "rehype-slug": "6.0.0",
     "remark-gfm": "4.0.1",
     "typescript": "catalog:2026-08-27-stable",
     "vite": "catalog:2026-08-27-stable",
-    "wrangler": "^4.151.3"
+    "wrangler": "^4.176.0"
   }
 }

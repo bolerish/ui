@@ -109,7 +109,7 @@
     "embla-carousel-react": "^8.6.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.63.0",
     "@stylexjs/unplugin": "catalog:2026-08-27-stable",
     "@types/node": "catalog:2026-08-27-stable",
@@ -117,7 +117,7 @@
     "@types/react-dom": "catalog:2026-08-27-stable",
     "babel-plugin-react-compiler": "catalog:2026-08-27-stable",
     "esbuild": "0.28.2",
-    "postcss": "8.5.26",
+    "postcss": "8.5.35",
     "react": "catalog:2026-08-27-stable",
     "react-dom": "catalog:2026-08-27-stable",
     "typescript": "catalog:2026-08-27-stable",
