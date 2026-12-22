@@ -246,7 +246,7 @@ test("Oxlint reports raw elements with the replacing component and honors disabl
   }
 });
 
-test("workspace configuration rejects raw elements in apps but not in the UI package", async () => {
+test("workspace configuration rejects raw elements in the docs app but not in the UI package", async () => {
   const directory = await mkdtemp(join(tmpdir(), "bolerish-workspace-components-"));
   try {
     const settings = JSON.parse(
@@ -257,7 +257,6 @@ test("workspace configuration rejects raw elements in apps but not in the UI pac
     const binary = fileURLToPath(new URL("../node_modules/.bin/oxlint", import.meta.url));
     for (const [path, expected] of [
       ["docs/src/probe.tsx", 1],
-      ["apps/preview/src/probe.tsx", 1],
       ["packages/ui/src/probe.tsx", 0],
     ] as const) {
       const fixture = join(directory, path);
