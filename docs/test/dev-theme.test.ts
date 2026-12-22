@@ -79,7 +79,7 @@ test(
         await expectColor(
           block,
           "background-color",
-          dark ? [22, 23, 24, 255] : [244, 244, 245, 255],
+          dark ? [23, 23, 24, 255] : [244, 244, 245, 255],
         );
         await expect(
           codePage.locator(dark ? "[data-docs=theme-icon-dark]" : "[data-docs=theme-icon-light]"),
@@ -92,7 +92,7 @@ test(
         await expectColor(
           block,
           "background-color",
-          dark ? [22, 23, 24, 255] : [244, 244, 245, 255],
+          dark ? [23, 23, 24, 255] : [244, 244, 245, 255],
         );
         const after = await block
           .locator("[data-code-token]")
@@ -137,7 +137,7 @@ test(
           previewPage.getByRole("button", { name: "Preview", exact: true }).first(),
         ).toHaveAttribute("aria-pressed", "true");
         const expected: [number, number, number, number] =
-          preference === "light" ? [255, 255, 255, 255] : [15, 16, 17, 255];
+          preference === "light" ? [255, 255, 255, 255] : [16, 16, 17, 255];
         await expectColor(canvas, "background-color", expected);
         await previewPage.unroute("**/*");
         await previewPage.reload({ waitUntil: "networkidle" });

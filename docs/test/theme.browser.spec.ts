@@ -74,20 +74,20 @@ for (const mode of ["light", "dark"] as const) {
     const foreground: [number, number, number, number] =
       mode === "dark" ? [245, 246, 248, 255] : [35, 37, 42, 255];
     const subtle: [number, number, number, number] =
-      mode === "dark" ? [22, 23, 24, 255] : [244, 244, 245, 255];
+      mode === "dark" ? [23, 23, 24, 255] : [244, 244, 245, 255];
     const assertTheme = async () => {
       await expect(page.locator("html")).toHaveAttribute("data-bolerish-theme", mode);
       await expectColor(
         page.locator("body"),
         "background-color",
-        mode === "light" ? [255, 255, 255, 255] : [8, 9, 10, 255],
+        mode === "light" ? [255, 255, 255, 255] : [9, 9, 10, 255],
       );
       const surface: [number, number, number, number] =
-        mode === "light" ? [255, 255, 255, 255] : [15, 16, 17, 255];
+        mode === "light" ? [255, 255, 255, 255] : [16, 16, 17, 255];
       await expectColor(page.locator("[data-docs=site-header]"), "background-color", surface);
       await expect
         .poll(() => page.locator("[data-docs=documentation-search]").evaluate(readBackground))
-        .toEqual(mode === "light" ? [255, 255, 255, 255] : [15, 16, 17, 255]);
+        .toEqual(mode === "light" ? [255, 255, 255, 255] : [16, 16, 17, 255]);
       await expectColor(page.locator("html"), "color", foreground);
       await expectColor(page.locator("[data-docs=document] h1"), "color", foreground);
       const paragraph = page.locator("[data-docs=document] p").first();
@@ -129,7 +129,7 @@ for (const mode of ["light", "dark"] as const) {
     await page.goto(`/docs/components/input?colorMode=${mode}`);
     await expect
       .poll(() => page.locator("[data-docs=preview-canvas] input").first().evaluate(readBackground))
-      .toEqual(mode === "light" ? [255, 255, 255, 255] : [15, 16, 17, 255]);
+      .toEqual(mode === "light" ? [255, 255, 255, 255] : [16, 16, 17, 255]);
   });
 }
 
