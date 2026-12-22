@@ -38,13 +38,13 @@ for selection and drop backgrounds, foregrounds and borders. `bgSubtle` alone do
 
 ## Palette
 
-Use cool near-black surfaces and monochrome Zinc primary actions. Light surfaces and essential control boundaries preserve contrast for reading and interaction.
+Use neutral near-black surfaces and monochrome Zinc primary actions. Gray steps carry the Zinc hue, not a blue cast. Light surfaces and essential control boundaries preserve contrast for reading and interaction.
 
 | Role                  | Value                             | Use                                |
 | --------------------- | --------------------------------- | ---------------------------------- |
-| Dark canvas           | oklch(13.89505% 0.002948 246.256) | Lowest screen surface              |
-| Dark content          | oklch(17.2333% 0.002638 247.98)   | Cards, inputs and default surfaces |
-| Dark raised surface   | oklch(20.39403% 0.002529 247.951) | Popups and subtle grouping         |
+| Dark canvas           | oklch(13.89505% 0.002948 286)     | Lowest screen surface              |
+| Dark content          | oklch(17.2333% 0.002638 286)      | Cards, inputs and default surfaces |
+| Dark raised surface   | oklch(20.39403% 0.002529 286)     | Popups and subtle grouping         |
 | Dark selected surface | oklch(26.44965% 0.004 286)        | Selected surfaces                  |
 | Dark supporting text  | oklch(64.88123% 0.014593 262.359) | Descriptions and metadata          |
 | Light canvas          | oklch(100% 0 0)                   | Lowest light surface               |
@@ -59,9 +59,9 @@ Use cool near-black surfaces and monochrome Zinc primary actions. Light surfaces
 
 Distinguish primary actions and current progress through monochrome contrast. Information, success, warning and error colors communicate their respective states.
 
-Essential input boundaries use oklch(61.88292% 0.014771 262.356) in light mode and oklch(50.91762% 0.01212 261.768) in dark mode.
+Essential input boundaries use oklch(61.88292% 0.004 286) in light mode and oklch(50.91762% 0.01212 261.768) in dark mode.
 Decorative strokeDefault does not replace them. Dark selected boundaries use
-oklch(61.88292% 0.014771 262.356) via strokeStrong. Focus uses oklch(35.09517% 0.008057 255.546) in light and oklch(64.88123% 0.014593 262.359) in dark. Tested
+oklch(61.88292% 0.004 286) via strokeStrong. Focus uses oklch(35.09517% 0.008057 255.546) in light and oklch(64.88123% 0.014593 262.359) in dark. Tested
 text pairings target 4.5:1 and essential control/focus boundaries target 3:1.
 
 ## Palette authoring and generation
@@ -69,6 +69,9 @@ text pairings target 4.5:1 and essential control/focus boundaries target 3:1.
 Author colors in OKLCH in `packages/tokens/palette.oklch.json`. Adjust lightness,
 chroma and hue, then run `pnpm palette:generate` to emit literal OKLCH StyleX tokens.
 Do not edit the palette values in generated `color-palette.stylex.ts` directly.
+Write a `neutral*` gray step as `neutral(L% C)`. Generation keeps its lightness, applies the hue of
+`$neutralTone` and caps its chroma at `$neutralTone.maxChroma`, so one value sets the tint of every
+gray step. A `maxChroma` of `0` makes them achromatic.
 Solid colors retain OKLCH coordinates; translucent colors include a percentage alpha.
 Generation rejects colors outside sRGB; reduce chroma
 and review them again. `pnpm palette:check` checks generated values against the
