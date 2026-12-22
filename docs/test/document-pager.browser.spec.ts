@@ -23,12 +23,25 @@ async function box(locator: Locator) {
   return rect;
 }
 
-const textBox = (locator: Locator) =>
-  locator.evaluate((element) => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    const { x, y, width, height } = range.getBoundingClientRect();
-    return { x, y, width, height };
+// Read every box in one frame so content loading above the pager cannot shift one read.
+const layout = (navigation: Locator) =>
+  navigation.evaluate((nav) => {
+    const rect = (target: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      const { x, y, width, height } =
+        target instanceof HTMLSpanElement
+          ? range.getBoundingClientRect()
+          : target.getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    return {
+      area: rect(nav),
+      cards: [...nav.querySelectorAll("a")].map((card) => {
+        const [label, title] = card.querySelectorAll(":scope > span");
+        return { card: rect(card), label: rect(label!), title: rect(title!) };
+      }),
+    };
   });
 
 const transparent = "rgba(0, 0, 0, 0)";
@@ -73,21 +86,17 @@ test("a middle page links to its sidebar neighbours in reading order", async ({ 
 test("desktop cards share a row with equal size, previous left and next right", async ({
   page,
 }) => {
-  const { previousLink, nextLink } = await middlePage(page);
-  const [previous, next] = [await box(previousLink), await box(nextLink)];
+  const { navigation } = await middlePage(page);
+  const { cards } = await layout(navigation);
+  const [previous, next] = [cards[0]!.card, cards[1]!.card];
   expect(Math.abs(previous.y - next.y)).toBeLessThan(1);
   expect(Math.abs(previous.height - next.height)).toBeLessThan(1);
   expect(Math.abs(previous.width - next.width)).toBeLessThan(1);
   expect(previous.x + previous.width).toBeLessThan(next.x);
-  for (const [link, side] of [
-    [previousLink, "start"],
-    [nextLink, "end"],
+  for (const [{ card, label, title }, side] of [
+    [cards[0]!, "start"],
+    [cards[1]!, "end"],
   ] as const) {
-    const card = await box(link);
-    const [label, title] = [
-      await textBox(link.locator("span").first()),
-      await textBox(link.locator("span").last()),
-    ];
     expect(label.y + label.height).toBeLessThanOrEqual(title.y + 1);
     const startGap = title.x - card.x;
     const endGap = card.x + card.width - (title.x + title.width);
@@ -103,7 +112,8 @@ test("the first page offers only the next page, kept in the end column", async (
   await expect(navigation.getByRole("link")).toHaveCount(1);
   const next = navigation.getByRole("link", { name: `Next page ${second!.title}`, exact: true });
   await expect(next).toHaveAttribute("href", second!.href);
-  const [area, card] = [await box(navigation), await box(next)];
+  const { area, cards } = await layout(navigation);
+  const { card } = cards[0]!;
   expect(card.x).toBeGreaterThan(area.x + area.width / 2);
   expect(card.width).toBeLessThan(area.width / 2);
 });
@@ -120,7 +130,8 @@ test("the last page offers only the previous page, kept in the start column", as
     exact: true,
   });
   await expect(link).toHaveAttribute("href", previous!.href);
-  const [area, card] = [await box(navigation), await box(link)];
+  const { area, cards } = await layout(navigation);
+  const { card } = cards[0]!;
   expect(card.x + card.width).toBeLessThan(area.x + area.width / 2);
 });
 
@@ -165,14 +176,11 @@ test("hovering and pressing a card layer the interaction colors", async ({ page 
 });
 
 test("narrow screens stack the cards without overflow and wrap long titles", async ({ page }) => {
-  const { navigation, previousLink, nextLink } = await middlePage(page);
+  const { navigation } = await middlePage(page);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 });
-    const [area, previous, next] = [
-      await box(navigation),
-      await box(previousLink),
-      await box(nextLink),
-    ];
+    const { area, cards } = await layout(navigation);
+    const [previous, next] = [cards[0]!.card, cards[1]!.card];
     expect(next.y).toBeGreaterThanOrEqual(previous.y + previous.height);
     expect(Math.abs(previous.x - next.x)).toBeLessThan(1);
     expect(Math.abs(previous.width - area.width)).toBeLessThan(1);
