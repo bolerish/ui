@@ -167,6 +167,11 @@ export const headingLineHeight: import("./dist/heading.js").HeadingProps = {
   lineHeight: 2,
 };
 
+type ToggleIconProps = import("./dist/toggle-icon.js").ToggleIconProps;
+export const toggleIconPair: ToggleIconProps = { icon: "off", pressedIcon: "on" };
+// @ts-expect-error A ToggleIcon needs the icon shown while pressed.
+export const toggleIconWithoutPressed: ToggleIconProps = { icon: "off" };
+
 // @ts-expect-error Avatar size remains controlled by its size prop.
 export const avatarWidth: ComponentProps<typeof Avatar> = { xstyle: styles.layout };
 // @ts-expect-error Label typography and paint remain owned by the component.

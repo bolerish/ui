@@ -70,6 +70,7 @@ import { VisualSheet } from "../visual/VisualSheet";
 import { DocumentationExample } from "./documentation-examples";
 import SnackbarPositionExample from "./SnackbarOptions";
 import { brandColors, brandShadows } from "./theme.stylex";
+import ToggleIcons from "./ToggleIcons";
 
 import "../../dist/global.css";
 
@@ -340,6 +341,7 @@ function App() {
       </main>
     );
   if (fixture === "status-position") return <SnackbarPositionExample />;
+  if (fixture === "toggle-icon") return <ToggleIcons />;
   if (fixture === "documentation") return <DocumentationExample name={params.get("example")!} />;
   if (fixture === "select") return <SelectExample />;
   if (fixture === "combobox") return <ComboboxExample />;

@@ -18,6 +18,7 @@ import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
 import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
+import { toggleMarker } from "./styles/toggle-marker.stylex";
 import { resolveToggleVariant } from "./toggle";
 import type { ToggleSize, ToggleVariant, ToggleVariantInput } from "./toggle";
 
@@ -196,6 +197,7 @@ export function ToggleGroupItem({
   function getToggleStyles(state: TogglePrimitive.State) {
     return mergeStyles(
       stylex.props(
+        toggleMarker,
         focusRing.outside,
         styles.item,
         motion.feedback,
