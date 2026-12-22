@@ -161,6 +161,7 @@ test("guides render in both languages and keep internal links localized", async 
     ["styling", "Styling", "스타일링"],
     ["lint", "Lint", "린트"],
     ["mcp", "MCP", "MCP"],
+    ["skills", "Skills", "스킬"],
     ["changelog", "Changelog", "변경 기록"],
   ]) {
     for (const [suffix, title] of [
@@ -188,6 +189,10 @@ test("guides render in both languages and keep internal links localized", async 
         assert.match(html, /search_docs/);
         assert.match(html, /get_doc/);
         assert.match(html, suffix ? /읽기 전용/ : /read-only/);
+      }
+      if (slug === "skills") {
+        assert.match(html, /ui-doctor/);
+        assert.match(html, new RegExp(`href="/docs/mcp${suffix}"`));
       }
       assert.doesNotMatch(html, /Could not load this page/);
     }

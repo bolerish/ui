@@ -1,0 +1,65 @@
+import { LocaleContent } from "@/shared/model/locale";
+
+<LocaleContent locale="en">
+
+# Skills
+
+The repository's `skills/` folder ships one agent skill, `ui-doctor`. It gives a coding agent a repeatable way to review, audit or debug UI that uses `@bolerish/ui`, such as a diff, a screen or a report that something looks wrong. It points to current documentation and your installed packages and holds no copy of the props or tokens.
+
+To build UI, use the generated [agent reference](/agent/SKILL.md) together with [MCP](/docs/mcp). `ui-doctor` does not apply to an app that does not use `@bolerish/ui`.
+
+## What it returns
+
+- A verdict: ship, fix first, or unproven, with the finding it rests on.
+- Findings, most severe first, each with `file:line`, the documentation or installed declaration it contradicts, how far it was verified, and the smallest fix.
+- What was checked and cleared, what was not checked, and the checks that ran.
+
+## How it works
+
+`ui-doctor` resolves your installed `@bolerish/ui` and `@bolerish/tokens`, then runs the mechanical checks first: types, the UI lint plugin, your lint, and `check_css` when MCP is connected. It reads the Foundations, component docs and original React example the surface touches. Installed declarations win over bundled references. A prop or token that does not exist in them is reported as a gap, not invented.
+
+It rates each finding by how far it was verified: cited, traced, run, or reproduced in the rendered app. Empty `check_css` output or a clean lint run is never reported as a correct interface. It diagnoses only and offers fixes instead of applying them unasked.
+
+## Install
+
+The skill is not part of an npm package. Copy `skills/ui-doctor` from the repository into your agent's skills directory, for example `.claude/skills/` for Claude Code.
+
+Your agent decides when to load a skill from its description, so loading is not guaranteed. Name the skill in your request when you need it.
+
+## With MCP
+
+The skill does not require MCP. When the [MCP](/docs/mcp) server is connected, it uses `search_docs`, `get_doc` and `check_css` for retrieval and CSS review. Without it, it reads the repository or the generated index. Follow [Installation](/docs/installation), [Theming](/docs/theming) and [Styling](/docs/styling) to set up the app it reviews.
+
+</LocaleContent>
+
+<LocaleContent locale="ko">
+
+# 스킬
+
+저장소의 `skills/` 폴더에는 에이전트 스킬 `ui-doctor` 하나가 있습니다. `@bolerish/ui`를 쓰는 UI를 검토·점검·디버깅할 때(예: diff, 화면, 무언가 이상하다는 제보) 코딩 에이전트가 같은 절차로 진행하도록 돕습니다. 최신 문서와 설치된 패키지를 가리킬 뿐 속성이나 토큰 목록을 복사해 두지 않습니다.
+
+UI를 만들 때는 생성된 [에이전트 참고 문서](/agent/SKILL.md)와 [MCP](/docs/mcp)를 사용하세요. `@bolerish/ui`를 쓰지 않는 앱에는 `ui-doctor`가 적용되지 않습니다.
+
+## 돌려받는 결과
+
+- 판정(배포 가능·먼저 수정·검증 불가)과 그 근거가 된 발견 사항
+- 심각한 순서의 발견 사항. 각 항목에는 `file:line`, 어긋나는 문서나 설치된 선언, 검증 정도, 가장 작은 수정이 담깁니다.
+- 확인하고 문제없음을 확인한 항목, 확인하지 못한 항목, 실행한 검사
+
+## 동작 방식
+
+`ui-doctor`는 설치된 `@bolerish/ui`와 `@bolerish/tokens`를 확인한 뒤 기계적으로 확인할 수 있는 검사를 먼저 실행합니다. 타입, UI 린트 플러그인, 앱의 린트, MCP가 연결돼 있으면 `check_css`입니다. 이어서 대상 화면과 관련된 Foundations, 컴포넌트 문서, 실제 React 예제를 읽습니다. 설치된 타입 선언이 번들 문서보다 우선합니다. 선언에 없는 속성이나 토큰은 만들어 내지 않고 공백으로 보고합니다.
+
+각 발견 사항은 얼마나 검증했는지(인용, 추적, 실행, 렌더된 앱에서 재현)로 등급을 매깁니다. `check_css` 결과가 비어 있거나 린트가 깨끗하다는 이유로 인터페이스가 올바르다고 보고하지 않습니다. 진단만 하며 수정은 요청받기 전에는 적용하지 않고 제안합니다.
+
+## 설치
+
+스킬은 npm 패키지에 포함되지 않습니다. 저장소의 `skills/ui-doctor`를 에이전트의 스킬 디렉터리(예: Claude Code는 `.claude/skills/`)에 복사하세요.
+
+에이전트는 스킬의 설명을 보고 불러올지 판단하므로 항상 불러온다는 보장은 없습니다. 필요하면 요청에 스킬 이름을 직접 적으세요.
+
+## MCP와 함께 사용
+
+스킬은 MCP 없이도 동작합니다. [MCP](/docs/mcp) 서버가 연결돼 있으면 `search_docs`·`get_doc`·`check_css`로 자료를 찾고 CSS를 검토합니다. 연결이 없으면 저장소나 생성된 색인을 읽습니다. 검토할 앱은 [설치](/docs/installation), [테마](/docs/theming), [스타일링](/docs/styling)을 따라 준비하세요.
+
+</LocaleContent>
