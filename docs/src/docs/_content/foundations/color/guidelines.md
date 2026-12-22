@@ -45,7 +45,7 @@ Use cool near-black surfaces and monochrome Zinc primary actions. Light surfaces
 | Dark canvas           | oklch(13.89505% 0.002948 246.256) | Lowest screen surface              |
 | Dark content          | oklch(17.2333% 0.002638 247.98)   | Cards, inputs and default surfaces |
 | Dark raised surface   | oklch(20.39403% 0.002529 247.951) | Popups and subtle grouping         |
-| Dark selected surface | oklch(26.44965% 0.009761 268.306) | Selected surfaces                  |
+| Dark selected surface | oklch(26.44965% 0.004 286)        | Selected surfaces                  |
 | Dark supporting text  | oklch(64.88123% 0.014593 262.359) | Descriptions and metadata          |
 | Light canvas          | oklch(100% 0 0)                   | Lowest light surface               |
 | Light content         | oklch(100% 0 0)                   | Cards and inputs                   |
