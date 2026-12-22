@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 
 /** What can be selected in the browser jobs. Read from the working tree by `readSuites`. */
@@ -9,6 +10,8 @@ export type Suites = {
   uiSpecs: readonly string[];
   /** Docs browser spec paths relative to `docs`, mapped to the component pages they open by path. */
   docsSpecs: ReadonlyMap<string, readonly string[]>;
+  /** UI modules the visual sheets render: each spec's `src/<name>.tsx`, and the theme. */
+  visualModules: readonly string[];
 };
 
 export const DOCS_WIDTHS = [320, 390, 768, 1024, 1440];
@@ -16,6 +19,9 @@ export const DOCS_WIDTHS = [320, 390, 768, 1024, 1440];
 export const EXAMPLE_AUDIT = "src/documentation.browser.spec.ts";
 export const COMPONENT_EXAMPLES = "test/component-examples.browser.spec.ts";
 const BROWSER_SPEC = ".browser.spec.ts";
+const VISUAL_SPECS = "packages/ui/test/visual/specs.ts";
+/** The visual harness applies this module's classes to the document behind every sheet. */
+const VISUAL_SHELL = ["theme"];
 
 export function readSuites(root: string): Suites {
   const ui = join(root, "packages/ui/src");
@@ -50,7 +56,13 @@ export function readSuites(root: string): Suites {
       slugs.filter((slug) => new RegExp(`/docs/components/${slug}(?![a-z0-9-])`).test(text)),
     );
   }
-  return { uiModules: uiModules.sort(), uiSpecs: uiSpecs.sort(), docsSpecs };
+  // The specs are plain data, so loading them needs no installed dependencies.
+  const visual = join(root, VISUAL_SPECS);
+  const visualSpecs: readonly { name: string }[] = existsSync(visual)
+    ? createRequire(import.meta.url)(visual).specs
+    : [];
+  const visualModules = [...VISUAL_SHELL, ...visualSpecs.map(({ name }) => name)].sort();
+  return { uiModules: uiModules.sort(), uiSpecs: uiSpecs.sort(), docsSpecs, visualModules };
 }
 
 /** The module a spec exercises (longest name prefix), or undefined for a cross-cutting spec. */

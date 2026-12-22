@@ -1,0 +1,44 @@
+name: Visual baseline
+
+on:
+  # The Verify workflow does not run on label events, so the label never reruns the gate.
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Update baseline
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'visual:update' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Baselines exist only for this image. Never generate them elsewhere.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    defaults:
+      run:
+        shell: bash
+    env:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: ${{ github.workspace }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @bolerish/ui exec playwright install chromium
+      # Start empty so the artifact holds exactly the current sheets.
+      - run: rm -rf packages/ui/test/visual/__snapshots__
+      - run: pnpm --filter @bolerish/ui test:visual --update-snapshots=all
+      - name: Upload baseline
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baseline
+          path: packages/ui/test/visual/__snapshots__/
+          if-no-files-found: error
+          retention-days: 7

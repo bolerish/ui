@@ -22,6 +22,7 @@ jobs:
       ui: ${{ steps.scope.outputs.ui }}
       docs: ${{ steps.scope.outputs.docs }}
       lint: ${{ steps.scope.outputs.lint }}
+      visual: ${{ steps.scope.outputs.visual }}
       routes: ${{ steps.scope.outputs.routes }}
       ui_specs: ${{ steps.scope.outputs.ui_specs }}
       ui_examples: ${{ steps.scope.outputs.ui_examples }}
@@ -81,10 +82,15 @@ jobs:
     if: needs.changes.outputs.lint == 'true'
     uses: ./.github/workflows/verify-ui-lint.yml
 
+  ui-visual:
+    needs: changes
+    if: needs.changes.outputs.visual == 'true'
+    uses: ./.github/workflows/verify-ui-visual.yml
+
   verify:
     name: verify
     if: always()
-    needs: [changes, checks, ui-browser, docs, ui-lint-engines]
+    needs: [changes, checks, ui-browser, docs, ui-lint-engines, ui-visual]
     runs-on: ubuntu-latest
     steps:
       - name: Require all selected checks to pass
@@ -100,6 +106,7 @@ jobs:
             ["ui-browser", "ui"],
             ["docs", "docs"],
             ["ui-lint-engines", "lint"],
+            ["ui-visual", "visual"],
           ]) {
             const expected = jobs.changes.outputs[output] === "true" ? "success" : "skipped";
             if (jobs[name].result !== expected) process.exit(1);
