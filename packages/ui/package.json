@@ -94,9 +94,11 @@
   "scripts": {
     "build": "node --experimental-strip-types scripts/build.ts",
     "prepack": "pnpm build",
-    "test": "pnpm build && node --experimental-strip-types --test scripts/*.test.ts src/*.test.ts src/styles/*.test.ts package.test.ts",
+    "test": "pnpm build && node --experimental-strip-types --test scripts/*.test.ts src/*.test.ts src/styles/*.test.ts test/visual/*.test.ts package.test.ts",
     "test:browser": "pnpm build && playwright test",
-    "typecheck": "tsc --noEmit && pnpm build && tsc -p tsconfig.test.json"
+    "test:visual": "pnpm build && playwright test -c playwright.visual.config.ts",
+    "typecheck": "tsc --noEmit && pnpm build && tsc -p tsconfig.test.json",
+    "visual:update": "echo 'Baselines come only from CI. Add the visual:update label to the PR, then run: gh run download <run-id> -n visual-baseline -D packages/ui/test/visual/__snapshots__'"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
