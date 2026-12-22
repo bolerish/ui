@@ -167,6 +167,11 @@ export const headingLineHeight: import("./dist/heading.js").HeadingProps = {
   lineHeight: 2,
 };
 
+type ToggleIconProps = import("./dist/toggle-icon.js").ToggleIconProps;
+export const toggleIconPair: ToggleIconProps = { icon: "off", pressedIcon: "on" };
+// @ts-expect-error A ToggleIcon needs the icon shown while pressed.
+export const toggleIconWithoutPressed: ToggleIconProps = { icon: "off" };
+
 type StackProps = import("./dist/stack.js").StackProps;
 export const stackRow: StackProps = { gap: "space4", align: "center", wrap: true };
 export const stackColumn: StackProps = { layout: "column", gap: "fieldGap", justify: "between" };

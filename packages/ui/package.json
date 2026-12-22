@@ -81,6 +81,7 @@
     "./toast": "./dist/toast.js",
     "./toggle": "./dist/toggle.js",
     "./toggle-group": "./dist/toggle-group.js",
+    "./toggle-icon": "./dist/toggle-icon.js",
     "./tooltip": "./dist/tooltip.js",
     "./heading": "./dist/heading.js",
     "./p": "./dist/p.js",

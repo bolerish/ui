@@ -285,6 +285,8 @@ export { Toggle } from "./toggle";
 export type { ToggleProps, ToggleSize, ToggleVariant } from "./toggle";
 export { ToggleGroup, ToggleGroupItem } from "./toggle-group";
 export type { ToggleGroupItemProps, ToggleGroupProps } from "./toggle-group";
+export { ToggleIcon } from "./toggle-icon";
+export type { ToggleIconProps } from "./toggle-icon";
 export {
   Field,
   FieldContent,
