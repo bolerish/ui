@@ -28,12 +28,12 @@
   },
   "dependencies": {
     "@bolerish/ui-lint": "workspace:*",
-    "@modelcontextprotocol/server": "^2.4.0",
-    "postcss": "8.5.26",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "postcss": "8.5.35",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "catalog:2026-08-27-stable",
     "typescript": "catalog:2026-08-27-stable"
   },

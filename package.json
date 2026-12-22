@@ -32,11 +32,11 @@
     "version:packages": "changeset version && pnpm install --lockfile-only"
   },
   "devDependencies": {
-    "@changesets/cli": "3.0.3",
+    "@changesets/cli": "3.2.0",
     "@types/node": "catalog:2026-08-27-stable",
-    "lefthook": "2.1.10",
+    "lefthook": "2.3.3",
     "oxfmt": "0.65.0",
-    "oxlint": "1.80.0",
+    "oxlint": "1.98.0",
     "typescript": "catalog:2026-08-27-stable"
   },
   "engines": {
