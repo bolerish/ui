@@ -22,6 +22,14 @@ Development and preview use port 3000; stop one before starting the other.
 Deployment requires Cloudflare authentication. For Workers Builds, use
 `pnpm build:docs` followed by
 `pnpm --filter @bolerish/docs exec wrangler deploy --config wrangler.jsonc`.
+
+The site deploys by itself: the `Deploy documentation` workflow runs after `Verify`
+succeeds on a push to `main`, builds that exact commit and runs the same `wrangler deploy`.
+It skips a commit when a newer one has landed on `main`, so a slow run cannot roll the site
+back. It reads the `CLOUDFLARE_API_TOKEN` (a token that can edit Workers scripts) and
+`CLOUDFLARE_ACCOUNT_ID` repository secrets. Run it from the Actions tab to redeploy the current
+`main`. Publishing npm packages is separate and stays manual.
+
 Keep static asset routing in `wrangler.jsonc` and prerendering in `vite.config.ts`.
 
 ## Source layout

@@ -1,0 +1,81 @@
+name: Deploy documentation
+
+# Publishes the documentation site (Cloudflare Workers static assets) after Verify passes on a
+# push to main. It builds the exact commit Verify checked. A manual run redeploys the current main.
+on:
+  workflow_run:
+    workflows: [Verify]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One deployment at a time, and never cancel one that is uploading.
+concurrency:
+  group: deploy-docs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy documentation
+    # Pull request and merge queue runs of Verify must not deploy.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require Cloudflare credentials
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets."
+            exit 1
+          fi
+
+      # Verify runs finish in any order. Deploying an older commit after a newer one would roll the
+      # site back, so only the newest main commit deploys.
+      - name: Skip when a newer commit is on main
+        id: latest
+        run: |
+          head="$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)"
+          if [ "$head" = "$DEPLOY_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "main moved to $head; $DEPLOY_SHA is superseded, so it is not deployed."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.latest.outputs.current == 'true'
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      - uses: ./.github/actions/setup
+        if: steps.latest.outputs.current == 'true'
+
+      - name: Build documentation
+        if: steps.latest.outputs.current == 'true'
+        run: pnpm build:docs
+
+      - name: Deploy to Cloudflare
+        if: steps.latest.outputs.current == 'true'
+        run: pnpm --filter @bolerish/docs exec wrangler deploy --config wrangler.jsonc
+
+      - name: Check the live site answers
+        if: steps.latest.outputs.current == 'true'
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error --output /dev/null --max-time 20 https://ui.bolerish.com/; then
+              echo "The site answers."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "https://ui.bolerish.com/ did not answer after the deployment."
+          exit 1
