@@ -167,6 +167,31 @@ export const headingLineHeight: import("./dist/heading.js").HeadingProps = {
   lineHeight: 2,
 };
 
+type StackProps = import("./dist/stack.js").StackProps;
+export const stackRow: StackProps = { gap: "space4", align: "center", wrap: true };
+export const stackColumn: StackProps = { layout: "column", gap: "fieldGap", justify: "between" };
+export const stackGrid: StackProps = { layout: "grid", columns: 3, gap: "sectionGap" };
+export const stackElement: StackProps = {
+  id: "actions",
+  ref: { current: null as HTMLDivElement | null },
+};
+// @ts-expect-error A grid declares its column count.
+export const stackGridColumns: StackProps = { layout: "grid" };
+// @ts-expect-error Columns belong to the grid layout.
+export const stackRowColumns: StackProps = { columns: 3 };
+// @ts-expect-error Columns belong to the grid layout.
+export const stackColumnColumns: StackProps = { layout: "column", columns: 2 };
+// @ts-expect-error Grid tracks do not wrap.
+export const stackGridWrap: StackProps = { layout: "grid", columns: 2, wrap: true };
+// @ts-expect-error A grid has one to six columns.
+export const stackGridZero: StackProps = { layout: "grid", columns: 0 };
+// @ts-expect-error Gap takes a spacing token name, not a CSS length.
+export const stackGapLength: StackProps = { gap: "16px" };
+// @ts-expect-error Padding roles are not gaps.
+export const stackGapPadding: StackProps = { gap: "panelPadding" };
+// @ts-expect-error Gap takes a token name, not a number.
+export const stackGapNumber: StackProps = { gap: 16 };
+
 // @ts-expect-error Avatar size remains controlled by its size prop.
 export const avatarWidth: ComponentProps<typeof Avatar> = { xstyle: styles.layout };
 // @ts-expect-error Label typography and paint remain owned by the component.

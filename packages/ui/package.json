@@ -72,6 +72,7 @@
     "./skeleton": "./dist/skeleton.js",
     "./slider": "./dist/slider.js",
     "./spinner": "./dist/spinner.js",
+    "./stack": "./dist/stack.js",
     "./switch": "./dist/switch.js",
     "./table": "./dist/table.js",
     "./tabs": "./dist/tabs.js",

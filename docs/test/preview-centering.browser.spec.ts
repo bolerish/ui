@@ -13,7 +13,15 @@ async function centerOffset(
   };
 }
 
-for (const slug of ["radio-group", "tabs", "select", "native-select", "collapsible", "table"]) {
+for (const slug of [
+  "radio-group",
+  "tabs",
+  "select",
+  "native-select",
+  "collapsible",
+  "table",
+  "stack",
+]) {
   test(`${slug} preview content sits in the middle of the canvas`, async ({ page }) => {
     await page.goto(`/docs/components/${slug}`);
     const canvas = page.locator("[data-docs=preview-canvas]").first();

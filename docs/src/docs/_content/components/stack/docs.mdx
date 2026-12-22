@@ -1,0 +1,191 @@
+import { LocaleContent } from "@/shared/model/locale";
+import { LocalizedMarkdown } from "@/docs/_ui/LocalizedMarkdown";
+import { ComponentPreview } from "@/docs/_ui/ComponentPreview";
+import DefaultSource from "./Default.tsx?raw";
+import { propExamples } from "./Props";
+
+<LocaleContent locale="ko">
+
+# Stack
+
+자식 요소를 행·열·격자로 배치하고 간격과 정렬을 토큰으로 지정합니다. 배치만을 위한 `div`와 인라인 스타일을 대신합니다.
+
+</LocaleContent>
+
+<LocaleContent locale="en">
+
+# Stack
+
+Lay children out in a row, a column or a grid, with token gaps and alignment. Use it instead of a `div` and inline styles that exist only for layout.
+
+</LocaleContent>
+
+<LocalizedMarkdown text={"## Preview"} />
+
+<ComponentPreview name="stack--Default" source={DefaultSource} />
+
+<LocaleContent locale="ko">
+
+## 사용 방법
+
+- 자식은 어떤 요소여도 됩니다. Stack은 `div` 하나를 렌더링하며 의미나 역할을 더하지 않습니다.
+- 제목·설명·행동이 있는 행은 Item, 입력은 Field, 독립된 정보 묶음은 Card를 먼저 검토합니다. Stack은 그 컴포넌트들을 서로 배치할 때 사용합니다.
+- `gap`은 간격 스케일(`space0`–`space12`)이나 간격 역할(`textGap`, `labelGap`, `inlineGap`, `fieldGap`, `sectionGap`)을 받습니다. 같은 관계에는 같은 토큰을 씁니다.
+- 원시 길이나 색은 받지 않습니다. 너비, 테두리 같은 배치 밖의 스타일은 `xstyle`, `className`, `style`로 지정합니다.
+
+</LocaleContent>
+
+<LocaleContent locale="en">
+
+## Usage
+
+- Children can be any element. Stack renders one `div` and adds no meaning or role.
+- Consider Item for a row with a title, description and action, Field for an input, and Card for an independent group first. Use Stack to place those components relative to each other.
+- `gap` takes a step of the spacing scale (`space0`–`space12`) or a gap role (`textGap`, `labelGap`, `inlineGap`, `fieldGap`, `sectionGap`). Use the same token for the same relationship.
+- It does not accept raw lengths or colors. Set styles outside layout, such as width or a border, with `xstyle`, `className` or `style`.
+
+</LocaleContent>
+
+<LocaleContent locale="ko">
+
+## Props
+
+### align
+
+기본값: `stretch`
+
+교차 축의 정렬입니다. 기본값 `stretch`는 CSS flex·grid의 기본 동작을 따릅니다. 크기가 정해지지 않은 자식은 행에서는 높이, 열에서는 너비를 가득 채웁니다. 자식의 크기를 유지하려면 `start`, `center`, `end`를 지정합니다.
+
+| Value     | Preview                            |
+| --------- | ---------------------------------- |
+| `start`   | {propExamples["align"]["start"]}   |
+| `center`  | {propExamples["align"]["center"]}  |
+| `end`     | {propExamples["align"]["end"]}     |
+| `stretch` | {propExamples["align"]["stretch"]} |
+
+### columns
+
+`layout="grid"`일 때만 지정하며, 이때는 필수입니다. 1–6개의 같은 너비 열을 만듭니다.
+
+| Value | Preview                        |
+| ----- | ------------------------------ |
+| `2`   | {propExamples["columns"]["2"]} |
+| `3`   | {propExamples["columns"]["3"]} |
+
+### gap
+
+기본값: `space0`
+
+| Value    | Preview                         |
+| -------- | ------------------------------- |
+| `space1` | {propExamples["gap"]["space1"]} |
+| `space4` | {propExamples["gap"]["space4"]} |
+| `space8` | {propExamples["gap"]["space8"]} |
+
+### justify
+
+기본값: `start`
+
+주축의 분배입니다. `between`은 첫 자식과 마지막 자식을 양 끝에 둡니다.
+
+| Value     | Preview                              |
+| --------- | ------------------------------------ |
+| `start`   | {propExamples["justify"]["start"]}   |
+| `center`  | {propExamples["justify"]["center"]}  |
+| `end`     | {propExamples["justify"]["end"]}     |
+| `between` | {propExamples["justify"]["between"]} |
+
+### layout
+
+기본값: `row`
+
+| Value    | Preview                            |
+| -------- | ---------------------------------- |
+| `row`    | {propExamples["layout"]["row"]}    |
+| `column` | {propExamples["layout"]["column"]} |
+| `grid`   | {propExamples["layout"]["grid"]}   |
+
+### wrap
+
+기본값: `false`
+
+`row`와 `column`에서만 지정합니다. 격자는 `columns`로 줄을 나눕니다.
+
+| Value   | Preview                         |
+| ------- | ------------------------------- |
+| `false` | {propExamples["wrap"]["false"]} |
+| `true`  | {propExamples["wrap"]["true"]}  |
+
+</LocaleContent>
+
+<LocaleContent locale="en">
+
+## Props
+
+### align
+
+Default: `stretch`
+
+Alignment on the cross axis. The `stretch` default follows CSS flex and grid: a child without a set size fills the row's height or the column's width. Choose `start`, `center` or `end` to keep each child's own size.
+
+| Value     | Preview                            |
+| --------- | ---------------------------------- |
+| `start`   | {propExamples["align"]["start"]}   |
+| `center`  | {propExamples["align"]["center"]}  |
+| `end`     | {propExamples["align"]["end"]}     |
+| `stretch` | {propExamples["align"]["stretch"]} |
+
+### columns
+
+Set only with `layout="grid"`, where it is required. Creates one to six columns of equal width.
+
+| Value | Preview                        |
+| ----- | ------------------------------ |
+| `2`   | {propExamples["columns"]["2"]} |
+| `3`   | {propExamples["columns"]["3"]} |
+
+### gap
+
+Default: `space0`
+
+| Value    | Preview                         |
+| -------- | ------------------------------- |
+| `space1` | {propExamples["gap"]["space1"]} |
+| `space4` | {propExamples["gap"]["space4"]} |
+| `space8` | {propExamples["gap"]["space8"]} |
+
+### justify
+
+Default: `start`
+
+Distribution along the main axis. `between` puts the first and last child at the two ends.
+
+| Value     | Preview                              |
+| --------- | ------------------------------------ |
+| `start`   | {propExamples["justify"]["start"]}   |
+| `center`  | {propExamples["justify"]["center"]}  |
+| `end`     | {propExamples["justify"]["end"]}     |
+| `between` | {propExamples["justify"]["between"]} |
+
+### layout
+
+Default: `row`
+
+| Value    | Preview                            |
+| -------- | ---------------------------------- |
+| `row`    | {propExamples["layout"]["row"]}    |
+| `column` | {propExamples["layout"]["column"]} |
+| `grid`   | {propExamples["layout"]["grid"]}   |
+
+### wrap
+
+Default: `false`
+
+Set only with `row` or `column`. A grid breaks lines with `columns`.
+
+| Value   | Preview                         |
+| ------- | ------------------------------- |
+| `false` | {propExamples["wrap"]["false"]} |
+| `true`  | {propExamples["wrap"]["true"]}  |
+
+</LocaleContent>

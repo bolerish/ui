@@ -50,6 +50,7 @@ export const defaultExamples = [
   "snackbar",
   "slider",
   "spinner",
+  "stack",
   "switch",
   "table",
   "tabs",
