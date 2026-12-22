@@ -141,7 +141,7 @@ const variantStyles = stylex.create({
     color: colorVars.fgOnActionPrimary,
   },
   secondary: {
-    backgroundColor: `color-mix(in srgb, ${colorVars.bgSubtle} 97%, black)`,
+    backgroundColor: colorVars.bgSubtle,
     borderColor: colorVars.strokeDefault,
     color: colorVars.fgPrimary,
   },
