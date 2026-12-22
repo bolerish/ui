@@ -114,7 +114,7 @@ const alignStyles = stylex.create({
 const sizeStyles = stylex.create({
   sm: {
     borderRadius: radiusVars.md,
-    height: sizeVars.controlSm,
+    height: `calc(${sizeVars.controlSm} + 1px)`,
     paddingInline: spacingVars.space3,
   },
   md: {
