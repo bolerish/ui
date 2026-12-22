@@ -27,11 +27,7 @@
   ],
   "overrides": [
     {
-      "files": [
-        "packages/ui/src/**/*.{ts,tsx}",
-        "docs/src/**/*.{ts,tsx}",
-        "apps/preview/src/**/*.{ts,tsx}"
-      ],
+      "files": ["packages/ui/src/**/*.{ts,tsx}", "docs/src/**/*.{ts,tsx}"],
       "rules": {
         "bolerish-ui/color-tokens": "error",
         "bolerish-ui/typography-tokens": "error",
@@ -41,7 +37,7 @@
       }
     },
     {
-      "files": ["docs/src/**/*.{ts,tsx}", "apps/preview/src/**/*.{ts,tsx}"],
+      "files": ["docs/src/**/*.{ts,tsx}"],
       "rules": {
         "bolerish-ui/prefer-components": "error"
       }

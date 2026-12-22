@@ -5,7 +5,7 @@ one releases both at the same version. `@bolerish/ui-lint` is versioned
 independently, as is `@bolerish/docs-mcp`. The documentation MCP bundles a
 build-time reference snapshot; rebuild it before preparing a release.
 `@bolerish/ui-lint` replaces `@bolerish/lint` and `@bolerish/eslint-plugin-ui`;
-neither former package is a compatibility alias. Docs, the local preview app and the root workspace are private
+neither former package is a compatibility alias. Docs and the root workspace are private
 applications, not npm releases.
 
 ## Record and review a release
