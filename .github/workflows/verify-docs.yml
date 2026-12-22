@@ -33,18 +33,20 @@ jobs:
     # the 20 slow "all pages" audits on one runner (396s against 147s), so groups are chosen by
     # name: one runner per viewport width for the audits, one for the other Chromium tests and one
     # for the mobile WebKit tests (a width missing from this list falls into "other", so no test
-    # is left without a runner).
+    # is left without a runner). The width audits only read prerendered pages, so they run against a
+    # plain static server, which measured 2.1x faster locally (48 to 55s against 99 to 107s for four
+    # audits). The other groups keep wrangler dev: a static server failed one of their specs.
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: other, project: chromium, invert: "all pages (320|390|768|1024|1440)/" }
           - { name: mobile webkit, project: mobile-webkit }
-          - { name: width 320, project: chromium, grep: "all pages 320/" }
-          - { name: width 390, project: chromium, grep: "all pages 390/" }
-          - { name: width 768, project: chromium, grep: "all pages 768/" }
-          - { name: width 1024, project: chromium, grep: "all pages 1024/" }
-          - { name: width 1440, project: chromium, grep: "all pages 1440/" }
+          - { name: width 320, project: chromium, static: "1", grep: "all pages 320/" }
+          - { name: width 390, project: chromium, static: "1", grep: "all pages 390/" }
+          - { name: width 768, project: chromium, static: "1", grep: "all pages 768/" }
+          - { name: width 1024, project: chromium, static: "1", grep: "all pages 1024/" }
+          - { name: width 1440, project: chromium, static: "1", grep: "all pages 1440/" }
     runs-on: ubuntu-latest
     # Keep browser dependencies off the slow Ubuntu package mirror.
     container:
@@ -70,6 +72,7 @@ jobs:
       - run: tar -xf "$RUNNER_TEMP/docs-build.tar"
       - name: Run browser tests
         env:
+          DOCS_STATIC_SERVER: ${{ matrix.static }}
           PROJECT: ${{ matrix.project }}
           GREP: ${{ matrix.grep }}
           GREP_INVERT: ${{ matrix.invert }}
