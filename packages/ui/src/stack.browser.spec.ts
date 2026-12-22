@@ -30,8 +30,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("lays children out in a row by default, left to right without a gap", async ({ page }) => {
-  const { children } = await measure(page, "default");
+  const { container, children } = await measure(page, "default");
   expect(children).toHaveLength(3);
+  expect(children[0].x).toBeCloseTo(container.x, 0);
   for (const child of children) expect(child.y).toBeCloseTo(children[0].y, 0);
   expect(children[1].x).toBeCloseTo(right(children[0]), 0);
   expect(children[2].x).toBeCloseTo(right(children[1]), 0);
@@ -132,6 +133,13 @@ test("wrap moves children that do not fit to the next line", async ({ page }) =>
 
   const single = await measure(page, "nowrap");
   for (const child of single.children) expect(child.y).toBeCloseTo(single.children[0].y, 0);
+});
+
+test("xstyle applies after the layout styles", async ({ page }) => {
+  const inset = await tokenLength(page, "space4");
+  const { container, children } = await measure(page, "xstyle");
+  expect(children[0].x - container.x).toBeCloseTo(inset, 0);
+  expect(children[0].y - container.y).toBeCloseTo(inset, 0);
 });
 
 test("renders a div that keeps the element props, consumer class and ref", async ({ page }) => {

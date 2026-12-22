@@ -1,7 +1,10 @@
 import { spacingRoleVars, spacingVars } from "@bolerish/tokens/semantic.stylex";
+import * as stylex from "@stylexjs/stylex";
 import type { CSSProperties } from "react";
 
 import { Stack } from "../../dist/stack.js";
+
+const styles = stylex.create({ inset: { padding: spacingVars.space4 } });
 
 const box: CSSProperties = { background: "gray", height: 20, width: 40 };
 const tall: CSSProperties = { ...box, height: 60 };
@@ -59,6 +62,9 @@ export default function StackLayouts() {
       </Stack>
       <Stack data-testid="nowrap" style={{ width: 100 }}>
         <Boxes count={3} />
+      </Stack>
+      <Stack data-testid="xstyle" xstyle={styles.inset}>
+        <Boxes count={1} />
       </Stack>
       <Stack
         data-testid="element"
