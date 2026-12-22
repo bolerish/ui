@@ -30,6 +30,17 @@ export function DocumentPager({ page }: { page: { section: string; slug: string 
           const target = pages[direction];
           if (!target) return null;
           const Caret = direction === "previous" ? CaretLeftIcon : CaretRightIcon;
+          const caret = (
+            <span key="caret" aria-hidden="true" {...stylex.props(styles.caret)}>
+              <Caret />
+            </span>
+          );
+          const body = (
+            <span key="body" {...stylex.props(styles.text)}>
+              <span {...stylex.props(styles.label)}>{text[direction]}</span>
+              <span {...stylex.props(styles.title)}>{target.title}</span>
+            </span>
+          );
           return (
             <RouterLink
               key={direction}
@@ -38,11 +49,7 @@ export function DocumentPager({ page }: { page: { section: string; slug: string 
               rel={direction === "previous" ? "prev" : "next"}
               {...stylex.props(styles.card, direction === "next" && styles.next)}
             >
-              <span {...stylex.props(styles.label, direction === "next" && styles.labelNext)}>
-                <Caret aria-hidden="true" {...stylex.props(styles.caret)} />
-                {text[direction]}
-              </span>
-              <span {...stylex.props(styles.title)}>{target.title}</span>
+              {direction === "previous" ? [caret, body] : [body, caret]}
             </RouterLink>
           );
         })}
@@ -71,9 +78,10 @@ const styles = stylex.create({
     gap: spacingVars.space4,
   },
   card: {
-    display: "flex",
-    flexDirection: "column",
-    gap: spacingVars.space1,
+    display: "grid",
+    gridTemplateColumns: "auto minmax(0, 1fr)",
+    alignItems: "start",
+    columnGap: spacingVars.space1,
     minWidth: 0,
     paddingBlock: spacingVars.space4,
     paddingInline: spacingVars.space5,
@@ -101,17 +109,25 @@ const styles = stylex.create({
     transitionProperty: "background-color, outline-color, outline-offset",
     transitionTimingFunction: motionVars.easingStandard,
   },
-  next: { gridColumn: { default: 2, [stacked]: 1 }, textAlign: "end" },
-  label: {
+  next: {
+    gridColumn: { default: 2, [stacked]: 1 },
+    gridTemplateColumns: "minmax(0, 1fr) auto",
+    textAlign: "end",
+  },
+  // The caret column is one label line tall, so the caret centres on the label, not the card.
+  caret: {
     display: "flex",
     alignItems: "center",
-    gap: spacingVars.space1,
+    height: `calc(${typo.fontSizeSm} * ${typo.lineHeightNormal})`,
+    color: colorVars.fgSecondary,
+    fontSize: typo.fontSizeSm,
+  },
+  text: { display: "flex", flexDirection: "column", gap: spacingVars.space1, minWidth: 0 },
+  label: {
     color: colorVars.fgSecondary,
     fontSize: typo.fontSizeSm,
     lineHeight: typo.lineHeightNormal,
   },
-  labelNext: { flexDirection: "row-reverse", justifyContent: "flex-start" },
-  caret: { flexShrink: 0 },
   title: {
     color: colorVars.fgAction,
     fontSize: typo.fontSizeMd,

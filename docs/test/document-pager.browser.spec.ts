@@ -17,12 +17,6 @@ async function sidebarOrder(page: Page) {
 const pager = (page: Page, name = "Previous and next pages") =>
   page.getByRole("navigation", { name, exact: true });
 
-async function box(locator: Locator) {
-  const rect = await locator.boundingBox();
-  if (!rect) throw new Error("The element is not rendered");
-  return rect;
-}
-
 // Read every box in one frame so content loading above the pager cannot shift one read.
 const layout = (navigation: Locator) =>
   navigation.evaluate((nav) => {
@@ -38,11 +32,54 @@ const layout = (navigation: Locator) =>
     return {
       area: rect(nav),
       cards: [...nav.querySelectorAll("a")].map((card) => {
-        const [label, title] = card.querySelectorAll(":scope > span");
-        return { card: rect(card), label: rect(label!), title: rect(title!) };
+        // Text spans hold only text; the caret is the card's one icon.
+        const [label, title] = card.querySelectorAll("span:not(:has(*))");
+        return {
+          card: rect(card),
+          caret: rect(card.querySelector("svg")!),
+          label: rect(label!),
+          title: rect(title!),
+        };
       }),
     };
   });
+
+type Card = Awaited<ReturnType<typeof layout>>["cards"][number];
+
+// The label and title share one text edge beside the caret: the start edge on the previous card,
+// the end edge on the next card. The caret sits on the label line, outside the text column.
+function expectTextColumn({ caret, label, title }: Card, side: "start" | "end") {
+  const end = (rect: { x: number; width: number }) => rect.x + rect.width;
+  if (side === "start") {
+    expect(Math.abs(label.x - title.x)).toBeLessThan(1);
+    expect(title.x).toBeGreaterThanOrEqual(end(caret));
+  } else {
+    expect(Math.abs(end(label) - end(title))).toBeLessThan(1);
+    expect(end(title)).toBeLessThanOrEqual(caret.x);
+  }
+  const middle = (rect: { y: number; height: number }) => rect.y + rect.height / 2;
+  expect(Math.abs(middle(caret) - middle(label))).toBeLessThan(2);
+}
+
+const longTitle = "Extraordinarilylongdocumentationtitle ".repeat(4).trim();
+
+// Swap in a long title so wrapping is measured on real layout, and return a restore function.
+async function lengthenTitles(navigation: Locator) {
+  const originals = await navigation.evaluate((nav, text) => {
+    return [...nav.querySelectorAll("a")].map((card) => {
+      const title = card.querySelectorAll("span:not(:has(*))")[1]!;
+      const original = title.textContent;
+      title.textContent = text;
+      return original;
+    });
+  }, longTitle);
+  return () =>
+    navigation.evaluate((nav, texts) => {
+      [...nav.querySelectorAll("a")].forEach((card, index) => {
+        card.querySelectorAll("span:not(:has(*))")[1]!.textContent = texts[index]!;
+      });
+    }, originals);
+}
 
 const transparent = "rgba(0, 0, 0, 0)";
 
@@ -104,6 +141,37 @@ test("desktop cards share a row with equal size, previous left and next right", 
     else expect(endGap).toBeLessThan(startGap);
   }
 });
+
+for (const [locale, path, name] of [
+  ["English", "/docs/foundations/state", "Previous and next pages"],
+  ["Korean", "/docs/foundations/state/ko", "이전·다음 문서"],
+] as const) {
+  test(`${locale} label and title share a text edge beside the caret, also when wrapped`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const navigation = pager(page, name);
+    await expect(navigation.getByRole("link")).toHaveCount(2);
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const short = await layout(navigation);
+      expectTextColumn(short.cards[0]!, "start");
+      expectTextColumn(short.cards[1]!, "end");
+      const restore = await lengthenTitles(navigation);
+      const long = await layout(navigation);
+      for (const [index, side] of [
+        [0, "start"],
+        [1, "end"],
+      ] as const) {
+        expect(long.cards[index]!.title.height).toBeGreaterThan(
+          short.cards[index]!.title.height * 1.5,
+        );
+        expectTextColumn(long.cards[index]!, side);
+      }
+      await restore();
+    }
+  });
+}
 
 test("the first page offers only the next page, kept in the end column", async ({ page }) => {
   await page.goto("/docs/getting-started");
@@ -184,23 +252,17 @@ test("narrow screens stack the cards without overflow and wrap long titles", asy
     expect(next.y).toBeGreaterThanOrEqual(previous.y + previous.height);
     expect(Math.abs(previous.x - next.x)).toBeLessThan(1);
     expect(Math.abs(previous.width - area.width)).toBeLessThan(1);
+    const lineHeight = cards[1]!.title.height;
+    const restore = await lengthenTitles(navigation);
     const card = navigation.getByRole("link").last();
-    const title = card.locator("span").last();
-    const lineHeight = (await box(title)).height;
-    const original = await title.textContent();
-    await title.evaluate((element) => {
-      element.textContent = "Extraordinarilylongdocumentationtitle ".repeat(4).trim();
-    });
-    expect((await box(title)).height).toBeGreaterThan(lineHeight * 2);
+    expect((await layout(navigation)).cards[1]!.title.height).toBeGreaterThan(lineHeight * 2);
     expect(await card.evaluate((link) => link.scrollWidth <= link.clientWidth)).toBe(true);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
       ),
     ).toBe(true);
-    await title.evaluate((element, text) => {
-      element.textContent = text;
-    }, original);
+    await restore();
   }
 });
 
