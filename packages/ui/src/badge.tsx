@@ -33,7 +33,7 @@ const styles = stylex.create({
 
 const variantStyles = stylex.create({
   primary: {
-    backgroundColor: colorVars.bgActionPrimary,
+    backgroundColor: `color-mix(in srgb, ${colorVars.bgActionPrimary} 80%, red)`,
     borderColor: colorVars.bgActionPrimary,
     color: colorVars.fgOnActionPrimary,
   },
