@@ -203,7 +203,7 @@ export function Button({
 }: ButtonProps) {
   const isStandardSize = size === "sm" || size === "md" || size === "lg";
   const shapeWidth = isStandardSize && shape !== "default" && squareStyles[size];
-  const solidBackground = variant === "primary" || variant === "destructive";
+  const hasSolidBackground = variant === "primary" || variant === "destructive";
 
   return (
     <ButtonPrimitive
@@ -222,7 +222,7 @@ export function Button({
           !isStandardSize && styles.iconContent,
           shapeStyles[shape],
           shapeWidth,
-          solidBackground ? styles.solidInteraction : styles.surfaceInteraction,
+          hasSolidBackground ? styles.solidInteraction : styles.surfaceInteraction,
           variant === "primary" && styles.primaryInteraction,
           variant === "destructive" && styles.destructiveInteraction,
           disabled && styles.disabled,
