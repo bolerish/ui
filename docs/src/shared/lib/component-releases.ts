@@ -3,7 +3,6 @@ import uiPackage from "../../../../packages/ui/package.json" with { type: "json"
 const introducedIn = new Map([
   ["snackbar", "0.18.0"],
   ["rolling-number", "2.2.0"],
-  ["stack", "3.0.0"],
 ]);
 
 function parse(version: string) {

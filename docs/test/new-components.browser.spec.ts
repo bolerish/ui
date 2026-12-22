@@ -17,11 +17,8 @@ for (const locale of ["en", "ko"] as const) {
     const filter = page.getByRole("button", { name: "#New", exact: true });
     await filter.click();
     await expect(filter).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("[data-docs=search-results] a")).toHaveCount(2);
-    await expect(page.locator("[data-docs=search-result-title]")).toContainText([
-      "RollingNumber",
-      "Stack",
-    ]);
+    await expect(page.locator("[data-docs=search-results] a")).toHaveCount(1);
+    await expect(page.locator("[data-docs=search-result-title]")).toContainText("RollingNumber");
     await filter.click();
     await expect(filter).toHaveAttribute("aria-pressed", "false");
     await page

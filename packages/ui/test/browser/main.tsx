@@ -69,7 +69,6 @@ import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "../../
 import { VisualSheet } from "../visual/VisualSheet";
 import { DocumentationExample } from "./documentation-examples";
 import SnackbarPositionExample from "./SnackbarOptions";
-import StackLayouts from "./StackLayouts";
 import { brandColors, brandShadows } from "./theme.stylex";
 import ToggleIcons from "./ToggleIcons";
 
@@ -342,7 +341,6 @@ function App() {
       </main>
     );
   if (fixture === "status-position") return <SnackbarPositionExample />;
-  if (fixture === "stack") return <StackLayouts />;
   if (fixture === "toggle-icon") return <ToggleIcons />;
   if (fixture === "documentation") return <DocumentationExample name={params.get("example")!} />;
   if (fixture === "select") return <SelectExample />;
