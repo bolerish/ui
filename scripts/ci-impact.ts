@@ -7,8 +7,16 @@ export type Sources = ReadonlyMap<string, string>;
 /** The routes a change can affect, or "all" when it cannot be bounded. */
 export type RouteImpact = readonly string[] | "all";
 
-/** `undefined` means the file is not covered here, so the caller keeps its conservative rule. */
-export type Impact = (file: string) => RouteImpact | undefined;
+/**
+ * `undefined` means the file is not covered here, so the caller keeps its conservative rule.
+ * `modules` and `pages` describe a UI source file independently of the shared docs shell: the
+ * public modules that include it and the component pages that render any of them.
+ */
+export type Impact = {
+  (file: string): RouteImpact | undefined;
+  modules?(file: string): ReadonlySet<string> | undefined;
+  pages?(file: string): readonly string[] | undefined;
+};
 
 const UI_SRC = "packages/ui/src/";
 const DOCS_SRC = "docs/src/";
@@ -22,7 +30,7 @@ const UI_MODULE = /^[a-z0-9.-]+$/;
  * Verification workflows and setup actions change how checks run, not what a page renders, so they
  * run every job but need no page audit beyond the home page.
  */
-const NO_PAGE_EFFECT = [/^\.github\/(?:workflows\/verify[^/]*\.yml|actions\/)/];
+export const NO_PAGE_EFFECT = [/^\.github\/(?:workflows\/verify[^/]*\.yml|actions\/)/];
 
 /** Unit and browser specs beside the UI sources only exercise the UI package. */
 export const isUiTest = (file: string) => file.startsWith(UI_SRC) && TEST_FILE.test(file);
@@ -124,21 +132,29 @@ export function buildImpact(sources: Sources): Impact {
     }
   }
 
-  return (file) => {
+  const isUiSource = (file: string) => file.startsWith(UI_SRC) && sources.has(file);
+  const pagesReaching = (reached: ReadonlySet<string>) =>
+    [...pageModules]
+      .filter(([, used]) => [...reached].some((name) => used.has(name)))
+      .map(([route]) => route)
+      .sort();
+
+  const impact: Impact = (file) => {
     if (NO_PAGE_EFFECT.some((pattern) => pattern.test(file))) return [];
     if (!sources.has(file)) return undefined;
     if (file.startsWith(UI_SRC)) {
       if (unbounded) return "all";
       const reached = modulesReaching(file);
       if ([...reached].some((name) => shellModules.has(name))) return "all";
-      return [...pageModules]
-        .filter(([, used]) => [...reached].some((name) => used.has(name)))
-        .map(([route]) => route)
-        .sort();
+      return pagesReaching(reached);
     }
     const route = contentRoute(file);
     if (!route) return undefined;
     const users = importedBy.get(route) ?? new Set<string>();
     return users.has("*") ? "all" : [route, ...users].sort();
   };
+  impact.modules = (file) => (isUiSource(file) ? modulesReaching(file) : undefined);
+  impact.pages = (file) =>
+    isUiSource(file) && !unbounded ? pagesReaching(modulesReaching(file)) : undefined;
+  return impact;
 }

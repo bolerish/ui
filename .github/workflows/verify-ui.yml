@@ -2,6 +2,15 @@ name: Verify UI browsers
 
 on:
   workflow_call:
+    inputs:
+      # JSON array of spec paths relative to packages/ui, or null to run every spec.
+      specs:
+        type: string
+        default: "null"
+      # JSON array of component examples whose accessibility audit runs when specs are listed.
+      examples:
+        type: string
+        default: "[]"
 
 permissions:
   contents: read
@@ -29,7 +38,18 @@ jobs:
       - run: pnpm --filter @bolerish/ui exec playwright install chromium firefox webkit
       # Firefox rejects a root process with another user's mounted home.
       - run: chown "$(id -u):$(id -g)" "$HOME"
-      - run: pnpm --filter @bolerish/ui test:browser
+      - name: Run browser tests
+        env:
+          SPECS: ${{ inputs.specs }}
+          EXAMPLES: ${{ inputs.examples }}
+        run: |
+          files=$(node -p 'JSON.parse(process.env.SPECS)?.join(" ") ?? ""')
+          if [ -z "$files" ]; then
+            pnpm --filter @bolerish/ui test:browser
+          else
+            # shellcheck disable=SC2086
+            UI_EXAMPLES="$EXAMPLES" pnpm --filter @bolerish/ui test:browser --pass-with-no-tests $files
+          fi
       - name: Upload browser and axe reports
         if: always()
         uses: actions/upload-artifact@v7

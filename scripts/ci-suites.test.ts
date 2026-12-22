@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { buildImpact, readSources } from "./ci-impact.ts";
+import { scopeOf } from "./ci-scope.ts";
+import { DOCS_WIDTHS, docsMatrix, docsSpecsFor, readSuites, uiSpecsFor } from "./ci-suites.ts";
+import type { Suites } from "./ci-suites.ts";
+
+const content = "docs/src/docs/_content";
+const ui = "packages/ui/src";
+
+const suites: Suites = {
+  uiModules: ["button", "card", "combobox", "select"],
+  uiSpecs: [
+    "src/button-secondary.browser.spec.ts",
+    "src/combobox.browser.spec.ts",
+    "src/documentation.browser.spec.ts",
+    "src/select.browser.spec.ts",
+    "src/styles/surface.browser.spec.ts",
+  ],
+  docsSpecs: new Map([
+    ["test/component-examples.browser.spec.ts", ["select"]],
+    ["test/drawer-calendar.browser.spec.ts", ["drawer", "calendar"]],
+    ["test/hydration.browser.spec.ts", ["toggle"]],
+    ["test/navigation.browser.spec.ts", []],
+  ]),
+};
+
+const sources = new Map(
+  Object.entries({
+    [`${ui}/styles/popup.ts`]: "export const popup = {};",
+    [`${ui}/button.tsx`]: "export {};",
+    [`${ui}/card.tsx`]: 'import { Button } from "./button";',
+    [`${ui}/select.tsx`]: 'import { popup } from "./styles/popup";',
+    [`${ui}/combobox.tsx`]: 'import { Select } from "./select";',
+    "docs/src/docs/_ui/Header.tsx": 'import { Button } from "@bolerish/ui/button";',
+    [`${content}/components/select/Default.tsx`]: 'import { Select } from "@bolerish/ui/select";',
+    [`${content}/components/combobox/Default.tsx`]:
+      'import { Combobox } from "@bolerish/ui/combobox";',
+    [`${content}/components/card/Default.tsx`]: 'import { Card } from "@bolerish/ui/card";',
+  }),
+);
+const impact = buildImpact(sources);
+
+test("a module's own specs run with the cross-cutting ones, and no one else's", () => {
+  assert.deepEqual(uiSpecsFor(new Set(["select"]), suites), [
+    "src/documentation.browser.spec.ts",
+    "src/select.browser.spec.ts",
+    "src/styles/surface.browser.spec.ts",
+  ]);
+  // A spec named after a module with a suffix belongs to that module.
+  assert.ok(
+    uiSpecsFor(new Set(["button"]), suites).includes("src/button-secondary.browser.spec.ts"),
+  );
+  assert.ok(
+    !uiSpecsFor(new Set(["card"]), suites).includes("src/button-secondary.browser.spec.ts"),
+  );
+});
+
+test("docs specs run when they open an affected page, and the component loop always runs", () => {
+  assert.deepEqual(docsSpecsFor(new Set(["calendar"]), suites), [
+    "test/component-examples.browser.spec.ts",
+    "test/drawer-calendar.browser.spec.ts",
+  ]);
+  assert.deepEqual(docsSpecsFor(new Set(), suites), ["test/component-examples.browser.spec.ts"]);
+});
+
+test("a leaf UI change selects the specs, examples and pages of the modules built on it", () => {
+  const scope = scopeOf([`${ui}/select.tsx`], impact, suites);
+  assert.deepEqual(scope.routes, ["/docs/components/combobox", "/docs/components/select"]);
+  assert.deepEqual(scope.uiSpecs, [
+    "src/combobox.browser.spec.ts",
+    "src/documentation.browser.spec.ts",
+    "src/select.browser.spec.ts",
+    "src/styles/surface.browser.spec.ts",
+  ]);
+  assert.deepEqual(scope.uiExamples, ["combobox", "select"]);
+  assert.deepEqual(scope.docsSpecs, ["test/component-examples.browser.spec.ts"]);
+});
+
+test("a change to the shared shell still bounds the UI specs but audits every page", () => {
+  const scope = scopeOf([`${ui}/button.tsx`], impact, suites);
+  assert.deepEqual(scope.routes, []);
+  assert.equal(scope.docsSpecs, null);
+  assert.deepEqual(scope.uiExamples, ["card"]);
+  assert.ok(scope.uiSpecs?.includes("src/button-secondary.browser.spec.ts"));
+  assert.ok(!scope.uiSpecs?.includes("src/select.browser.spec.ts"));
+});
+
+test("anything the graph cannot bound runs every browser spec", () => {
+  for (const file of ["pnpm-lock.yaml", "packages/tokens/src/color.ts", `${ui}/unknown-new.tsx`]) {
+    const scope = scopeOf([file], impact, suites);
+    assert.equal(scope.uiSpecs, null, file);
+    assert.equal(scope.docsSpecs, null, file);
+  }
+});
+
+test("a changed browser spec runs by itself plus nothing else it does not need", () => {
+  const scope = scopeOf([`${ui}/select.browser.spec.ts`], impact, suites);
+  assert.equal(scope.ui, true);
+  assert.deepEqual(scope.uiSpecs, ["src/select.browser.spec.ts"]);
+  assert.equal(scope.docs, false);
+  assert.deepEqual(scope.docsSpecs, []);
+  const docsSpec = scopeOf(["docs/test/hydration.browser.spec.ts"], impact, suites);
+  assert.deepEqual(docsSpec.docsSpecs, ["test/hydration.browser.spec.ts"]);
+  assert.deepEqual(docsSpec.uiSpecs, []);
+});
+
+test("changing the verification workflows runs every spec", () => {
+  const scope = scopeOf([".github/workflows/verify-docs.yml"], impact, suites);
+  assert.equal(scope.uiSpecs, null);
+  assert.equal(scope.docsSpecs, null);
+  assert.equal(scope.components, null);
+  assert.deepEqual(scope.routes, ["/"]);
+});
+
+test("a component example selects its own page and accessibility audit", () => {
+  const scope = scopeOf([`${content}/components/select/Default.tsx`], impact, suites);
+  assert.deepEqual(scope.routes, ["/docs/components/select"]);
+  assert.deepEqual(scope.uiExamples, ["select"]);
+  assert.deepEqual(scope.uiSpecs, ["src/documentation.browser.spec.ts"]);
+});
+
+test("without a graph or suites every browser spec runs", () => {
+  const scope = scopeOf([`${ui}/select.tsx`]);
+  assert.equal(scope.uiSpecs, null);
+  assert.equal(scope.docsSpecs, null);
+});
+
+test("every route is audited in parallel by width, and a narrowed run audits on one runner", () => {
+  const all = docsMatrix([], null);
+  assert.deepEqual(
+    all.map((group) => group.name),
+    [...DOCS_WIDTHS.map((width) => `width ${width}`), "other", "mobile webkit"],
+  );
+  assert.ok(all.slice(0, DOCS_WIDTHS.length).every((group) => group.static === "1"));
+  const narrowed = docsMatrix(["/docs/components/select"], ["test/hydration.browser.spec.ts"]);
+  assert.deepEqual(
+    narrowed.map((group) => group.name),
+    ["page audits", "other", "mobile webkit"],
+  );
+  assert.equal(narrowed[1]?.files, "test/hydration.browser.spec.ts");
+  assert.equal(narrowed[1]?.invert, "all pages");
+  // No spec needed: only the audits remain.
+  assert.deepEqual(
+    docsMatrix(["/"], []).map((group) => group.name),
+    ["page audits"],
+  );
+});
+
+test("the real repository partitions widths and specs the way the workflows run them", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const real = readSuites(root);
+  assert.ok(real.uiModules.includes("select"));
+  assert.ok(real.uiSpecs.includes("src/select.browser.spec.ts"));
+  assert.ok(real.docsSpecs.has("test/component-examples.browser.spec.ts"));
+  assert.deepEqual(real.docsSpecs.get("test/hydration.browser.spec.ts"), ["button", "toggle"]);
+  const scope = scopeOf(["packages/ui/src/collapsible.tsx"], buildImpact(readSources(root)), real);
+  assert.ok(scope.uiSpecs && scope.uiSpecs.length < real.uiSpecs.length);
+  assert.ok(scope.uiSpecs.includes("src/documentation.browser.spec.ts"));
+});
