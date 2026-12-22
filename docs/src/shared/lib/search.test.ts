@@ -123,7 +123,7 @@ test("generated localized indexes cover all docs and search actual body content"
     assert.ok(!index.some((item) => item.slug === "content-row"));
     assert.deepEqual(
       searchDocuments(index, "#New").map((item) => item.slug),
-      ["rolling-number"],
+      ["rolling-number", "stack"],
     );
   }
 });

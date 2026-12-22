@@ -14,6 +14,9 @@ test("components are new in their release and until it ships, then stop being ne
   assert.equal(isNewComponent("components", "rolling-number", "2.2.0"), true);
   assert.equal(isNewComponent("components", "rolling-number", "2.2.1"), false);
   assert.equal(isNewComponent("components", "rolling-number", "2.10.0"), false);
+  assert.equal(isNewComponent("components", "stack", "2.1.2"), true);
+  assert.equal(isNewComponent("components", "stack", "3.0.0"), true);
+  assert.equal(isNewComponent("components", "stack", "3.0.1"), false);
   assert.equal(isNewComponent("components", "button", "0.18.1"), false);
   assert.equal(isNewComponent("guide", "snackbar", "0.18.0"), false);
   assert.equal(isNewComponent("api", "snackbar", "0.18.0"), false);
