@@ -12,6 +12,11 @@ When layout expresses relationships, people can see what to read and where to ac
 | Short contextual choices                               | `Popover`, Dropdown Menu | `<Popover>…</Popover>` |
 | A focused task                                         | `Dialog`, `Drawer`       | `<Dialog>…</Dialog>`   |
 | Results and comparable values                          | `Table`                  | `<Table>…</Table>`     |
+| Components placed in a row, column, or grid            | `Stack`                  | `<Stack>…</Stack>`     |
+
+### Arrange components
+
+When an element exists only to place its children, use `Stack` instead of a `div` with flex or grid styles. Choose `row`, `column`, or `grid` with `columns`, then take `gap` from the Spacing tokens. Stack stretches children on the cross axis by default, like CSS; set `align` when each child should keep its own size. Use `xstyle` or app CSS for what Stack does not express, such as responsive columns or named grid areas.
 
 ### Width and spacing
 
