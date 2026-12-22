@@ -1,7 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-export function browserScope(files: readonly string[]) {
+import { buildImpact, isUiTest, readSources, type Impact } from "./ci-impact.ts";
+
+export function browserScope(files: readonly string[], impact?: Impact) {
   let ui = false;
   let docs = false;
   let lint = false;
@@ -11,14 +13,24 @@ export function browserScope(files: readonly string[]) {
     if (
       file === ".oxfmtrc.json" ||
       file === "README.md" ||
-      (file.startsWith("skills/") && file.endsWith(".md"))
+      (file.startsWith("skills/") && file.endsWith(".md")) ||
+      (file.startsWith(".changeset/") && file.endsWith(".md"))
     )
       continue;
+    if (isUiTest(file)) {
+      // Specs beside the UI sources run in the UI browser job and nowhere else.
+      ui = true;
+      continue;
+    }
     const document = file.match(
       /^docs\/src\/docs\/_content\/(components|foundations|api)\/([a-z0-9-]+)\/docs\.mdx$/,
     );
     const guide = file.match(/^docs\/src\/docs\/_content\/guides\/([a-z0-9-]+)\.mdx$/);
-    if (document) routes.add(`/docs/${document[1]}/${document[2]}`);
+    const affected = impact?.(file);
+    if (affected === "all") allRoutes = true;
+    // An empty list means "every route" downstream, so a change with no page impact keeps "/".
+    else if (affected) for (const route of affected.length ? affected : ["/"]) routes.add(route);
+    else if (document) routes.add(`/docs/${document[1]}/${document[2]}`);
     else if (guide) routes.add(`/docs/${guide[1]}`);
     else allRoutes = true;
     if (file.startsWith("docs/") && /\.mdx?$/.test(file)) {
@@ -59,7 +71,12 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     )
       .split("\0")
       .filter(Boolean);
-    scope = browserScope(files);
+    // Pull requests narrow routes by import impact. Pushes to main keep the coarse rules, so a
+    // dependency edge the graph missed is still caught there before release.
+    scope = browserScope(
+      files,
+      event === "pull_request" ? buildImpact(readSources(process.cwd())) : undefined,
+    );
     formatOnly = files.length > 0 && files.every((file) => file === ".oxfmtrc.json");
   }
   console.log(`format_only=${formatOnly}`);

@@ -51,7 +51,7 @@ jobs:
       - if: needs.changes.outputs.format_only != 'true'
         run: pnpm check
       - if: needs.changes.outputs.format_only != 'true'
-        run: node --experimental-strip-types --test scripts/ci-scope.test.ts docs/test/responsive-routes.test.ts .github/workflows/metadata.test.mjs
+        run: node --experimental-strip-types --test scripts/ci-scope.test.ts scripts/ci-impact.test.ts docs/test/responsive-routes.test.ts .github/workflows/metadata.test.mjs
       - if: needs.changes.outputs.format_only != 'true'
         run: pnpm test
 
