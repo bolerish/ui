@@ -16,7 +16,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { choiceIndicator } from "./styles/choice-indicator";
 import type { ControlLayoutStyles, ControlPlacementStyles } from "./styles/control-layout";
-import { focusRing } from "./styles/focus-ring";
+import { focusRing, focusRingOpen } from "./styles/focus-ring";
 import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
 import { motion } from "./styles/motion";
@@ -48,6 +48,7 @@ const styles = stylex.create({
     },
     ":disabled": { cursor: "not-allowed" },
   },
+  triggerOpen: { borderColor: colorVars.strokeFocus },
   triggerDisabled: {
     backgroundColor: colorVars.bgSubtle,
     borderColor: colorVars.strokeDefault,
@@ -169,6 +170,8 @@ export function SelectTrigger({
         styles.trigger,
         motion.feedback,
         !state.disabled && surfaceStyles.control,
+        state.open && focusRingOpen.tight,
+        state.open && styles.triggerOpen,
         state.disabled && styles.triggerDisabled,
         xstyle,
       ),

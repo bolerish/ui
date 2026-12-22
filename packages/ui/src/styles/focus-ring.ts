@@ -27,6 +27,19 @@ const ring = (focusedOffset: string) =>
     },
   }) as const;
 
+/**
+ * A trigger hands keyboard focus to its popup while it is open. Apply this after `focusRing.tight`
+ * to keep the ring on the trigger for as long as the popup is open, so a mouse user sees the same
+ * focused field a keyboard user does.
+ */
+export const focusRingOpen = stylex.create({
+  tight: {
+    outlineColor: `var(--bolerish-focus-color, ${colorVars.strokeFocus})`,
+    outlineOffset: sizeVars.stroke,
+    "@media (forced-colors: active)": { outlineStyle: "solid" },
+  },
+});
+
 export const focusRing = stylex.create({
   /** Standalone controls: the ring sits clear of the edge. */
   outside: ring(sizeVars.focusRing),
