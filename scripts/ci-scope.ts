@@ -27,11 +27,15 @@ const NO_JOBS = [
 const LINT_ONLY = [/^\.oxlintrc\.json$/, /^scripts\/ci-[a-z-]+(?:\.test)?\.ts$/];
 /** Browser specs other than the page audits run in the docs jobs and nowhere else. */
 const DOCS_SPEC = /^docs\/test\/(?!responsive|static-server)[^/]+$/;
+/** Paths the visual page never loads. It serves `docs/public` and no other docs or app file. */
+const NO_VISUAL_EFFECT = /^(?:docs\/(?!public\/)|apps\/)|\.md$/;
 
 export type Scope = {
   ui: boolean;
   docs: boolean;
   lint: boolean;
+  /** Whether a change can alter a visual regression sheet. */
+  visual: boolean;
   /** Pages to audit; empty means every page. */
   routes: string[];
   /** UI browser spec paths to run, or null for all of them. */
@@ -51,6 +55,7 @@ export function scopeOf(files: readonly string[], impact?: Impact, suites?: Suit
   let ui = false;
   let docs = false;
   let lint = false;
+  let visual = false;
   let allRoutes = false;
   let allUi = false;
   const routes = new Set<string>();
@@ -117,6 +122,14 @@ export function scopeOf(files: readonly string[], impact?: Impact, suites?: Suit
       // Root tooling, the lockfile, workflows and unknown paths can change the lint engines.
       if (!/^(?:docs|apps|packages)\//.test(file)) lint = true;
       const reached = impact?.modules?.(file);
+      // A UI source changes a sheet only when it reaches a module the sheets render.
+      if (
+        !impact ||
+        (reached
+          ? !suites || suites.visualModules.some((name) => reached.has(name))
+          : !NO_VISUAL_EFFECT.test(file))
+      )
+        visual = true;
       const pages = impact?.pages?.(file);
       const example = impact && file.match(COMPONENT_FILE)?.[1];
       if (reached && pages) {
@@ -140,6 +153,7 @@ export function scopeOf(files: readonly string[], impact?: Impact, suites?: Suit
     ui,
     docs,
     lint,
+    visual,
     routes: allRoutes ? [] : sorted,
     uiSpecs: !ui
       ? []
@@ -174,6 +188,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     ui: true,
     docs: true,
     lint: true,
+    visual: true,
     routes: [],
     uiSpecs: null,
     uiExamples: [],
