@@ -16,20 +16,30 @@ registering it in `VisualSheet.tsx`.
 ## Baselines
 
 The committed baselines in `__snapshots__/` are generated only by the
-`Visual UI` workflow in `mcr.microsoft.com/playwright:v1.63.0-noble`. Fonts,
-antialiasing and the browser build differ elsewhere, so a baseline from a
-developer machine is never valid.
+`Visual baseline` workflow in `mcr.microsoft.com/playwright:v1.63.0-noble`.
+Fonts, antialiasing and the browser build differ elsewhere, so a baseline from
+a developer machine is never valid.
 
-To accept an intended change:
+The required `verify` check runs the comparison as its `ui-visual` job when a
+change can repaint a sheet. A component with a spec, a module it imports, the
+theme, tokens, these files, the browser harness, the lockfile and the
+verification workflows all qualify. A component without a spec does not, so
+its pixels are not checked.
 
-1. Add the `visual:update` label to the PR. The `Update baseline` job uploads
-   the full set as the `visual-baseline` artifact.
-2. Replace the folder with it and commit:
+When `ui-visual` fails on an intended change:
+
+1. Download the `visual-diff` artifact of the failed run and check each diff.
+2. Add the `visual:update` label to the PR. The `Visual baseline` workflow
+   uploads the full set as the `visual-baseline` artifact. The label does not
+   rerun `verify`.
+3. Replace the folder with the artifact and commit:
    `rm -rf packages/ui/test/visual/__snapshots__ && gh run download <run-id> -n visual-baseline -D packages/ui/test/visual/__snapshots__`
-3. Remove the label. `Compare screenshots` must pass on the next push.
+4. Push. The push reruns `verify`, and `ui-visual` must pass.
+5. Remove the label.
 
-CI renders the pull request merged into `main`. A visual change that lands on
-`main` therefore fails open pull requests until they regenerate the baseline.
+CI renders the pull request merged into its base. A visual change that lands
+on `main` therefore fails open pull requests until they regenerate the
+baseline.
 
 `pnpm --filter @bolerish/ui test:visual` runs locally for authoring. Outside CI
 it reads and writes `packages/ui/.visual-local/`, which is ignored.

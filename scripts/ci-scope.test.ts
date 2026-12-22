@@ -6,7 +6,9 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { browserScope } from "./ci-scope.ts";
+import { buildImpact } from "./ci-impact.ts";
+import { browserScope, scopeOf } from "./ci-scope.ts";
+import type { Suites } from "./ci-suites.ts";
 
 test("docs and lint changes omit only UI browsers; shared and unknown changes run both", () => {
   for (const [file, lint] of [
@@ -125,18 +127,21 @@ test("CLI compares the PR branch with its merge base and includes deleted rename
     const env = { EVENT_NAME: "pull_request", BASE_SHA: advancedBase, HEAD_SHA: "HEAD" };
     assert.equal(
       run(env),
-      'format_only=false\nui=false\ndocs=true\nlint=false\nroutes=["/docs/components/button"]\n',
+      'format_only=false\nui=false\ndocs=true\nlint=false\nvisual=false\nroutes=["/docs/components/button"]\n',
     );
     assert.equal(
       run({ EVENT_NAME: "push", BASE_SHA: advancedBase, HEAD_SHA: head }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nroutes=[]\n",
+      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
     git("mv", "packages/ui/example.ts", "docs/example.md");
     git("commit", "-qm", "move UI source into docs");
-    assert.equal(run(env), "format_only=false\nui=true\ndocs=true\nlint=false\nroutes=[]\n");
+    assert.equal(
+      run(env),
+      "format_only=false\nui=true\ndocs=true\nlint=false\nvisual=true\nroutes=[]\n",
+    );
     assert.equal(
       run({ EVENT_NAME: "push", BASE_SHA: base, HEAD_SHA: head }),
-      'format_only=false\nui=false\ndocs=true\nlint=false\nroutes=["/docs/components/button"]\n',
+      'format_only=false\nui=false\ndocs=true\nlint=false\nvisual=false\nroutes=["/docs/components/button"]\n',
     );
     writeFileSync(join(cwd, ".oxfmtrc.json"), "{}\n");
     git("add", ".");
@@ -146,28 +151,28 @@ test("CLI compares the PR branch with its merge base and includes deleted rename
     for (const event of ["push", "pull_request"]) {
       assert.equal(
         run({ EVENT_NAME: event, BASE_SHA: formatBase, HEAD_SHA: formatHead }),
-        "format_only=true\nui=false\ndocs=false\nlint=false\nroutes=[]\n",
+        "format_only=true\nui=false\ndocs=false\nlint=false\nvisual=false\nroutes=[]\n",
       );
     }
     assert.equal(
       run({ EVENT_NAME: "push", BASE_SHA: base, HEAD_SHA: formatHead }),
-      "format_only=false\nui=true\ndocs=true\nlint=false\nroutes=[]\n",
+      "format_only=false\nui=true\ndocs=true\nlint=false\nvisual=true\nroutes=[]\n",
     );
     assert.equal(
       run({ EVENT_NAME: "push", BASE_SHA: "0".repeat(40), HEAD_SHA: formatHead }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nroutes=[]\n",
+      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
     assert.equal(
       run({ EVENT_NAME: "push" }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nroutes=[]\n",
+      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
     assert.equal(
       run({ EVENT_NAME: "merge_group" }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nroutes=[]\n",
+      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
     assert.equal(
       run({ EVENT_NAME: "workflow_dispatch" }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nroutes=[]\n",
+      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
   } finally {
     rmSync(cwd, { recursive: true, force: true });
@@ -201,4 +206,99 @@ test("document-only changes select their routes; shared changes override route s
   ]) {
     assert.deepEqual(browserScope([...files, file]).routes, []);
   }
+});
+
+const ui = "packages/ui/src";
+// Button has a visual spec. Badge and Card do not. Both Button and Badge use the focus ring.
+const visualImpact = buildImpact(
+  new Map(
+    Object.entries({
+      [`${ui}/styles/focus-ring.ts`]: "export const focusRing = {};",
+      [`${ui}/styles/press.ts`]: "export const press = {};",
+      [`${ui}/button.tsx`]:
+        'import { focusRing } from "./styles/focus-ring";\nimport "./styles/press";',
+      [`${ui}/badge.tsx`]: 'import { focusRing } from "./styles/focus-ring";',
+      [`${ui}/card.tsx`]: 'import { Badge } from "./badge";',
+      [`${ui}/theme.ts`]: "export const themeClassNames = {};",
+      [`${ui}/index.ts`]: 'export * from "./button";\nexport * from "./badge";',
+      "docs/src/docs/_content/components/button/Default.tsx":
+        'import { Button } from "@bolerish/ui/button";',
+    }),
+  ),
+);
+const visualSuites: Suites = {
+  uiModules: ["badge", "button", "card", "index", "theme"],
+  uiSpecs: [],
+  docsSpecs: new Map(),
+  visualModules: ["button", "theme"],
+};
+const visual = (...files: string[]) => scopeOf(files, visualImpact, visualSuites).visual;
+
+test("a change that can repaint a visual sheet selects the visual check", () => {
+  for (const file of [
+    `${ui}/button.tsx`,
+    // Imported only by a component with a sheet.
+    `${ui}/styles/press.ts`,
+    // Shared with a component that has a sheet.
+    `${ui}/styles/focus-ring.ts`,
+    // Applied by the harness behind every sheet.
+    `${ui}/theme.ts`,
+    "packages/tokens/src/color.ts",
+    "packages/ui/test/visual/specs.ts",
+    "packages/ui/test/visual/__snapshots__/button-layout.png",
+    "packages/ui/playwright.visual.config.ts",
+    "packages/ui/test/browser/main.tsx",
+    "packages/ui/test/browser/index.html",
+    "packages/ui/test/browser/theme.stylex.ts",
+    "packages/ui/package.json",
+    "docs/public/fonts/fonts.css",
+    "pnpm-lock.yaml",
+    "package.json",
+    ".github/actions/setup/action.yml",
+    ".github/workflows/verify.yml",
+    ".github/workflows/verify-ui-visual.yml",
+    // Not in the graph, so it cannot be bounded.
+    `${ui}/styles/global.css`,
+    `${ui}/new-component.tsx`,
+    "new-package/index.ts",
+  ])
+    assert.equal(visual(file), true, file);
+});
+
+test("a change no visual sheet can show skips the visual check", () => {
+  for (const file of [
+    `${ui}/badge.tsx`,
+    `${ui}/card.tsx`,
+    // Sheets import each component module directly, not the package entry.
+    `${ui}/index.ts`,
+    `${ui}/button.test.ts`,
+    `${ui}/button-destructive.browser.spec.ts`,
+    "docs/src/docs/_content/components/button/docs.mdx",
+    "docs/src/docs/_content/components/button/Default.tsx",
+    "docs/src/shared/theme.ts",
+    "apps/preview/src/main.tsx",
+    "packages/ui-lint/src/index.ts",
+    "packages/ui/README.md",
+    "packages/ui/test/visual/README.md",
+    "README.md",
+    "skills/ui-doctor/SKILL.md",
+    ".changeset/quiet-gate.md",
+    ".github/workflows/visual-baseline.yml",
+    "scripts/ci-scope.ts",
+  ])
+    assert.equal(visual(file), false, file);
+  // A file outside the sheets cannot hide one inside them.
+  assert.equal(
+    visual("docs/src/docs/_content/components/button/docs.mdx", `${ui}/button.tsx`),
+    true,
+  );
+});
+
+test("without a graph or suites the visual check runs for any shared change", () => {
+  // Pushes to main keep the coarse rules.
+  assert.equal(scopeOf([`${ui}/badge.tsx`]).visual, true);
+  assert.equal(scopeOf([`${ui}/button-destructive.browser.spec.ts`]).visual, true);
+  assert.equal(scopeOf(["docs/src/shared/theme.ts"]).visual, true);
+  assert.equal(scopeOf(["docs/src/docs/_content/components/button/docs.mdx"]).visual, false);
+  assert.equal(scopeOf([`${ui}/badge.tsx`], visualImpact).visual, true);
 });

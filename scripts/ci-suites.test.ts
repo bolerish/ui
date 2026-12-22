@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { specs } from "../packages/ui/test/visual/specs.ts";
 import { buildImpact, readSources } from "./ci-impact.ts";
 import { scopeOf } from "./ci-scope.ts";
 import { DOCS_WIDTHS, docsMatrix, docsSpecsFor, readSuites, uiSpecsFor } from "./ci-suites.ts";
@@ -25,6 +28,7 @@ const suites: Suites = {
     ["test/hydration.browser.spec.ts", ["toggle"]],
     ["test/navigation.browser.spec.ts", []],
   ]),
+  visualModules: [],
 };
 
 const sources = new Map(
@@ -159,4 +163,23 @@ test("the real repository partitions widths and specs the way the workflows run 
   const scope = scopeOf(["packages/ui/src/collapsible.tsx"], buildImpact(readSources(root)), real);
   assert.ok(scope.uiSpecs && scope.uiSpecs.length < real.uiSpecs.length);
   assert.ok(scope.uiSpecs.includes("src/documentation.browser.spec.ts"));
+});
+
+test("every visual spec names a UI module, and the real graph scopes the visual sheets", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const real = readSuites(root);
+  assert.ok(specs.length > 0);
+  for (const { name } of specs) {
+    // The scope maps a spec to its component by this file name.
+    assert.ok(existsSync(join(root, `packages/ui/src/${name}.tsx`)), `src/${name}.tsx`);
+    assert.ok(real.visualModules.includes(name), name);
+  }
+  const graph = buildImpact(readSources(root));
+  const visual = (file: string) => scopeOf([file], graph, real).visual;
+  assert.equal(visual("packages/ui/src/button.tsx"), true);
+  // Button, Toggle and Switch import the shared focus ring.
+  assert.equal(visual("packages/ui/src/styles/focus-ring.ts"), true);
+  assert.equal(visual("packages/ui/src/theme.ts"), true);
+  // No sheet renders Badge, and no rendered component imports it.
+  assert.equal(visual("packages/ui/src/badge.tsx"), false);
 });
