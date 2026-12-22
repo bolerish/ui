@@ -31,6 +31,11 @@ export const defaults = (
     colorVars: Record<string, string>;
   }
 ).colorVars;
+export const palette = modules.get(new URL("./color-palette.stylex.ts", import.meta.url).href)!
+  .namespace as {
+  colorPalette: Record<string, string>;
+  colorPaletteGroups: Record<string, Record<string, string>>;
+};
 
 export function rgba(value: string): number[] {
   const mix = /^color-mix\(in srgb, (.+) (\d+)%, transparent\)$/.exec(value);

@@ -7,8 +7,11 @@ import ArrowOnlyCarousel from "../../../../docs/src/docs/_content/components/car
 import InsideCarousel from "../../../../docs/src/docs/_content/components/carousel/InsideControls";
 import VerticalCarousel from "../../../../docs/src/docs/_content/components/carousel/Vertical";
 import InputVariants from "../../../../docs/src/docs/_content/components/input/Variants";
+import PaginationExample from "../../../../docs/src/docs/_content/components/pagination/Default";
 import SidebarExample from "../../../../docs/src/docs/_content/components/sidebar/Default";
 import ToastPositions from "../../../../docs/src/docs/_content/components/toast/Positions";
+import ToggleGroupVariants from "../../../../docs/src/docs/_content/components/toggle-group/Variants";
+import ToggleVariants from "../../../../docs/src/docs/_content/components/toggle/Variants";
 import TypographyExample from "../../../../docs/src/docs/_content/foundations/typography/TypographyExample";
 import { Button } from "../../dist/button.js";
 import { Card, CardContent, CardDescription } from "../../dist/card.js";
@@ -65,6 +68,7 @@ import { StatusPill } from "../../dist/status-pill.js";
 import { Tabs, TabsList, TabsTrigger } from "../../dist/tabs.js";
 import { themeClassNames } from "../../dist/theme.js";
 import { Toaster, toast } from "../../dist/toast.js";
+import { Toggle } from "../../dist/toggle.js";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "../../dist/tooltip.js";
 import { VisualSheet } from "../visual/VisualSheet";
 import { DocumentationExample } from "./documentation-examples";
@@ -376,6 +380,15 @@ function App() {
           <input aria-label="Folder" />
         </DrawerContent>
       </Drawer>
+    );
+  if (fixture === "neutral-fills")
+    return (
+      <main>
+        <ToggleVariants />
+        <ToggleGroupVariants />
+        <Toggle disabled>Unavailable</Toggle>
+        <PaginationExample />
+      </main>
     );
   if (fixture === "visual-system")
     return (

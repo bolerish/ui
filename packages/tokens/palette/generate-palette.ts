@@ -5,13 +5,23 @@ import { oklchToHex } from "./palette-color.ts";
 
 const source = new URL("../palette.oklch.json", import.meta.url);
 const target = new URL("../src/color-palette.stylex.ts", import.meta.url);
-const colors = JSON.parse(await readFile(source, "utf8"));
+const { $neutralTone: tone, ...colors } = JSON.parse(await readFile(source, "utf8"));
+assert.ok(Object.keys(colors).length > 0, "Palette must be a non-empty token object.");
 assert.ok(
-  colors && typeof colors === "object" && !Array.isArray(colors) && Object.keys(colors).length > 0,
-  "Palette must be a non-empty token object.",
+  typeof tone?.hue === "number" &&
+    tone.hue >= 0 &&
+    tone.hue < 360 &&
+    typeof tone.maxChroma === "number" &&
+    tone.maxChroma >= 0,
+  "$neutralTone needs a hue in [0, 360) and a non-negative maxChroma.",
 );
-const values = Object.entries(colors).map(([name, value]) => {
+// A gray step is authored as neutral(L% C): it keeps L and takes the shared hue, with C capped.
+const values = Object.entries(colors).map(([name, authored]) => {
   assert.match(name, /^[a-zA-Z][a-zA-Z0-9]*$/, "Palette names must be identifiers.");
+  const neutral = /^neutral\(([\d.]+)% ([\d.]+)\)$/.exec(String(authored));
+  const value = neutral
+    ? `oklch(${neutral[1]}% ${Math.min(Number(neutral[2]), tone.maxChroma)} ${tone.hue})`
+    : authored;
   oklchToHex(value);
   return `  ${name}: "${value}",`;
 });

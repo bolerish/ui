@@ -5,12 +5,12 @@ import { colorPalette } from "./color-palette.stylex";
 export const colorVars = stylex.defineVars({
   bgCanvas: colorPalette.white,
   bgSurface: colorPalette.white,
-  bgSurfacePressed: colorPalette.chalk,
+  bgSurfacePressed: colorPalette.neutral100,
   bgInverse: colorPalette.carbon,
   /** Neutral grouping surface; does not indicate selection. */
   bgSubtle: colorPalette.primaryWeak,
   bgRaised: colorPalette.white,
-  bgRaisedPressed: colorPalette.chalk,
+  bgRaisedPressed: colorPalette.neutral100,
   /** Flat persistent selection. Pair with fgPrimary and a check or boundary. */
   bgSelected: colorPalette.neutral150,
   /** Area that will receive a dragged item; not an insertion marker. */

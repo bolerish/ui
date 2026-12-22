@@ -23,7 +23,7 @@ test("CSS-only color modes switch root and portaled surfaces without replacing c
     html.setAttribute("data-bolerish-theme", "dark");
   });
   const root = page.locator("html");
-  await expectColor(root, "background-color", [8, 9, 10, 255]);
+  await expectColor(root, "background-color", [9, 9, 10, 255]);
   await expectColor(root, "color", [245, 246, 248, 255]);
   await expect(root).toHaveCSS("color-scheme", "dark");
   expect(
@@ -33,7 +33,7 @@ test("CSS-only color modes switch root and portaled surfaces without replacing c
       context.fillRect(0, 0, 1, 1);
       return [...context.getImageData(0, 0, 1, 1).data];
     }),
-  ).toEqual([15, 16, 17, 255]);
+  ).toEqual([16, 16, 17, 255]);
   await page.getByRole("button", { name: "Open dialog" }).click();
   const dialog = page.getByRole("dialog", { name: "Edit project" });
   await expectColor(dialog, "color", [245, 246, 248, 255]);

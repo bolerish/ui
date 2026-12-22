@@ -116,3 +116,37 @@ test("light canvas is pure white while dark canvas remains dark", () => {
   assert.deepEqual(rgba(themes.lightColorTheme.bgCanvas), [1, 1, 1, 1]);
   assert.ok(contrast(rgba(themes.darkColorTheme.bgCanvas), [1, 1, 1, 1]) >= 15);
 });
+
+const zincTone = { hue: 286, hueTolerance: 10, maxChroma: 0.006 };
+function oklch(value: string) {
+  const match = /^oklch\(([\d.]+)% ([\d.]+) ([\d.]+)(?: \/ [\d.]+%)?\)$/.exec(value);
+  assert.ok(match, `${value} is not an OKLCH literal`);
+  return { chroma: Number(match[2]), hue: Number(match[3]) };
+}
+
+for (const mode of ["light", "dark"]) {
+  test(`${mode}: selected, drop-target and pressed fills are neutral, not blue-tinted`, () => {
+    const theme = themes[`${mode}ColorTheme`];
+    const surfaceChroma = Math.max(
+      ...["bgCanvas", "bgSurface", "bgSubtle", "bgRaised"].map(
+        (token) => oklch(theme[token]).chroma,
+      ),
+    );
+    for (const token of [
+      "bgSelected",
+      "bgDropTarget",
+      "bgSurfacePressed",
+      "bgRaisedPressed",
+      "interactionSelected",
+      "interactionDisabled",
+    ]) {
+      const { chroma, hue } = oklch(theme[token]);
+      assert.ok(chroma <= zincTone.maxChroma, `${token}: chroma ${chroma}`);
+      if (chroma > surfaceChroma)
+        assert.ok(
+          Math.abs(hue - zincTone.hue) <= zincTone.hueTolerance,
+          `${token}: hue ${hue} is tinted away from the neutral Zinc tone`,
+        );
+    }
+  });
+}
