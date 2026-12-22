@@ -10,6 +10,8 @@
     "src/**/*.browser.spec.ts",
     "playwright*.ts",
     "test/browser/**/*.tsx",
-    "test/browser/**/*.ts"
+    "test/browser/**/*.ts",
+    "test/visual/**/*.tsx",
+    "test/visual/**/*.ts"
   ]
 }
