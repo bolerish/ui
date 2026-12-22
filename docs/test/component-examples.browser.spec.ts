@@ -2,6 +2,17 @@ import { readdirSync, existsSync } from "node:fs";
 
 import { expect, test } from "@playwright/test";
 
+/**
+ * CI narrows the loops over component pages to the pages a change can affect, as a JSON array of
+ * slugs in DOCS_COMPONENT_PAGES. Unset means every page.
+ */
+function inScope(slugs: readonly string[]) {
+  const raw = process.env.DOCS_COMPONENT_PAGES;
+  if (!raw) return slugs;
+  const only = new Set(JSON.parse(raw) as string[]);
+  return slugs.filter((slug) => only.has(slug));
+}
+
 test("component code shows and copies usage without preview scaffolding", async ({
   page,
   context,
@@ -77,7 +88,9 @@ test("props examples remain usable in tables at wide and narrow widths", async (
 test("every prop value renders a component in the generated documents", async ({ page }) => {
   await page.goto("/docs/components/button");
   const root = new URL("../src/docs/_content/components/", import.meta.url);
-  const slugs = readdirSync(root).filter((slug) => existsSync(new URL(`${slug}/Props.tsx`, root)));
+  const slugs = inScope(
+    readdirSync(root).filter((slug) => existsSync(new URL(`${slug}/Props.tsx`, root))),
+  );
   const failures = await page.evaluate(async (slugs) => {
     const failures: string[] = [];
     for (const slug of slugs) {
@@ -216,7 +229,7 @@ test("prop value captions sit under their previews, share rows when they fit, an
 }) => {
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const slug of ["drawer", "accordion", "calendar", "carousel", "toast"]) {
+    for (const slug of inScope(["drawer", "accordion", "calendar", "carousel", "toast"])) {
       await page.goto(`/docs/components/${slug}`);
       await page.waitForLoadState("networkidle");
       const tables = page.locator('[data-docs="props-table"]');
@@ -257,7 +270,9 @@ test("prop value captions sit under their previews, share rows when they fit, an
 test("all component prop tables fit a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   const root = new URL("../src/docs/_content/components/", import.meta.url);
-  const slugs = readdirSync(root).filter((slug) => existsSync(new URL(`${slug}/Props.tsx`, root)));
+  const slugs = inScope(
+    readdirSync(root).filter((slug) => existsSync(new URL(`${slug}/Props.tsx`, root))),
+  );
   for (const slug of slugs) {
     await page.goto(`/docs/components/${slug}`);
     const tables = page.locator('[data-docs="props-table"]');

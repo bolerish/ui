@@ -9,7 +9,7 @@ import {
 } from "@bolerish/tokens/semantic.stylex";
 import * as stylex from "@stylexjs/stylex";
 import { Link } from "@tanstack/react-router";
-import { isValidElement, type ReactNode, type ComponentProps } from "react";
+import { createContext, isValidElement, use, type ReactNode, type ComponentProps } from "react";
 import type { Components } from "react-markdown";
 
 import { findDocument } from "@/_shared/catalog";
@@ -42,7 +42,10 @@ function DocumentationLink({ href, children, ...props }: ComponentProps<"a">) {
   );
 }
 
+const ExampleTableContext = createContext(false);
+
 const styles = stylex.create({
+  panelCell: { display: "inline-flex", verticalAlign: "top" },
   body: {
     fontFamily: typo.fontFamilyBody,
     fontSize: typo.fontSizeMd,
@@ -231,7 +234,7 @@ export const MarkdownTable: Components["table"] = ({ node: _node, children, ...p
             <col {...stylex.props(styles.codeColumn)} />
           </colgroup>
         ) : null}
-        {children}
+        <ExampleTableContext value={isExampleTable}>{children}</ExampleTableContext>
       </table>
     </section>
   );
@@ -257,9 +260,20 @@ export const MarkdownTh: Components["th"] = ({ node: _node, ...props }) => (
   <th role="columnheader" {...props} {...stylex.props(styles.cell, styles.th)} />
 );
 
-export const MarkdownTd: Components["td"] = ({ node: _node, ...props }) => (
-  <td role="cell" {...props} {...stylex.props(styles.cell)} />
-);
+export const MarkdownTd: Components["td"] = ({ node: _node, children, ...props }) => {
+  const inExamplePanel = use(ExampleTableContext);
+  return (
+    <td role="cell" {...props} {...stylex.props(styles.cell)}>
+      {inExamplePanel ? (
+        <div data-docs="props-cell" {...stylex.props(previewCanvas.cell, styles.panelCell)}>
+          {children}
+        </div>
+      ) : (
+        children
+      )}
+    </td>
+  );
+};
 
 /* oxlint-enable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
 

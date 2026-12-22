@@ -6,6 +6,14 @@ on:
       routes:
         type: string
         default: "[]"
+      # JSON array of component pages the looping specs visit, or null for every page.
+      components:
+        type: string
+        default: "null"
+      # JSON array of browser job groups, from scripts/ci-suites.ts. The default runs every spec.
+      matrix:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -27,11 +35,21 @@ jobs:
 
   browser:
     needs: build
-    name: browser (${{ matrix.shard }}/2)
+    name: browser (${{ matrix.name }})
+    # Each runner starts its own wrangler dev server, and that server, not the Playwright worker
+    # count, bounds throughput (locally, 4 workers ran only 9% faster than 2). Count-based --shard put 16 of
+    # the 20 slow "all pages" audits on one runner (396s against 147s), so groups are chosen by
+    # name: one runner per viewport width for the audits, one for the other Chromium tests and one
+    # for the mobile WebKit tests (a width missing from the "other" group's pattern falls into it, so
+    # no test is left without a runner). The audits only read prerendered pages, so they run against
+    # a plain static server, which measured 2.1x faster locally (48 to 55s against 99 to 107s for four
+    # audits). The other groups keep wrangler dev: a static server failed one of their specs.
+    # scripts/ci-suites.ts builds the groups. A pull request that touches few pages audits them all
+    # on one runner and runs only the specs that open an affected page.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        include: ${{ fromJSON(inputs.matrix) }}
     runs-on: ubuntu-latest
     # Keep browser dependencies off the slow Ubuntu package mirror.
     container:
@@ -42,6 +60,7 @@ jobs:
         shell: bash
     env:
       DOCS_RESPONSIVE_ROUTES: ${{ inputs.routes }}
+      DOCS_COMPONENT_PAGES: ${{ inputs.components == 'null' && '' || inputs.components }}
       GIT_CONFIG_COUNT: "1"
       GIT_CONFIG_KEY_0: safe.directory
       GIT_CONFIG_VALUE_0: ${{ github.workspace }}
@@ -55,12 +74,27 @@ jobs:
           name: docs-build
           path: ${{ runner.temp }}
       - run: tar -xf "$RUNNER_TEMP/docs-build.tar"
-      - run: pnpm --filter @bolerish/docs test:browser --shard=${{ matrix.shard }}/2
+      - name: Run browser tests
+        env:
+          DOCS_STATIC_SERVER: ${{ matrix.static }}
+          PROJECT: ${{ matrix.project }}
+          GREP: ${{ matrix.grep }}
+          GREP_INVERT: ${{ matrix.invert }}
+          FILES: ${{ matrix.files }}
+        run: |
+          args=(--project "$PROJECT")
+          if [ -n "$GREP" ]; then args+=(--grep "$GREP"); fi
+          if [ -n "$GREP_INVERT" ]; then args+=(--grep-invert "$GREP_INVERT"); fi
+          if [ -n "$FILES" ]; then
+            read -r -a files <<< "$FILES"
+            args+=(--pass-with-no-tests "${files[@]}")
+          fi
+          pnpm --filter @bolerish/docs test:browser "${args[@]}"
       - name: Upload responsive layout reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: docs-responsive-layout-${{ matrix.shard }}
+          name: docs-responsive-layout-${{ strategy.job-index }}
           path: docs/playwright-report
           if-no-files-found: ignore
           retention-days: 7

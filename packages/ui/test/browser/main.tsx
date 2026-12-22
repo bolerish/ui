@@ -244,6 +244,16 @@ function App() {
         </Button>
       </>
     );
+  if (fixture === "secondary")
+    return (
+      <>
+        <Button variant="secondary">Preview</Button>
+        <Button variant="secondary" disabled>
+          Unavailable
+        </Button>
+        <Button variant="outline">Outlined</Button>
+      </>
+    );
   if (fixture === "modal-nested") return <NestedModalExample />;
   if (fixture === "input-variants")
     return (

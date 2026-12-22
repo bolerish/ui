@@ -88,12 +88,18 @@ test("CLI compares the PR branch with its merge base and includes deleted rename
   const cwd = mkdtempSync(join(tmpdir(), "bolerish-ci-scope-"));
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const script = fileURLToPath(new URL("./ci-scope.ts", import.meta.url));
-  const run = (env: NodeJS.ProcessEnv) =>
+  const runAll = (env: NodeJS.ProcessEnv) =>
     execFileSync(process.execPath, ["--experimental-strip-types", script], {
       cwd,
       env: { ...process.env, ...env },
       encoding: "utf8",
     });
+  // The job selection outputs have their own test. These cases cover the change flags.
+  const run = (env: NodeJS.ProcessEnv) =>
+    runAll(env)
+      .split("\n")
+      .filter((line) => !/^(?:ui_specs|ui_examples|components|docs_matrix)=/.test(line))
+      .join("\n");
   try {
     git("init", "-q");
     git("config", "user.email", "test@example.com");

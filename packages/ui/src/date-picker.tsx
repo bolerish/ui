@@ -13,7 +13,7 @@ import { useState } from "react";
 
 import { Calendar } from "./calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import { focusRing } from "./styles/focus-ring";
+import { focusRing, focusRingOpen } from "./styles/focus-ring";
 import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
 
@@ -50,6 +50,7 @@ const styles = stylex.create({
       cursor: "not-allowed",
     },
   },
+  triggerOpen: { borderColor: colorVars.strokeFocus },
   placeholder: { color: colorVars.fgSecondary },
   calendar: { padding: 0, width: "var(--anchor-width)" },
   calendarContent: { width: "100%" },
@@ -105,6 +106,8 @@ export function DatePicker(props: DatePickerProps) {
                 styles.trigger,
                 motion.feedback,
                 !disabled && surfaceStyles.control,
+                open && focusRingOpen.tight,
+                open && styles.triggerOpen,
               )}
             >
               {selectedValue ? (

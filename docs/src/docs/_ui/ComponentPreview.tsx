@@ -63,9 +63,17 @@ export function ComponentExample({
       data-example-name={name}
       lang="en"
     >
-      <Suspense fallback={null}>
-        {Example ? <Example /> : <Paragraph>{ui.missing}</Paragraph>}
-      </Suspense>
+      {layout ? (
+        <Suspense fallback={null}>
+          {Example ? <Example /> : <Paragraph>{ui.missing}</Paragraph>}
+        </Suspense>
+      ) : (
+        <div {...stylex.props(previewCanvas.cell)}>
+          <Suspense fallback={null}>
+            {Example ? <Example /> : <Paragraph>{ui.missing}</Paragraph>}
+          </Suspense>
+        </div>
+      )}
     </div>
   );
 }
