@@ -44,12 +44,14 @@ test("an uncontrolled Toggle swaps to the pressed icon and back without moving",
   expect(await toggle.boundingBox()).toEqual(resting);
 });
 
-test("the icons add nothing to the accessible name or the pressed state", async ({ page }) => {
+test("the icons add nothing to the accessibility tree", async ({ page }) => {
   const labelled = page.getByTestId("labelled");
-  await expect(labelled).toHaveAccessibleName("Like");
-  await expect(labelled).toHaveAttribute("aria-pressed", "true");
   await expectIcon(labelled, "heart", "fill");
-  await expect(page.getByTestId("uncontrolled")).toHaveAccessibleName("Like");
+  expect(await labelled.ariaSnapshot()).toBe('- button "Like" [pressed]');
+  expect(await page.getByTestId("uncontrolled").ariaSnapshot()).toBe('- button "Like"');
+  expect(await page.getByTestId("single").ariaSnapshot()).toBe(
+    ['- group "Single favorite":', '  - button "Heart"', '  - button "Star"'].join("\n"),
+  );
 });
 
 test("a controlled Toggle follows its pressed prop", async ({ page }) => {
