@@ -27,11 +27,26 @@ jobs:
 
   browser:
     needs: build
-    name: browser (${{ matrix.shard }}/2)
+    name: browser (${{ matrix.name }})
+    # Each runner starts its own wrangler dev server, and that server, not the Playwright worker
+    # count, bounds throughput (locally, 4 workers ran only 9% faster than 2). Count-based --shard put 16 of
+    # the 20 slow "all pages" audits on one runner (396s against 147s), so groups are chosen by
+    # name: one runner per viewport width for the audits, one for the other Chromium tests and one
+    # for the mobile WebKit tests (a width missing from this list falls into "other", so no test
+    # is left without a runner). The width audits only read prerendered pages, so they run against a
+    # plain static server, which measured 2.1x faster locally (48 to 55s against 99 to 107s for four
+    # audits). The other groups keep wrangler dev: a static server failed one of their specs.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        include:
+          - { name: other, project: chromium, invert: "all pages (320|390|768|1024|1440)/" }
+          - { name: mobile webkit, project: mobile-webkit }
+          - { name: width 320, project: chromium, static: "1", grep: "all pages 320/" }
+          - { name: width 390, project: chromium, static: "1", grep: "all pages 390/" }
+          - { name: width 768, project: chromium, static: "1", grep: "all pages 768/" }
+          - { name: width 1024, project: chromium, static: "1", grep: "all pages 1024/" }
+          - { name: width 1440, project: chromium, static: "1", grep: "all pages 1440/" }
     runs-on: ubuntu-latest
     # Keep browser dependencies off the slow Ubuntu package mirror.
     container:
@@ -55,12 +70,22 @@ jobs:
           name: docs-build
           path: ${{ runner.temp }}
       - run: tar -xf "$RUNNER_TEMP/docs-build.tar"
-      - run: pnpm --filter @bolerish/docs test:browser --shard=${{ matrix.shard }}/2
+      - name: Run browser tests
+        env:
+          DOCS_STATIC_SERVER: ${{ matrix.static }}
+          PROJECT: ${{ matrix.project }}
+          GREP: ${{ matrix.grep }}
+          GREP_INVERT: ${{ matrix.invert }}
+        run: |
+          args=(--project "$PROJECT")
+          if [ -n "$GREP" ]; then args+=(--grep "$GREP"); fi
+          if [ -n "$GREP_INVERT" ]; then args+=(--grep-invert "$GREP_INVERT"); fi
+          pnpm --filter @bolerish/docs test:browser "${args[@]}"
       - name: Upload responsive layout reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: docs-responsive-layout-${{ matrix.shard }}
+          name: docs-responsive-layout-${{ strategy.job-index }}
           path: docs/playwright-report
           if-no-files-found: ignore
           retention-days: 7

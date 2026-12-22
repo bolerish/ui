@@ -4,6 +4,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Suspense } from "react";
 
 import { examples, loadedExamples, loadExample } from "@/_shared/examples";
+import { previewCanvas } from "@/docs/_ui/preview-canvas";
 export const Route = createFileRoute("/preview/$example/")({
   // Render the trigger immediately; interactivity stays isolated in its own document.
   ssr: true,
@@ -22,9 +23,11 @@ function Preview() {
   const Example = loadedExamples[name] ?? examples[name];
   return (
     <main {...stylex.props(styles.root)}>
-      <Suspense fallback={null}>
-        <Example />
-      </Suspense>
+      <div {...stylex.props(previewCanvas.cell)}>
+        <Suspense fallback={null}>
+          <Example />
+        </Suspense>
+      </div>
     </main>
   );
 }

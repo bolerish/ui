@@ -101,6 +101,7 @@ const styles = stylex.create({
     backgroundColor: colorVars.interactionDefault,
     borderColor: colorVars.interactionDefault,
   },
+  disabledBorderless: { borderColor: colorVars.interactionDefault },
 });
 
 const alignStyles = stylex.create({
@@ -142,7 +143,7 @@ const variantStyles = stylex.create({
   },
   secondary: {
     backgroundColor: colorVars.bgSubtle,
-    borderColor: colorVars.strokeDefault,
+    borderColor: colorVars.interactionDefault,
     color: colorVars.fgPrimary,
   },
   outline: {
@@ -226,6 +227,7 @@ export function Button({
           variant === "destructive" && styles.destructiveInteraction,
           disabled && styles.disabled,
           disabled && variant === "ghost" && styles.disabledGhost,
+          disabled && variant === "secondary" && styles.disabledBorderless,
           xstyle,
         ),
         className,

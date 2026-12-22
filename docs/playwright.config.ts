@@ -25,8 +25,11 @@ export default defineConfig({
     },
   ],
   webServer: {
+    // The layout audits only read prerendered pages, so CI can swap in a plain static server.
     command:
-      "pnpm exec wrangler dev --config wrangler.jsonc --persist-to .wrangler/responsive-tests --ip 127.0.0.1 --port 3005",
+      process.env.DOCS_STATIC_SERVER === "1"
+        ? "node --experimental-strip-types test/static-server.ts 3005"
+        : "pnpm exec wrangler dev --config wrangler.jsonc --persist-to .wrangler/responsive-tests --ip 127.0.0.1 --port 3005",
     url: "http://127.0.0.1:3005",
     reuseExistingServer: false,
     timeout: 120000,

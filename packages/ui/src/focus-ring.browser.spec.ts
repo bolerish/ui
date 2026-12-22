@@ -101,3 +101,21 @@ test("Slider thumb shows a focus ring for keyboard users", async ({ page }) => {
     .not.toBe("rgba(0, 0, 0, 0)");
   await expect(thumb).toHaveCSS("outline-style", "solid");
 });
+
+for (const [name, example, role] of [
+  ["Select", "select", "combobox"],
+  ["DatePicker", "date-picker", "button"],
+] as const) {
+  test(`${name} keeps its focus ring while its popup is open`, async ({ page }) => {
+    await page.goto(url(example));
+    const trigger = page.getByTestId("documentation-example").getByRole(role).first();
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect
+      .poll(() => trigger.evaluate((node) => getComputedStyle(node).outlineColor))
+      .not.toBe("rgba(0, 0, 0, 0)");
+    await expect(trigger).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Escape");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+}

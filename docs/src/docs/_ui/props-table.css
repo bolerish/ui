@@ -44,6 +44,14 @@
   max-width: 100%;
 }
 
+[data-docs="props-table"]
+  > tbody
+  > tr
+  > td
+  > [data-docs="props-cell"]:has(input[type="range"], [role="progressbar"], [role="separator"]) {
+  min-width: 8rem;
+}
+
 [data-docs="props-table"] > tbody > tr > td:first-child {
   order: 1;
 }
