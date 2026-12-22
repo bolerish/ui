@@ -3,7 +3,9 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./test/visual",
   testMatch: "**/*.visual.spec.ts",
-  snapshotPathTemplate: "{testDir}/__snapshots__/{arg}{ext}",
+  snapshotPathTemplate: process.env.CI
+    ? "{testDir}/__snapshots__/{arg}{ext}"
+    : "{testDir}/../../.visual-local/{arg}{ext}",
   outputDir: "./test-results/visual",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
