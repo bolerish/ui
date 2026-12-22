@@ -63,8 +63,10 @@ function expectTextColumn({ caret, label, title }: Card, side: "start" | "end") 
 
 const longTitle = "Extraordinarilylongdocumentationtitle ".repeat(4).trim();
 
-// Swap in a long title so wrapping is measured on real layout, and return a restore function.
+// Swap in long titles so wrapping is measured on real layout, and return a restore function.
 async function lengthenTitles(navigation: Locator) {
+  // Hydration would otherwise replace the edited text while it is being measured.
+  await navigation.page().waitForLoadState("networkidle");
   const originals = await navigation.evaluate((nav, text) => {
     return [...nav.querySelectorAll("a")].map((card) => {
       const title = card.querySelectorAll("span:not(:has(*))")[1]!;
@@ -139,6 +141,22 @@ test("desktop cards share a row with equal size, previous left and next right", 
     const endGap = card.x + card.width - (title.x + title.width);
     if (side === "start") expect(startGap).toBeLessThan(endGap);
     else expect(endGap).toBeLessThan(startGap);
+  }
+  // Each card is outlined on every side, so the whole target area reads as one link.
+  const borders = await navigation.getByRole("link").evaluateAll((links) =>
+    links.flatMap((link) => {
+      const style = getComputedStyle(link);
+      return (["top", "right", "bottom", "left"] as const).map((side) => ({
+        color: style.getPropertyValue(`border-${side}-color`),
+        style: style.getPropertyValue(`border-${side}-style`),
+        width: parseFloat(style.getPropertyValue(`border-${side}-width`)),
+      }));
+    }),
+  );
+  for (const border of borders) {
+    expect(border.style).toBe("solid");
+    expect(border.width).toBeGreaterThan(0);
+    expect(border.color).not.toBe(transparent);
   }
 });
 
