@@ -28,6 +28,9 @@ To accept an intended change:
    `rm -rf packages/ui/test/visual/__snapshots__ && gh run download <run-id> -n visual-baseline -D packages/ui/test/visual/__snapshots__`
 3. Remove the label. `Compare screenshots` must pass on the next push.
 
+CI renders the pull request merged into `main`. A visual change that lands on
+`main` therefore fails open pull requests until they regenerate the baseline.
+
 `pnpm --filter @bolerish/ui test:visual` runs locally for authoring. Outside CI
 it reads and writes `packages/ui/.visual-local/`, which is ignored.
 
