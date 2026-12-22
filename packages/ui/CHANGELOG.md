@@ -1,5 +1,43 @@
 # @bolerish/ui
 
+## 2.2.0
+
+### Minor Changes
+
+- b1d4649: Unify motion behind named roles. Every component now takes its duration, easing and reduced-motion behavior from one shared set of roles (feedback, press, travel, expand, popup, modal, loading) instead of choosing its own values, so components that do the same thing move the same way. Visible changes: popups and modals all grow from one start scale (0.96, previously 0.95 to 0.98) and popups leave in 80ms instead of 120ms; Button, Toggle, Pagination links and the Calendar month buttons scale to 0.97 while pressed; the Switch thumb, Tabs indicator and Checkbox and RadioGroup marks travel on a critically damped spring and the marks scale in rather than appearing at full size; Skeleton sweeps a highlight using only transform and keeps a slow fade under reduced motion where it was previously static.
+  
+  Add RollingNumber, which rolls each digit to its new value and exposes the full `Intl.NumberFormat` value to assistive technology. Import it from @bolerish/ui/rolling-number or the package root.
+  
+  Reduced motion keeps color feedback and drops scale and travel unless the end user sets `data-bolerish-motion="on"`. No migration is required. Skeleton renders a positioned, clipped wrapper, so overrides that rely on it being unpositioned need review.
+  
+  The keyboard focus ring now fades in and settles outward instead of appearing at once. Outline style cannot animate, so every focusable control lays the ring out as a transparent outline and focus changes only its color and offset. The Slider thumb now shows its focus ring for keyboard users; before, the ring never matched because focus lands on the thumb's hidden input.
+  
+  Add `slide` to Tabs. It defaults to `true`: one indicator moves from the old tab to the new one, for `segmented` as well as `underline`; before, `segmented` changed color in place. Pass `slide={false}` for the previous in-place change. The selected tab paints the selection itself until the indicator is measured, so server-rendered output still shows the selection.
+- 7e71b3f: Add `arrow` to Link, which shows an arrow-up-right icon after the label. It does not change `target` or `rel`. The `inline` and `current` variants no longer draw an underline at rest: it fades in on hover instead of the previous opacity change, so links in running text are told apart by color alone until hovered. `plain` is unchanged. `Link.ExternalIcon` now draws the same arrow-up-right glyph (previously arrow-square-out), centered on the text rather than raised.
+- 2cb8178: Make Dialog and Drawer `modal` mean what it says. Before, `modal={false}` and `"trap-focus"` still drew the backdrop and a full-screen viewport, so a click on the page only closed the dialog and never reached the page, and the three values looked the same. Now only `modal={true}` (the default) draws the dimmed backdrop and blocks the page; with `false` or `"trap-focus"` the page stays visible and clicks reach it. A Drawer's `overlay` defaults to `visible` when modal and to `none` otherwise; pass `overlay` to keep the old dimmed backdrop on a non-modal drawer.
+- d1482f8: Add ToggleIcon, which shows one of two icons from the pressed state of the Toggle or ToggleGroupItem around it: `icon` while off and `pressedIcon` while on, including when the control is disabled. CSS makes the choice from the button's `data-pressed` attribute, so consumers do not track the pressed state, and it works in Server Components and with `@phosphor-icons/react/ssr` icons, which do not read Phosphor's IconContext. Both icons are rendered, take the same place so the control keeps its size, and are hidden from assistive technology; the pressed state is still conveyed by the button's `aria-pressed`. Import it from @bolerish/ui/toggle-icon or the package root. Toggle and ToggleGroupItem now also carry a StyleX marker class; their props, markup roles and appearance are unchanged. Existing icons that already switch `weight` from controlled state keep working; no migration is required.
+- bf22d7f: Toggle and ToggleGroup now default to `variant="outline"`, so an unpressed control has a visible border. The borderless variant is now named `ghost`, matching Button; `default` still works as a deprecated alias of `ghost`, so pass `variant="ghost"` (or keep `variant="default"`) for the previous borderless look.
+- 99f2bdb: Show the selected mark at the trailing edge of DropdownMenu checkbox and radio items (and so Menubar and ContextMenu), Select items and Combobox items, with the label at the leading edge. The mark sits in a fixed-size slot, so a row keeps its size when it is selected, and these items now use the same `space3` horizontal padding as plain menu items instead of reserving a leading gutter. `inset` on DropdownMenu items still works but no longer lines up with checkbox and radio items, which have no leading gutter now.
+  
+  Add `multiple` to Combobox. `Combobox` is now a function component that forwards every Root prop; with `multiple`, `ComboboxInput` shows the selected values as removable chips before the text field and the list stays open while picking. Name each chip's remove button with the new `removeLabel` prop on `ComboboxInput`. Chip labels come from string values or from an object's `label`.
+
+### Patch Changes
+
+- 2eb4abd: Require `@base-ui/react` 1.10.0 (was 1.9.0) and `@daypicker/react` 10.0.3 (was 10.0.1). Both are bug-fix releases, and no migration is needed. Base UI 1.10 makes these fixes to components this package wraps:
+  
+  - Dialog, AlertDialog and Drawer: Escape that reaches the document closes only the topmost layer. A trigger that reopens a popup during its exit animation stays its trigger. Dropped IME compositions no longer block dismissal. Rendered title and description ids are registered for `aria-labelledby` and `aria-describedby`.
+  - Popover: the same reopen, IME and id fixes. Tab from a hover-opened trigger no longer stops on a focus guard. Focus that has already moved elsewhere is not pulled back when the popover closes.
+  - NavigationMenu: the popup alone animates its size, and top-level menus inside popups work.
+  - Modal popups keep focus inside when Tab is pressed faster than one frame.
+  
+  DatePicker and Calendar get the DayPicker 10.0.2 and 10.0.3 fixes. Focus is kept when a controlled month change replaces the focused day, `useLayoutEffect` no longer runs during server rendering, and dates near daylight saving transitions are calculated correctly.
+- 1f5aab8: NavigationMenuLink now gets its height from the control size scale, so links inside `NavigationMenuContent` grow and shrink with the density setting like DropdownMenu items. Links keep a 36px minimum height at the default density and use the same horizontal padding as menu items.
+- 341b1ae: Button `variant="secondary"` no longer draws a border, in both enabled and disabled states; use `outline` for a bordered button. Select and DatePicker triggers keep their focus ring and focus border while the popup is open, so a mouse user sees the same focused field a keyboard user does.
+- 8ca9e34: ToggleGroup `variant="outline"` now shows its items as separate rounded segments inside the group border. Previously the pressed item drew its own inset line next to the group border, which looked like a double line, and it had a square edge on the inner side. The group keeps its border and surface and adds `space0_5` of inner padding and the same gap between items. Every item has the medium radius on all corners, and the pressed item is shown only by the `bgSelected` fill. The group grows by that padding and gap, 4px in height at default density. A `ToggleGroupItem` given `variant="outline"` no longer draws its own border, because the group draws the outline. The ghost and soft variants and the standalone Toggle are unchanged. No migration is required.
+- Updated dependencies [ffb1113]
+- Updated dependencies [8ca9e34]
+  - @bolerish/tokens@2.2.0
+
 ## 2.1.2
 
 ### Patch Changes
