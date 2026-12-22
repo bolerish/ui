@@ -17,6 +17,7 @@ import { mergeStyles } from "./styles/merge-styles";
 import type { StyledProps } from "./styles/merge-styles";
 import { motion } from "./styles/motion";
 import { surfaceStyles } from "./styles/surface";
+import { toggleMarker } from "./styles/toggle-marker.stylex";
 
 const styles = stylex.create({
   root: {
@@ -119,6 +120,7 @@ export function Toggle({
   function getToggleStyles(state: TogglePrimitive.State) {
     return mergeStyles(
       stylex.props(
+        toggleMarker,
         focusRing.outside,
         styles.root,
         motion.pressable,

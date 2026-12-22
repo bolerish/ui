@@ -92,6 +92,19 @@ test("published display components execute in the React server environment", asy
   assert.equal(stdout.trim(), "div");
 });
 
+test("ToggleIcon executes in the React server environment", async () => {
+  const toggleIconUrl = new URL("./dist/toggle-icon.js", import.meta.url).href;
+  const { stdout } = await execFile(process.execPath, [
+    "--conditions=react-server",
+    "--input-type=module",
+    "-e",
+    `import { ToggleIcon } from ${JSON.stringify(toggleIconUrl)};
+    const icons = ToggleIcon({ icon: "resting", pressedIcon: "pressed" }).props.children;
+    console.log(icons.map((icon) => icon.props.children).join());`,
+  ]);
+  assert.equal(stdout.trim(), "resting,pressed");
+});
+
 test("published controls generate server HTML without browser globals", async () => {
   const directory = fileURLToPath(new URL("./", import.meta.url));
   const { stdout } = await execFile(

@@ -228,8 +228,6 @@ export { Slider } from "./slider";
 export type { SliderProps } from "./slider";
 export { Spinner } from "./spinner";
 export type { SpinnerProps } from "./spinner";
-export { Stack } from "./stack";
-export type { StackGap, StackProps } from "./stack";
 export { Switch } from "./switch";
 export type { SwitchProps } from "./switch";
 export {
@@ -285,6 +283,8 @@ export { Toggle } from "./toggle";
 export type { ToggleProps, ToggleSize, ToggleVariant } from "./toggle";
 export { ToggleGroup, ToggleGroupItem } from "./toggle-group";
 export type { ToggleGroupItemProps, ToggleGroupProps } from "./toggle-group";
+export { ToggleIcon } from "./toggle-icon";
+export type { ToggleIconProps } from "./toggle-icon";
 export {
   Field,
   FieldContent,

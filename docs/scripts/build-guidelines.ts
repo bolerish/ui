@@ -183,10 +183,15 @@ for (const locale of ["ko", "en"]) {
       isNew: isNewComponent("components", slug),
       text: searchText(content.replace(/^# .*\n/, "")),
     });
-    const componentSource = await readFile(
-      new URL(`../../packages/ui/src/${slug}.tsx`, import.meta.url),
-      "utf8",
-    );
+    // ToggleIcon has no page of its own; its declarations ship with the Toggle reference.
+    const sourceNames = slug === "toggle" ? [slug, "toggle-icon"] : [slug];
+    const componentSource = (
+      await Promise.all(
+        sourceNames.map((name) =>
+          readFile(new URL(`../../packages/ui/src/${name}.tsx`, import.meta.url), "utf8"),
+        ),
+      )
+    ).join("\n");
     const apiFile = `${slug}${suffix}.md`;
     const reference = `${content}\n## Installed API reference\n\nThis source is exported from the current checkout. Read the declarations in your installed package before using it.\n\n\`\`\`tsx\n${componentSource}\`\`\`\n`;
     await emitFile(new URL(apiFile, apiOutput), reference);
@@ -199,6 +204,10 @@ for (const locale of ["ko", "en"]) {
             .split("\n")
             .find((line, index) => index > 0 && line.trim()) ?? title
         }`,
+      );
+    if (slug === "toggle" && locale === "en")
+      catalog.push(
+        "- [toggle-icon](../api/toggle.en.md): ToggleIcon shows `icon` while a Toggle or ToggleGroupItem is off and `pressedIcon` while it is pressed; documented with Toggle.",
       );
     if (slug === "snackbar" && locale === "en")
       catalog.push(
