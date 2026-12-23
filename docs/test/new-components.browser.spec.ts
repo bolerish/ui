@@ -42,18 +42,14 @@ test("empty search result lines up with the result count and list padding", asyn
     .fill("zzzzqq");
   const empty = page.locator("[data-docs=search-results] p");
   await expect(empty).toBeVisible();
-  const [count, text] = await Promise.all([
-    page.locator("output[aria-live=polite]").evaluate((node) => {
+  // The dialog is still opening, so both edges must come from the same frame.
+  const [count, text] = await empty.evaluate((node) =>
+    [document.querySelector("output[aria-live=polite]")!, node].map((element) => {
       const range = document.createRange();
-      range.selectNodeContents(node);
+      range.selectNodeContents(element);
       return range.getBoundingClientRect().left;
     }),
-    empty.evaluate((node) => {
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      return range.getBoundingClientRect().left;
-    }),
-  ]);
+  );
   expect(Math.abs(count - text)).toBeLessThan(1);
   expect(await empty.evaluate((node) => getComputedStyle(node).fontSize)).toBe("14px");
 });
