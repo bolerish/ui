@@ -136,8 +136,19 @@ test("every route is audited in parallel by width, and a narrowed run audits on 
   const all = docsMatrix([], null);
   assert.deepEqual(
     all.map((group) => group.name),
-    [...DOCS_WIDTHS.map((width) => `width ${width}`), "other", "mobile webkit"],
+    [
+      ...DOCS_WIDTHS.map((width) => `width ${width}`),
+      "other 1/2",
+      "other 2/2",
+      "mobile webkit 1/2",
+      "mobile webkit 2/2",
+    ],
   );
+  for (const project of ["chromium", "mobile-webkit"])
+    assert.deepEqual(
+      all.filter((group) => group.project === project && !group.static).map(({ shard }) => shard),
+      ["1/2", "2/2"],
+    );
   assert.ok(all.slice(0, DOCS_WIDTHS.length).every((group) => group.static === "1"));
   const narrowed = docsMatrix(["/docs/components/select"], ["test/hydration.browser.spec.ts"]);
   assert.deepEqual(
@@ -146,6 +157,7 @@ test("every route is audited in parallel by width, and a narrowed run audits on 
   );
   assert.equal(narrowed[1]?.files, "test/hydration.browser.spec.ts");
   assert.equal(narrowed[1]?.invert, "all pages");
+  assert.ok(narrowed.every((group) => !group.shard));
   // No spec needed: only the audits remain.
   assert.deepEqual(
     docsMatrix(["/"], []).map((group) => group.name),

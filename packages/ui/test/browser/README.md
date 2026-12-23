@@ -3,7 +3,7 @@
 Run `pnpm --filter @bolerish/ui test:browser` after installing the browser engines with
 `pnpm --filter @bolerish/ui exec playwright install chromium firefox webkit`. CI runs this same
 suite with the existing compiled-component keyboard tests. Its HTML report and
-axe JSON attachments are uploaded as `browser-accessibility`.
+axe JSON attachments are uploaded as `browser-accessibility-<shard>`.
 
 ## Actual scope
 

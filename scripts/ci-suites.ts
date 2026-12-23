@@ -102,13 +102,18 @@ export type DocsGroup = {
   grep?: string;
   invert?: string;
   files?: string;
+  /** Playwright `--shard` value for a group split across runners. */
+  shard?: string;
 };
 
 /**
  * The docs browser jobs. A page audit per viewport width only pays for its own runner when every
  * route is audited; a narrowed run audits all widths on one. `specs` of null runs every spec.
  */
-export function docsMatrix(routes: readonly string[], specs: readonly string[] | null) {
+export function docsMatrix(
+  routes: readonly string[],
+  specs: readonly string[] | null,
+): DocsGroup[] {
   const audits: DocsGroup[] =
     routes.length === 0
       ? DOCS_WIDTHS.map((width) => ({
@@ -120,8 +125,7 @@ export function docsMatrix(routes: readonly string[], specs: readonly string[] |
       : [{ name: "page audits", project: "chromium", static: "1", grep: "all pages " }];
   if (specs?.length === 0) return audits;
   const files = specs ? { files: specs.join(" ") } : {};
-  return [
-    ...audits,
+  const groups: DocsGroup[] = [
     {
       name: "other",
       project: "chromium",
@@ -129,5 +133,14 @@ export function docsMatrix(routes: readonly string[], specs: readonly string[] |
       ...files,
     },
     { name: "mobile webkit", project: "mobile-webkit", ...files },
-  ] satisfies DocsGroup[];
+  ];
+  // A full run of either group is the slowest docs job. Its tests are short and similar in length,
+  // so splitting by count balances them.
+  const shards = specs ? [undefined] : ["1/2", "2/2"];
+  return [
+    ...audits,
+    ...groups.flatMap((group) =>
+      shards.map((shard) => (shard ? { ...group, name: `${group.name} ${shard}`, shard } : group)),
+    ),
+  ];
 }

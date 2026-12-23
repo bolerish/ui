@@ -17,7 +17,12 @@ permissions:
 
 jobs:
   ui-browser:
-    name: UI browser tests
+    name: UI browser tests (${{ matrix.shard }})
+    # The full run is hundreds of short tests, so splitting by count balances the runners.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.specs == 'null' && '["1/3", "2/3", "3/3"]' || '["1/1"]') }}
     runs-on: ubuntu-latest
     # Keep browser dependencies off the slow Ubuntu package mirror.
     container:
@@ -42,10 +47,11 @@ jobs:
         env:
           SPECS: ${{ inputs.specs }}
           EXAMPLES: ${{ inputs.examples }}
+          SHARD: ${{ matrix.shard }}
         run: |
           files=$(node -p 'JSON.parse(process.env.SPECS)?.join(" ") ?? ""')
           if [ -z "$files" ]; then
-            pnpm --filter @bolerish/ui test:browser
+            pnpm --filter @bolerish/ui test:browser --shard "$SHARD"
           else
             # shellcheck disable=SC2086
             UI_EXAMPLES="$EXAMPLES" pnpm --filter @bolerish/ui test:browser --pass-with-no-tests $files
@@ -54,7 +60,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-accessibility
+          name: browser-accessibility-${{ strategy.job-index }}
           path: packages/ui/playwright-report
           if-no-files-found: ignore
           retention-days: 7

@@ -63,6 +63,7 @@ test("lint engine checks run for the lint package and root inputs, not other wor
 test("repository guidance alone needs no browser jobs and cannot hide other changes", () => {
   const guidance = [
     "README.md",
+    "docs/README.md",
     "skills/ui-doctor/SKILL.md",
     "skills/ui-doctor/references/source-map.md",
     "skills/ui-doctor/references/forward-tests.md",
