@@ -70,6 +70,7 @@ export function scopeOf(files: readonly string[], impact?: Impact, suites?: Suit
     if (
       file === ".oxfmtrc.json" ||
       file === "README.md" ||
+      file === "docs/README.md" ||
       (file.startsWith("skills/") && file.endsWith(".md")) ||
       (file.startsWith(".changeset/") && file.endsWith(".md"))
     )

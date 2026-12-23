@@ -39,9 +39,10 @@ jobs:
     # Each runner starts its own wrangler dev server, and that server, not the Playwright worker
     # count, bounds throughput (locally, 4 workers ran only 9% faster than 2). Count-based --shard put 16 of
     # the 20 slow "all pages" audits on one runner (396s against 147s), so groups are chosen by
-    # name: one runner per viewport width for the audits, one for the other Chromium tests and one
-    # for the mobile WebKit tests (a width missing from the "other" group's pattern falls into it, so
-    # no test is left without a runner). The audits only read prerendered pages, so they run against
+    # name: one runner per viewport width for the audits, two for the other Chromium tests and two
+    # for the mobile WebKit tests, whose tests are short enough to split by count (a width missing
+    # from the "other" group's pattern falls into it, so no test is left without a runner). The
+    # audits only read prerendered pages, so they run against
     # a plain static server, which measured 2.1x faster locally (48 to 55s against 99 to 107s for four
     # audits). The other groups keep wrangler dev: a static server failed one of their specs.
     # scripts/ci-suites.ts builds the groups. A pull request that touches few pages audits them all
@@ -81,10 +82,12 @@ jobs:
           GREP: ${{ matrix.grep }}
           GREP_INVERT: ${{ matrix.invert }}
           FILES: ${{ matrix.files }}
+          SHARD: ${{ matrix.shard }}
         run: |
           args=(--project "$PROJECT")
           if [ -n "$GREP" ]; then args+=(--grep "$GREP"); fi
           if [ -n "$GREP_INVERT" ]; then args+=(--grep-invert "$GREP_INVERT"); fi
+          if [ -n "$SHARD" ]; then args+=(--shard "$SHARD"); fi
           if [ -n "$FILES" ]; then
             read -r -a files <<< "$FILES"
             args+=(--pass-with-no-tests "${files[@]}")
