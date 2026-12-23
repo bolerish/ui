@@ -23,8 +23,10 @@ Deployment requires Cloudflare authentication. For Workers Builds, use
 `pnpm build:docs` followed by
 `pnpm --filter @bolerish/docs exec wrangler deploy --config wrangler.jsonc`.
 
-The site deploys by itself: the `Deploy documentation` workflow runs after `Verify`
-succeeds on a push to `main`, builds that exact commit and runs the same `wrangler deploy`.
+The site deploys by itself: the `Deploy documentation` workflow builds the exact `main` commit
+and runs the same `wrangler deploy`. A merge whose files are identical to a pull request head that
+passed `Verify` deploys at once. Any other push, or one whose fast deployment failed, deploys after
+`Verify` succeeds on `main`.
 It skips a commit when a newer one has landed on `main`, so a slow run cannot roll the site
 back. It reads the `CLOUDFLARE_API_TOKEN` (a token that can edit Workers scripts) and
 `CLOUDFLARE_ACCOUNT_ID` repository secrets. Run it from the Actions tab to redeploy the current

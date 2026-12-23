@@ -1,8 +1,12 @@
 name: Deploy documentation
 
-# Publishes the documentation site (Cloudflare Workers static assets) after Verify passes on a
-# push to main. It builds the exact commit Verify checked. A manual run redeploys the current main.
+# Publishes the documentation site (Cloudflare Workers static assets). A push to main deploys at once
+# when its files are identical to a pull request head that passed Verify. Any other push, or a fast
+# deployment that failed, deploys after Verify passes on main. Verify on main still runs in full, and
+# npm publishing still requires it. A manual run redeploys the current main.
 on:
+  push:
+    branches: [main]
   workflow_run:
     workflows: [Verify]
     types: [completed]
@@ -15,21 +19,22 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: read
+  pull-requests: read
 
 jobs:
   deploy:
     name: deploy documentation
     # Pull request and merge queue runs of Verify must not deploy.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     env:
       DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Require Cloudflare credentials
         run: |
@@ -38,37 +43,72 @@ jobs:
             exit 1
           fi
 
-      # Verify runs finish in any order. Deploying an older commit after a newer one would roll the
-      # site back, so only the newest main commit deploys.
-      - name: Skip when a newer commit is on main
-        id: latest
-        run: |
-          head="$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)"
-          if [ "$head" = "$DEPLOY_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "current=false" >> "$GITHUB_OUTPUT"
-            echo "main moved to $head; $DEPLOY_SHA is superseded, so it is not deployed."
-          fi
+      - name: Decide whether to deploy
+        id: plan
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const repo = context.repo;
+            const sha = process.env.DEPLOY_SHA;
+            const decide = (deploy, reason) => {
+              core.info(`${sha}: ${reason}`);
+              core.setOutput('deploy', String(deploy));
+            };
+            // Runs finish in any order. Deploying an older commit after a newer one would roll the
+            // site back, so only the newest main commit deploys.
+            const main = await github.rest.repos.getCommit({ ...repo, ref: 'heads/main' });
+            if (main.data.sha !== sha) return decide(false, `superseded by ${main.data.sha}`);
+            if (context.eventName === 'workflow_dispatch') return decide(true, 'manual run');
+
+            if (context.eventName === 'workflow_run') {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                ...repo, workflow_id: 'deploy-docs.yml', event: 'push', head_sha: sha,
+              });
+              for (const run of data.workflow_runs) {
+                const jobs = await github.rest.actions.listJobsForWorkflowRun({ ...repo, run_id: run.id });
+                const live = jobs.data.jobs.some((job) => job.steps?.some(
+                  (step) => step.name === 'Check the live site answers' && step.conclusion === 'success',
+                ));
+                if (live) return decide(false, `already deployed by run ${run.id}`);
+              }
+              return decide(true, 'Verify passed on main');
+            }
+
+            const treeOf = async (commit_sha) =>
+              (await github.rest.git.getCommit({ ...repo, commit_sha })).data.tree.sha;
+            const pulls = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              ...repo, commit_sha: sha,
+            });
+            for (const pull of pulls.data) {
+              if (pull.merge_commit_sha !== sha || !pull.merged_at) continue;
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                ...repo, workflow_id: 'verify.yml', event: 'pull_request', head_sha: pull.head.sha,
+              });
+              // Newest first; an older success does not outweigh a newer failure.
+              if (data.workflow_runs[0]?.conclusion !== 'success') continue;
+              if ((await treeOf(pull.head.sha)) === (await treeOf(sha)))
+                return decide(true, `same files as verified pull request #${pull.number}`);
+            }
+            return decide(false, 'waiting for Verify on main');
 
       - uses: actions/checkout@v7
-        if: steps.latest.outputs.current == 'true'
+        if: steps.plan.outputs.deploy == 'true'
         with:
           ref: ${{ env.DEPLOY_SHA }}
 
       - uses: ./.github/actions/setup
-        if: steps.latest.outputs.current == 'true'
+        if: steps.plan.outputs.deploy == 'true'
 
       - name: Build documentation
-        if: steps.latest.outputs.current == 'true'
+        if: steps.plan.outputs.deploy == 'true'
         run: pnpm build:docs
 
       - name: Deploy to Cloudflare
-        if: steps.latest.outputs.current == 'true'
+        if: steps.plan.outputs.deploy == 'true'
         run: pnpm --filter @bolerish/docs exec wrangler deploy --config wrangler.jsonc
 
       - name: Check the live site answers
-        if: steps.latest.outputs.current == 'true'
+        if: steps.plan.outputs.deploy == 'true'
         run: |
           for attempt in 1 2 3 4 5; do
             if curl --fail --silent --show-error --output /dev/null --max-time 20 https://ui.bolerish.com/; then
