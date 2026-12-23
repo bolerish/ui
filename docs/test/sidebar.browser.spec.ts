@@ -132,6 +132,8 @@ test("mobile sidebar stays inside preview", async ({ page }) => {
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/docs/components/sidebar");
+    // A click before hydration is lost.
+    await page.waitForLoadState("networkidle");
     const preview = page.locator('[data-preview-name="sidebar--Default"]').first();
     await preview.locator('[data-docs="preview-canvas"]').scrollIntoViewIfNeeded();
     await preview.getByRole("button", { name: "Toggle sidebar" }).click();
