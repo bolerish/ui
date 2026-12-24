@@ -1,5 +1,17 @@
 # @bolerish/ui
 
+## 2.3.0
+
+### Minor Changes
+
+- 511dd8e: Add `FloatingToolbar` with `FloatingToolbarButton`, `FloatingToolbarToggle`,
+  `FloatingToolbarGroup` and `FloatingToolbarSeparator`: a toolbar fixed to the top or bottom of the viewport
+  or of a positioned parent, with arrow-key navigation between its controls.
+
+### Patch Changes
+
+- @bolerish/tokens@2.3.0
+
 ## 2.2.1
 
 ### Patch Changes
