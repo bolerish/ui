@@ -1,0 +1,56 @@
+import { LocaleContent } from "@/shared/model/locale";
+import { LocalizedMarkdown } from "@/docs/_ui/LocalizedMarkdown";
+import { ComponentPreview } from "@/docs/_ui/ComponentPreview";
+import DefaultSource from "./Default.tsx?raw";
+
+<LocaleContent locale="ko">
+
+# Floating Toolbar
+
+작업 중인 화면 위에 자주 쓰는 도구를 띄워 둡니다.
+
+</LocaleContent>
+
+<LocaleContent locale="en">
+
+# Floating Toolbar
+
+Keep frequent tools floating over the content people are working on.
+
+</LocaleContent>
+
+<LocalizedMarkdown text={"## Preview"} />
+
+<ComponentPreview name="floating-toolbar--Default" source={DefaultSource} />
+
+<LocaleContent locale="ko">
+
+## 사용법
+
+`aria-label`로 도구 모음의 이름을 지정합니다. Tab으로 한 번 들어온 뒤 방향키로 항목 사이를 이동합니다.
+
+동작은 `FloatingToolbarButton`, 켜고 끄는 값은 `FloatingToolbarToggle`을 씁니다. 아이콘만 넣을 때는 `aria-label`을 지정합니다. 팝업은 `FloatingToolbarButton`의 `render`에 스타일이 없는 트리거를 넘겨 엽니다. 보이고 숨기는 상태는 사용하는 쪽에서 조건부 렌더링으로 관리합니다.
+
+## 배치
+
+`position`의 기본값은 화면에 고정하는 `fixed`입니다. `absolute`는 가장 가까운 위치 지정 부모 안에 띄웁니다. `side`는 `bottom`(기본값) 또는 `top`입니다.
+
+도구 모음이 본문의 마지막 내용을 가리지 않도록 본문에 여백을 둡니다. 공간보다 넓으면 도구 모음 안에서 가로로 스크롤합니다.
+
+</LocaleContent>
+
+<LocaleContent locale="en">
+
+## Usage
+
+Name the toolbar with `aria-label`. Tab enters it once, and the arrow keys move between its items.
+
+Use `FloatingToolbarButton` for actions and `FloatingToolbarToggle` for on and off values. Give an icon-only control an `aria-label`. To open a popup, pass an unstyled trigger to the button's `render`. Show or hide the toolbar by rendering it conditionally.
+
+## Placement
+
+`position` defaults to `fixed`, which floats over the viewport. `absolute` floats inside the nearest positioned parent. `side` is `bottom` (default) or `top`.
+
+Leave space in the content so the toolbar does not cover its last lines. A toolbar wider than the space scrolls horizontally.
+
+</LocaleContent>
