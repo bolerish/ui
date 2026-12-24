@@ -46,8 +46,9 @@ jobs:
           node -e 'const [major, minor, patch] = require("node:child_process").execFileSync("npm", ["--version"], { encoding: "utf8" }).trim().split(".").map(Number); if (major < 11 || major === 11 && (minor < 5 || minor === 5 && patch < 1)) throw new Error("npm 11.5.1 or newer is required")'
           npm --version
 
-      - name: Verify and pack release artifacts
-        run: pnpm check && pnpm test && pnpm build:ui && pnpm pack:check && pnpm build:docs
+      # Verify already ran the checks and tests on this commit. This builds and inspects the archives.
+      - name: Build and verify release artifacts
+        run: pnpm pack:check
 
       - name: Publish packages with OIDC
         run: |

@@ -83,10 +83,12 @@ test("a leaf UI change selects the specs, examples and pages of the modules buil
   assert.deepEqual(scope.docsSpecs, ["test/component-examples.browser.spec.ts"]);
 });
 
-test("a change to the shared shell still bounds the UI specs but audits every page", () => {
+test("a shell component samples page audits but runs every docs spec", () => {
   const scope = scopeOf([`${ui}/button.tsx`], impact, suites);
-  assert.deepEqual(scope.routes, []);
+  assert.ok(scope.routes.includes("/docs/installation"));
+  assert.ok(!scope.routes.includes("/docs/components/select"));
   assert.equal(scope.docsSpecs, null);
+  assert.equal(scope.components, null);
   assert.deepEqual(scope.uiExamples, ["card"]);
   assert.ok(scope.uiSpecs?.includes("src/button-secondary.browser.spec.ts"));
   assert.ok(!scope.uiSpecs?.includes("src/select.browser.spec.ts"));

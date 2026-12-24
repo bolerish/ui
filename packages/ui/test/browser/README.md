@@ -5,6 +5,13 @@ Run `pnpm --filter @bolerish/ui test:browser` after installing the browser engin
 suite with the existing compiled-component keyboard tests. Its HTML report and
 axe JSON attachments are uploaded as `browser-accessibility-<shard>`.
 
+## Fixtures
+
+Add a new fixture as `fixtures/<name>.tsx` with a default export and open it with
+a literal `fixture=<name>` in its spec. Pull-request CI then runs only those specs
+for a fixture change. A change to `main.tsx` or another harness file runs every UI
+browser spec and the visual comparison.
+
 ## Actual scope
 
 `example-coverage.ts` explicitly lists the documented component `Default.tsx`

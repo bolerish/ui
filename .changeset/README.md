@@ -11,7 +11,10 @@ applications, not npm releases.
 ## Record and review a release
 
 1. Run `pnpm changeset` after a user-facing package change. Describe the resulting
-   behavior and any migration; choose the affected package and bump type.
+   behavior and any migration; choose the affected package and bump type. When the
+   change releases right away, run `pnpm version:packages` in the same pull request,
+   before committing the changeset. This avoids a second verification round for a
+   release pull request. Keep a separate release pull request when batching changes.
 2. Run `pnpm release:status` to review the dependency-aware release plan.
 3. Run `pnpm version:packages` when preparing a release. It updates package
    versions, package changelogs and the workspace lockfile. Review these together.
@@ -21,6 +24,9 @@ applications, not npm releases.
 5. Publishing is a separate action: `pnpm release` runs repository checks,
    tests, package verification and the docs build before `changeset publish`.
    It publishes only public packages whose versions are absent from npm.
+
+The Publish workflow does not repeat checks or tests; it builds and inspects the
+archives of the verified commit.
 
 Automatic Publish runs remain disabled for UI/tokens during development. Manual
 Publish dispatches require a successful Verify run on the exact release commit. The lint

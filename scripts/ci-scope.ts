@@ -5,6 +5,7 @@ import { NO_PAGE_EFFECT, buildImpact, isUiTest, readSources, type Impact } from 
 import {
   COMPONENT_EXAMPLES,
   EXAMPLE_AUDIT,
+  RELEASE_SPEC,
   docsMatrix,
   docsSpecsFor,
   readSuites,
@@ -48,10 +49,43 @@ export type Scope = {
   components: string[] | null;
 };
 
+/** The browser harness serves only UI browser specs and visual sheets; docs never load it. */
+const UI_HARNESS = "packages/ui/test/browser/";
+const UI_FIXTURE = /^packages\/ui\/test\/browser\/fixtures\/([a-z0-9-]+)\.tsx$/;
+const PACKAGE_CHANGELOG = /^packages\/[a-z-]+\/CHANGELOG\.md$/;
+const PACKAGE_MANIFEST = /^packages\/[a-z-]+\/package\.json$/;
+
+/** A manifest without what `changeset version` rewrites: its version and workspace peer ranges. */
+function withoutVersions(text: string) {
+  const manifest = JSON.parse(text);
+  delete manifest.version;
+  for (const field of ["dependencies", "peerDependencies"])
+    for (const name of Object.keys(manifest[field] ?? {}))
+      if (name.startsWith("@bolerish/")) manifest[field][name] = "";
+  return JSON.stringify(manifest);
+}
+
+/** Whether a change to `file` only records a release. `read` returns undefined for a missing side. */
+export function isReleaseMetadata(
+  file: string,
+  read: (side: "base" | "head") => string | undefined,
+) {
+  if (PACKAGE_CHANGELOG.test(file)) return true;
+  if (!PACKAGE_MANIFEST.test(file)) return false;
+  const [base, head] = [read("base"), read("head")];
+  if (base === undefined || head === undefined) return false;
+  return withoutVersions(base) === withoutVersions(head);
+}
+
 const COMPONENT_PAGE = /^\/docs\/components\/([a-z0-9-]+)$/;
 const COMPONENT_FILE = /^docs\/src\/docs\/_content\/components\/([a-z0-9-]+)\/[^/]+\.tsx?$/;
 
-export function scopeOf(files: readonly string[], impact?: Impact, suites?: Suites): Scope {
+export function scopeOf(
+  files: readonly string[],
+  impact?: Impact,
+  suites?: Suites,
+  releaseFiles: ReadonlySet<string> = new Set(),
+): Scope {
   let ui = false;
   let docs = false;
   let lint = false;
@@ -84,6 +118,23 @@ export function scopeOf(files: readonly string[], impact?: Impact, suites?: Suit
         }
         continue;
       }
+      if (releaseFiles.has(file)) {
+        // Docs read the UI version: the static contracts and the New badge follow it.
+        docs = true;
+        routes.add("/");
+        docsSpecs.add(RELEASE_SPEC);
+        continue;
+      }
+      if (file.startsWith(UI_HARNESS)) {
+        ui = true;
+        const fixture = file.match(UI_FIXTURE)?.[1];
+        const specs = fixture ? suites?.fixtureSpecs?.get(fixture) : undefined;
+        if (specs) for (const spec of specs) uiSpecs.add(spec);
+        else allUi = true;
+        // The visual sheets render through the shared harness, never through a fixture.
+        if (!fixture) visual = true;
+        continue;
+      }
       if (NO_JOBS.some((pattern) => pattern.test(file))) continue;
       if (LINT_ONLY.some((pattern) => pattern.test(file))) {
         lint = true;
@@ -101,6 +152,8 @@ export function scopeOf(files: readonly string[], impact?: Impact, suites?: Suit
     );
     const guide = file.match(/^docs\/src\/docs\/_content\/guides\/([a-z0-9-]+)\.mdx$/);
     const affected = impact?.(file);
+    // Navigation, search and settings specs exercise the shell on whichever page they open.
+    if (impact?.shell?.(file)) allDocsSpecs = true;
     if (affected === "all") allRoutes = true;
     // An empty list means "every route" downstream, so a change with no page impact keeps "/".
     else if (affected) for (const route of affected.length ? affected : ["/"]) routes.add(route);
@@ -202,26 +255,39 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const head = process.env.HEAD_SHA;
   if (event === "pull_request" || (event === "push" && base && !/^0+$/.test(base))) {
     if (!base || !head) throw new Error("Change scope requires BASE_SHA and HEAD_SHA");
-    const files = execFileSync(
-      "git",
-      [
-        "diff",
-        "--name-only",
-        "--no-renames",
-        "-z",
-        event === "pull_request" ? `${base}...${head}` : `${base}..${head}`,
-      ],
-      { encoding: "utf8" },
+    const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" });
+    const files = git(
+      "diff",
+      "--name-only",
+      "--no-renames",
+      "-z",
+      event === "pull_request" ? `${base}...${head}` : `${base}..${head}`,
     )
       .split("\0")
       .filter(Boolean);
     // Pull requests narrow routes and browser specs by import impact. Pushes to main keep the
     // coarse rules, so a dependency edge the graph missed is still caught there before release.
     const pullRequest = event === "pull_request";
+    const mergeBase = pullRequest ? git("merge-base", base, head).trim() : base;
+    const readAt = (commit: string, file: string) => {
+      try {
+        return git("show", `${commit}:${file}`);
+      } catch {
+        return undefined;
+      }
+    };
+    const releaseFiles = new Set(
+      pullRequest
+        ? files.filter((file) =>
+            isReleaseMetadata(file, (side) => readAt(side === "base" ? mergeBase : head, file)),
+          )
+        : [],
+    );
     scope = scopeOf(
       files,
       pullRequest ? buildImpact(readSources(process.cwd())) : undefined,
       pullRequest ? readSuites(process.cwd()) : undefined,
+      releaseFiles,
     );
     formatOnly = files.length > 0 && files.every((file) => file === ".oxfmtrc.json");
   }

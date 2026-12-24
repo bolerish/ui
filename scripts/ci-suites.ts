@@ -12,12 +12,16 @@ export type Suites = {
   docsSpecs: ReadonlyMap<string, readonly string[]>;
   /** UI modules the visual sheets render: each spec's `src/<name>.tsx`, and the theme. */
   visualModules: readonly string[];
+  /** Fixture names mapped to the UI specs that open them with a literal `fixture=<name>`. */
+  fixtureSpecs?: ReadonlyMap<string, readonly string[]>;
 };
 
 export const DOCS_WIDTHS = [320, 390, 768, 1024, 1440];
 /** The UI spec that runs the accessibility audit of each documented example. */
 export const EXAMPLE_AUDIT = "src/documentation.browser.spec.ts";
 export const COMPONENT_EXAMPLES = "test/component-examples.browser.spec.ts";
+/** The docs spec whose expectations follow the released UI version. */
+export const RELEASE_SPEC = "test/new-components.browser.spec.ts";
 const BROWSER_SPEC = ".browser.spec.ts";
 const VISUAL_SPECS = "packages/ui/test/visual/specs.ts";
 /** The visual harness applies this module's classes to the document behind every sheet. */
@@ -62,7 +66,13 @@ export function readSuites(root: string): Suites {
     ? createRequire(import.meta.url)(visual).specs
     : [];
   const visualModules = [...VISUAL_SHELL, ...visualSpecs.map(({ name }) => name)].sort();
-  return { uiModules: uiModules.sort(), uiSpecs: uiSpecs.sort(), docsSpecs, visualModules };
+  const fixtureSpecs = new Map<string, string[]>();
+  for (const spec of uiSpecs.sort()) {
+    const text = readFileSync(join(root, "packages/ui", spec), "utf8");
+    for (const [, name] of text.matchAll(/fixture=([a-z0-9-]+)/g))
+      fixtureSpecs.set(name, [...new Set([...(fixtureSpecs.get(name) ?? []), spec])]);
+  }
+  return { uiModules: uiModules.sort(), uiSpecs, docsSpecs, visualModules, fixtureSpecs };
 }
 
 /** The module a spec exercises (longest name prefix), or undefined for a cross-cutting spec. */
