@@ -28,7 +28,7 @@
     "test:release": "node --experimental-strip-types --test .changeset/release.test.ts",
     "test:tokens": "pnpm --filter @bolerish/tokens test",
     "test:ui": "pnpm --filter @bolerish/ui test",
-    "typecheck": "pnpm --filter @bolerish/ui-lint typecheck && pnpm --filter @bolerish/tokens typecheck && pnpm --filter @bolerish/ui typecheck && pnpm --filter @bolerish/docs typecheck && pnpm --filter @bolerish/docs-mcp typecheck && pnpm typecheck:scripts && pnpm --filter @bolerish/json-render typecheck",
+    "typecheck": "pnpm --filter @bolerish/ui-lint build && pnpm --filter @bolerish/ui build && pnpm --filter @bolerish/ui-lint typecheck:only && pnpm --filter @bolerish/tokens typecheck && pnpm --filter @bolerish/ui typecheck:only && pnpm --filter @bolerish/docs typecheck:only && pnpm --filter @bolerish/docs-mcp typecheck:only && pnpm typecheck:scripts && pnpm --filter @bolerish/json-render typecheck",
     "typecheck:scripts": "tsc -p scripts/tsconfig.json",
     "version:packages": "changeset version && pnpm install --lockfile-only"
   },
