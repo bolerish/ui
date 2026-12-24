@@ -23,6 +23,7 @@ export const defaultExamples = [
   "dropdown-menu",
   "empty",
   "field",
+  "floating-toolbar",
   "heading",
   "hover-card",
   "input",

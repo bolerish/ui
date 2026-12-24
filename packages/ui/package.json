@@ -45,6 +45,7 @@
     "./dropdown-menu": "./dist/dropdown-menu.js",
     "./empty": "./dist/empty.js",
     "./field": "./dist/field.js",
+    "./floating-toolbar": "./dist/floating-toolbar.js",
     "./hover-card": "./dist/hover-card.js",
     "./gradient": "./dist/gradient.js",
     "./global.css": "./dist/global.css",

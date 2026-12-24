@@ -201,6 +201,18 @@ export {
   PaginationNext,
   PaginationPrevious,
 } from "./pagination";
+export {
+  FloatingToolbar,
+  FloatingToolbarButton,
+  FloatingToolbarGroup,
+  FloatingToolbarSeparator,
+  FloatingToolbarToggle,
+} from "./floating-toolbar";
+export type {
+  FloatingToolbarButtonProps,
+  FloatingToolbarProps,
+  FloatingToolbarToggleProps,
+} from "./floating-toolbar";
 export { Progress } from "./progress";
 export type { ProgressProps } from "./progress";
 export { RadioGroup, RadioGroupItem } from "./radio-group";
