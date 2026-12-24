@@ -24,7 +24,8 @@
     "build": "pnpm --filter @bolerish/ui-lint build && node --experimental-strip-types scripts/build.ts && tsc -p tsconfig.build.json",
     "prepack": "pnpm build",
     "test": "pnpm build && node --experimental-strip-types --test src/*.test.ts package.test.ts",
-    "typecheck": "pnpm --filter @bolerish/ui-lint build && tsc --noEmit"
+    "typecheck": "pnpm --filter @bolerish/ui-lint build && pnpm typecheck:only",
+    "typecheck:only": "tsc --noEmit"
   },
   "dependencies": {
     "@bolerish/ui-lint": "workspace:*",

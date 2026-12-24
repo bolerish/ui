@@ -39,7 +39,8 @@
     "build": "tsc -p tsconfig.build.json",
     "prepack": "pnpm build",
     "test": "pnpm typecheck && node --experimental-strip-types --test src/*.test.ts package.test.ts",
-    "typecheck": "pnpm build && tsc --noEmit"
+    "typecheck": "pnpm build && pnpm typecheck:only",
+    "typecheck:only": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "catalog:2026-08-27-stable",
