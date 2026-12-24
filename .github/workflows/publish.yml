@@ -9,25 +9,16 @@ permissions:
   contents: read
   id-token: write
   actions: read
+  pull-requests: read
 
 jobs:
   publish:
-    # Automatic tag publishing remains paused; manual releases require a green Verify run.
+    # Automatic tag publishing remains paused; manual releases require complete verification.
     if: ${{ github.event_name == 'workflow_dispatch' }}
     name: publish npm package
     runs-on: ubuntu-latest
 
     steps:
-      - name: Require successful Verify on this exact commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          verified_sha="$(gh api "repos/${{ github.repository }}/actions/workflows/verify.yml/runs" --method GET -f head_sha="$GITHUB_SHA" -f status=completed --jq '[.workflow_runs[] | select(.conclusion == "success")][0].head_sha // ""')"
-          if [ "$verified_sha" != "$GITHUB_SHA" ]; then
-            echo "Verify must pass on $GITHUB_SHA before a manual release."
-            exit 1
-          fi
-
       - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v6
@@ -39,6 +30,11 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
+      - name: Require complete verification of these files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types scripts/publish-gate.ts
+
       - run: pnpm install --frozen-lockfile
 
       - name: Check npm supports Trusted Publishing
@@ -46,7 +42,7 @@ jobs:
           node -e 'const [major, minor, patch] = require("node:child_process").execFileSync("npm", ["--version"], { encoding: "utf8" }).trim().split(".").map(Number); if (major < 11 || major === 11 && (minor < 5 || minor === 5 && patch < 1)) throw new Error("npm 11.5.1 or newer is required")'
           npm --version
 
-      # Verify already ran the checks and tests on this commit. This builds and inspects the archives.
+      # Verify already ran the checks and tests on these files. This builds and inspects the archives.
       - name: Build and verify release artifacts
         run: pnpm pack:check
 

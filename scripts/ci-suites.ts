@@ -20,8 +20,6 @@ export const DOCS_WIDTHS = [320, 390, 768, 1024, 1440];
 /** The UI spec that runs the accessibility audit of each documented example. */
 export const EXAMPLE_AUDIT = "src/documentation.browser.spec.ts";
 export const COMPONENT_EXAMPLES = "test/component-examples.browser.spec.ts";
-/** The docs spec whose expectations follow the released UI version. */
-export const RELEASE_SPEC = "test/new-components.browser.spec.ts";
 const BROWSER_SPEC = ".browser.spec.ts";
 const VISUAL_SPECS = "packages/ui/test/visual/specs.ts";
 /** The visual harness applies this module's classes to the document behind every sheet. */

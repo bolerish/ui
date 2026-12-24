@@ -26,10 +26,14 @@ applications, not npm releases.
    It publishes only public packages whose versions are absent from npm.
 
 The Publish workflow does not repeat checks or tests; it builds and inspects the
-archives of the verified commit.
+archives. It first requires a complete Verify run for the released files: one on
+the commit itself, or one on the merged pull request with identical files. A pull
+request that sets a package version runs everything a push to main runs, so it can
+be published right after merging. A failed Verify run on the commit blocks
+publication.
 
 Automatic Publish runs remain disabled for UI/tokens during development. Manual
-Publish dispatches require a successful Verify run on the exact release commit. The lint
+Publish dispatches require the verification described above. The lint
 plugin is released independently. Prepare a release checkout containing only
 its Changesets, run `pnpm version:packages`, then verify its tests and packed
 artifact before publishing

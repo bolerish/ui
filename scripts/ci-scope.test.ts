@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { buildImpact } from "./ci-impact.ts";
-import { browserScope, isReleaseMetadata, scopeOf } from "./ci-scope.ts";
+import { browserScope, changesVersion, scopeOf } from "./ci-scope.ts";
 import type { Suites } from "./ci-suites.ts";
 
 test("docs and lint changes omit only UI browsers; shared and unknown changes run both", () => {
@@ -128,21 +128,21 @@ test("CLI compares the PR branch with its merge base and includes deleted rename
     const env = { EVENT_NAME: "pull_request", BASE_SHA: advancedBase, HEAD_SHA: "HEAD" };
     assert.equal(
       run(env),
-      'format_only=false\nui=false\ndocs=true\nlint=false\nvisual=false\nroutes=["/docs/components/button"]\n',
+      'format_only=false\ncomplete=false\nui=false\ndocs=true\nlint=false\nvisual=false\nroutes=["/docs/components/button"]\n',
     );
     assert.equal(
       run({ EVENT_NAME: "push", BASE_SHA: advancedBase, HEAD_SHA: head }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
+      "format_only=false\ncomplete=true\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
     git("mv", "packages/ui/example.ts", "docs/example.md");
     git("commit", "-qm", "move UI source into docs");
     assert.equal(
       run(env),
-      "format_only=false\nui=true\ndocs=true\nlint=false\nvisual=true\nroutes=[]\n",
+      "format_only=false\ncomplete=false\nui=true\ndocs=true\nlint=false\nvisual=true\nroutes=[]\n",
     );
     assert.equal(
       run({ EVENT_NAME: "push", BASE_SHA: base, HEAD_SHA: head }),
-      'format_only=false\nui=false\ndocs=true\nlint=false\nvisual=false\nroutes=["/docs/components/button"]\n',
+      'format_only=false\ncomplete=true\nui=false\ndocs=true\nlint=false\nvisual=false\nroutes=["/docs/components/button"]\n',
     );
     writeFileSync(join(cwd, ".oxfmtrc.json"), "{}\n");
     git("add", ".");
@@ -152,28 +152,28 @@ test("CLI compares the PR branch with its merge base and includes deleted rename
     for (const event of ["push", "pull_request"]) {
       assert.equal(
         run({ EVENT_NAME: event, BASE_SHA: formatBase, HEAD_SHA: formatHead }),
-        "format_only=true\nui=false\ndocs=false\nlint=false\nvisual=false\nroutes=[]\n",
+        "format_only=true\ncomplete=false\nui=false\ndocs=false\nlint=false\nvisual=false\nroutes=[]\n",
       );
     }
     assert.equal(
       run({ EVENT_NAME: "push", BASE_SHA: base, HEAD_SHA: formatHead }),
-      "format_only=false\nui=true\ndocs=true\nlint=false\nvisual=true\nroutes=[]\n",
+      "format_only=false\ncomplete=true\nui=true\ndocs=true\nlint=false\nvisual=true\nroutes=[]\n",
     );
     assert.equal(
       run({ EVENT_NAME: "push", BASE_SHA: "0".repeat(40), HEAD_SHA: formatHead }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
+      "format_only=false\ncomplete=true\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
     assert.equal(
       run({ EVENT_NAME: "push" }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
+      "format_only=false\ncomplete=true\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
     assert.equal(
       run({ EVENT_NAME: "merge_group" }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
+      "format_only=false\ncomplete=true\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
     assert.equal(
       run({ EVENT_NAME: "workflow_dispatch" }),
-      "format_only=false\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
+      "format_only=false\ncomplete=true\nui=true\ndocs=true\nlint=true\nvisual=true\nroutes=[]\n",
     );
   } finally {
     rmSync(cwd, { recursive: true, force: true });
@@ -339,29 +339,15 @@ test("the shared harness and unreferenced fixtures run every UI spec without doc
   }
 });
 
-test("a version bump checks the docs that follow the version and no browsers for UI", () => {
-  const files = ["packages/ui/package.json", "packages/ui/CHANGELOG.md"];
-  const scope = scopeOf(files, harnessImpact, harnessSuites, new Set(files));
-  assert.deepEqual(
-    { ui: scope.ui, docs: scope.docs, lint: scope.lint, visual: scope.visual },
-    { ui: false, docs: true, lint: false, visual: false },
-  );
-  assert.deepEqual(scope.routes, ["/"]);
-  assert.deepEqual(scope.docsSpecs, ["test/new-components.browser.spec.ts"]);
-});
-
-test("only version and workspace range edits count as release metadata", () => {
-  const manifest = (version: string, range: string, react: string) =>
-    JSON.stringify({ version, peerDependencies: { "@bolerish/ui": range, react } });
-  const check = (head: string | undefined) =>
-    isReleaseMetadata("packages/json-render/package.json", (side) =>
-      side === "base" ? manifest("1.0.0", "^2.2.0", "^19") : head,
-    );
-  assert.equal(check(manifest("1.0.1", "^2.2.1", "^19")), true);
-  assert.equal(check(manifest("1.0.1", "^2.2.1", "^20")), false);
-  assert.equal(check(undefined), false);
-  assert.equal(
-    isReleaseMetadata("docs/package.json", () => "{}"),
-    false,
-  );
+test("only a changed package version turns narrowing off", () => {
+  const manifest = (version: string, react: string) =>
+    JSON.stringify({ version, peerDependencies: { react } });
+  const check = (file: string, base: string | undefined, head: string | undefined) =>
+    changesVersion(file, (side) => (side === "base" ? base : head));
+  const file = "packages/ui/package.json";
+  assert.equal(check(file, manifest("1.0.0", "^19"), manifest("1.0.1", "^19")), true);
+  assert.equal(check(file, undefined, manifest("0.1.0", "^19")), true);
+  assert.equal(check(file, manifest("1.0.0", "^19"), manifest("1.0.0", "^20")), false);
+  assert.equal(check(file, manifest("1.0.0", "^19"), undefined), false);
+  assert.equal(check("docs/package.json", '{"version":"1"}', '{"version":"2"}'), false);
 });
