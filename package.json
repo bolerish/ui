@@ -11,6 +11,7 @@
     "build:ui": "pnpm --filter @bolerish/ui build",
     "changeset": "changeset",
     "check": "pnpm palette:check && pnpm lint && pnpm format:check && pnpm typecheck",
+    "ci:timing": "node --experimental-strip-types scripts/ci-timing.ts",
     "dev:docs": "pnpm --filter @bolerish/docs dev",
     "format:check": "pnpm oxfmt --check .",
     "format:write": "pnpm oxfmt .",
