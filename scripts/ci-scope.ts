@@ -152,6 +152,8 @@ export function scopeOf(
     );
     const guide = file.match(/^docs\/src\/docs\/_content\/guides\/([a-z0-9-]+)\.mdx$/);
     const affected = impact?.(file);
+    // Navigation, search and settings specs exercise the shell on whichever page they open.
+    if (impact?.shell?.(file)) allDocsSpecs = true;
     if (affected === "all") allRoutes = true;
     // An empty list means "every route" downstream, so a change with no page impact keeps "/".
     else if (affected) for (const route of affected.length ? affected : ["/"]) routes.add(route);

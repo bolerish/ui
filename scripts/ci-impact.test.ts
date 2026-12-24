@@ -51,10 +51,28 @@ test("a UI file impacts the pages of every public module that builds on it", () 
   assert.deepEqual(impact(`${ui}/styles/popup.ts`), [combobox, select]);
 });
 
-test("a UI file the shared shell renders, directly or through another module, impacts every page", () => {
+test("a shell component audits one page per layout and the pages that use it", () => {
   const impact = buildImpact(repo());
-  assert.equal(impact(`${ui}/button.tsx`), "all");
+  assert.deepEqual(impact(`${ui}/button.tsx`), [
+    "/",
+    "/docs/components/button",
+    card,
+    "/docs/foundations/color",
+    "/docs/installation",
+  ]);
+  assert.equal(impact.shell?.(`${ui}/button.tsx`), true);
+  assert.equal(impact.shell?.(`${ui}/select.tsx`), false);
+});
+
+test("shared styles and appearance modules in the shell impact every page", () => {
+  const impact = buildImpact(
+    repo({
+      [`${ui}/theme.ts`]: "export {};",
+      "docs/src/docs/_ui/Theme.tsx": 'import "@bolerish/ui/theme";',
+    }),
+  );
   assert.equal(impact(`${ui}/styles/focus-ring.ts`), "all");
+  assert.equal(impact(`${ui}/theme.ts`), "all");
 });
 
 test("a UI file no page renders impacts no page", () => {
@@ -121,7 +139,7 @@ test("scope narrows routes by impact and falls back to every route for anything 
   assert.deepEqual(scope(`${content}/components/select/Default.tsx`).routes, [select]);
   // No page is affected, but an empty list would mean "every route".
   assert.deepEqual(scope(`${ui}/primitives.ts`).routes, ["/"]);
-  assert.deepEqual(scope(`${ui}/button.tsx`).routes, []);
+  assert.deepEqual(scope(`${ui}/styles/focus-ring.ts`).routes, []);
   assert.deepEqual(scope(`${ui}/select.tsx`, "packages/tokens/src/color.ts").routes, []);
   assert.deepEqual(scope(`${ui}/select.tsx`, `${ui}/styles/global.css`).routes, []);
 });
@@ -195,7 +213,7 @@ test("changeset entries alone need no browser jobs", () => {
   });
 });
 
-test("the real repository graph bounds a leaf component and not the shared shell", () => {
+test("the real repository graph bounds components and not shared styles", () => {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const impact = buildImpact(readSources(root));
   const collapsible = impact(`${ui}/collapsible.tsx`);
@@ -203,5 +221,8 @@ test("the real repository graph bounds a leaf component and not the shared shell
   assert.ok(collapsible.includes("/docs/components/collapsible"));
   assert.ok(collapsible.length < 10, `collapsible reaches ${collapsible.length} pages`);
   assert.equal(impact(`${ui}/styles/merge-styles.ts`), "all");
-  assert.equal(impact(`${ui}/button.tsx`), "all");
+  const button = impact(`${ui}/button.tsx`);
+  assert.ok(Array.isArray(button), "a shell component is sampled");
+  assert.ok(button.includes("/docs/installation"), "the sample covers a guide layout");
+  assert.equal(impact.shell?.(`${ui}/button.tsx`), true);
 });
