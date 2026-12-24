@@ -13,6 +13,12 @@ import ToastPositions from "../../../../docs/src/docs/_content/components/toast/
 import ToggleGroupVariants from "../../../../docs/src/docs/_content/components/toggle-group/Variants";
 import ToggleVariants from "../../../../docs/src/docs/_content/components/toggle/Variants";
 import TypographyExample from "../../../../docs/src/docs/_content/foundations/typography/TypographyExample";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "../../dist/accordion.js";
 import { Button } from "../../dist/button.js";
 import { Card, CardContent, CardDescription } from "../../dist/card.js";
 import {
@@ -238,6 +244,21 @@ function DatePickerExample() {
   );
 }
 function App() {
+  if (fixture === "accordion-width")
+    return (
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <div style={{ display: "flex", justifyContent: "center", minWidth: 0 }}>
+          <Accordion>
+            <AccordionItem value="shipping">
+              <AccordionTrigger>Delivery</AccordionTrigger>
+              <AccordionContent>
+                Standard delivery takes two to three business days, excluding public holidays.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+      </div>
+    );
   if (fixture === "date-picker-value") return <DatePickerExample />;
   if (fixture === "visual") return <VisualSheet id={params.get("sheet")!} />;
   if (fixture === "destructive")

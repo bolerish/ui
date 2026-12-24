@@ -59,6 +59,8 @@ const styles = stylex.create({
   },
   panel: {
     color: colorVars.fgSecondary,
+    // Panel content must not change the accordion's intrinsic width when it opens.
+    contain: "inline-size",
     fontSize: typo.fontSizeSm,
     height: "var(--accordion-panel-height)",
     lineHeight: typo.lineHeightNormal,
