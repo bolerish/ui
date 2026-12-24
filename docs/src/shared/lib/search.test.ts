@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
+import { isNewComponent } from "./component-releases.ts";
 import { searchDocuments, searchText, type SearchDocument } from "./search.ts";
 
 test("search finds body text, combines terms and shows a nearby excerpt", () => {
@@ -121,9 +122,17 @@ test("generated localized indexes cover all docs and search actual body content"
       ),
     );
     assert.ok(!index.some((item) => item.slug === "content-row"));
+    // A release can leave nothing new, so compare with the release metadata.
     assert.deepEqual(
-      searchDocuments(index, "#New").map((item) => item.slug),
-      ["rolling-number"],
+      searchDocuments(index, "#New")
+        .map((item) => `${item.section}/${item.slug}`)
+        .sort(),
+      expected
+        .filter((path) => {
+          const [section, slug] = path.split("/");
+          return isNewComponent(section, slug);
+        })
+        .sort(),
     );
   }
 });
