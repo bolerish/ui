@@ -5,7 +5,6 @@ import { NO_PAGE_EFFECT, buildImpact, isUiTest, readSources, type Impact } from 
 import {
   COMPONENT_EXAMPLES,
   EXAMPLE_AUDIT,
-  RELEASE_SPEC,
   docsMatrix,
   docsSpecsFor,
   readSuites,
@@ -52,40 +51,24 @@ export type Scope = {
 /** The browser harness serves only UI browser specs and visual sheets; docs never load it. */
 const UI_HARNESS = "packages/ui/test/browser/";
 const UI_FIXTURE = /^packages\/ui\/test\/browser\/fixtures\/([a-z0-9-]+)\.tsx$/;
-const PACKAGE_CHANGELOG = /^packages\/[a-z-]+\/CHANGELOG\.md$/;
 const PACKAGE_MANIFEST = /^packages\/[a-z-]+\/package\.json$/;
 
-/** A manifest without what `changeset version` rewrites: its version and workspace peer ranges. */
-function withoutVersions(text: string) {
-  const manifest = JSON.parse(text);
-  delete manifest.version;
-  for (const field of ["dependencies", "peerDependencies"])
-    for (const name of Object.keys(manifest[field] ?? {}))
-      if (name.startsWith("@bolerish/")) manifest[field][name] = "";
-  return JSON.stringify(manifest);
-}
-
-/** Whether a change to `file` only records a release. `read` returns undefined for a missing side. */
-export function isReleaseMetadata(
-  file: string,
-  read: (side: "base" | "head") => string | undefined,
-) {
-  if (PACKAGE_CHANGELOG.test(file)) return true;
+/**
+ * Whether a change to `file` sets a new package version. Such a pull request is not narrowed: it
+ * runs what a push to main runs, so publishing can rely on it. `read` returns undefined when a side
+ * of the file is missing.
+ */
+export function changesVersion(file: string, read: (side: "base" | "head") => string | undefined) {
   if (!PACKAGE_MANIFEST.test(file)) return false;
   const [base, head] = [read("base"), read("head")];
-  if (base === undefined || head === undefined) return false;
-  return withoutVersions(base) === withoutVersions(head);
+  if (head === undefined) return false;
+  return base === undefined || JSON.parse(base).version !== JSON.parse(head).version;
 }
 
 const COMPONENT_PAGE = /^\/docs\/components\/([a-z0-9-]+)$/;
 const COMPONENT_FILE = /^docs\/src\/docs\/_content\/components\/([a-z0-9-]+)\/[^/]+\.tsx?$/;
 
-export function scopeOf(
-  files: readonly string[],
-  impact?: Impact,
-  suites?: Suites,
-  releaseFiles: ReadonlySet<string> = new Set(),
-): Scope {
+export function scopeOf(files: readonly string[], impact?: Impact, suites?: Suites): Scope {
   let ui = false;
   let docs = false;
   let lint = false;
@@ -118,13 +101,6 @@ export function scopeOf(
         }
         continue;
       }
-      if (releaseFiles.has(file)) {
-        // Docs read the UI version: the static contracts and the New badge follow it.
-        docs = true;
-        routes.add("/");
-        docsSpecs.add(RELEASE_SPEC);
-        continue;
-      }
       if (file.startsWith(UI_HARNESS)) {
         ui = true;
         const fixture = file.match(UI_FIXTURE)?.[1];
@@ -152,8 +128,6 @@ export function scopeOf(
     );
     const guide = file.match(/^docs\/src\/docs\/_content\/guides\/([a-z0-9-]+)\.mdx$/);
     const affected = impact?.(file);
-    // Navigation, search and settings specs exercise the shell on whichever page they open.
-    if (impact?.shell?.(file)) allDocsSpecs = true;
     if (affected === "all") allRoutes = true;
     // An empty list means "every route" downstream, so a change with no page impact keeps "/".
     else if (affected) for (const route of affected.length ? affected : ["/"]) routes.add(route);
@@ -250,6 +224,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     components: null,
   };
   let formatOnly = false;
+  // Whether the jobs are at least what a push to main would run for the same change.
+  let complete = true;
   const event = process.env.EVENT_NAME;
   const base = process.env.BASE_SHA;
   const head = process.env.HEAD_SHA;
@@ -265,10 +241,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     )
       .split("\0")
       .filter(Boolean);
-    // Pull requests narrow routes and browser specs by import impact. Pushes to main keep the
-    // coarse rules, so a dependency edge the graph missed is still caught there before release.
-    const pullRequest = event === "pull_request";
-    const mergeBase = pullRequest ? git("merge-base", base, head).trim() : base;
+    // Pull requests narrow routes and browser specs by import impact. Pushes to main and pull
+    // requests that set a package version keep the coarse rules, so a dependency edge the graph
+    // missed is still caught before release.
+    const mergeBase =
+      event === "pull_request" ? git("merge-base", base, head).trim() : (base as string);
     const readAt = (commit: string, file: string) => {
       try {
         return git("show", `${commit}:${file}`);
@@ -276,22 +253,21 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
         return undefined;
       }
     };
-    const releaseFiles = new Set(
-      pullRequest
-        ? files.filter((file) =>
-            isReleaseMetadata(file, (side) => readAt(side === "base" ? mergeBase : head, file)),
-          )
-        : [],
-    );
+    const narrow =
+      event === "pull_request" &&
+      !files.some((file) =>
+        changesVersion(file, (side) => readAt(side === "base" ? mergeBase : head, file)),
+      );
     scope = scopeOf(
       files,
-      pullRequest ? buildImpact(readSources(process.cwd())) : undefined,
-      pullRequest ? readSuites(process.cwd()) : undefined,
-      releaseFiles,
+      narrow ? buildImpact(readSources(process.cwd())) : undefined,
+      narrow ? readSuites(process.cwd()) : undefined,
     );
     formatOnly = files.length > 0 && files.every((file) => file === ".oxfmtrc.json");
+    complete = !narrow && !formatOnly;
   }
   console.log(`format_only=${formatOnly}`);
+  console.log(`complete=${complete}`);
   const { uiSpecs, uiExamples, docsSpecs, components, ...flags } = scope;
   for (const [name, value] of Object.entries(flags))
     console.log(`${name}=${JSON.stringify(value)}`);

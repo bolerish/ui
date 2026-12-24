@@ -14,8 +14,6 @@ export type RouteImpact = readonly string[] | "all";
  */
 export type Impact = {
   (file: string): RouteImpact | undefined;
-  /** Whether the shared docs shell renders this component, so every page shows the same copy. */
-  shell?(file: string): boolean;
   modules?(file: string): ReadonlySet<string> | undefined;
   pages?(file: string): readonly string[] | undefined;
 };
@@ -27,15 +25,6 @@ const SOURCE_FILE = /\.(?:tsx?|mdx)$/;
 const TEST_FILE = /\.(?:test|spec)\.[tj]sx?$|\.d\.ts$/;
 const IMPORT = /(?:from\s*|import\s*\(?\s*)["']([^"']+)["']/g;
 const UI_MODULE = /^[a-z0-9.-]+$/;
-/** A component file. Theme, token and shared style modules are `.ts` and can repaint any page. */
-const UI_COMPONENT = /^packages\/ui\/src\/([a-z0-9-]+)\.tsx$/;
-/** One page per docs layout. Auditing them covers the shell that every other page repeats. */
-export const SHELL_PAGES = [
-  "/",
-  "/docs/components/button",
-  "/docs/foundations/color",
-  "/docs/installation",
-];
 
 /**
  * Verification workflows and setup actions change how checks run, not what a page renders, so they
@@ -150,30 +139,20 @@ export function buildImpact(sources: Sources): Impact {
       .map(([route]) => route)
       .sort();
 
-  const inShell = (file: string) =>
-    [...modulesReaching(file)].some((name) => shellModules.has(name));
-  const isShellComponent = (file: string) => {
-    const name = file.match(UI_COMPONENT)?.[1];
-    return !unbounded && !!name && inShell(file);
-  };
-
   const impact: Impact = (file) => {
     if (NO_PAGE_EFFECT.some((pattern) => pattern.test(file))) return [];
     if (!sources.has(file)) return undefined;
     if (file.startsWith(UI_SRC)) {
       if (unbounded) return "all";
       const reached = modulesReaching(file);
-      if (isShellComponent(file))
-        return [...new Set([...SHELL_PAGES, ...pagesReaching(reached)])].sort();
-      // Shared styles and appearance modules in the shell can repaint any page differently.
-      return inShell(file) ? "all" : pagesReaching(reached);
+      if ([...reached].some((name) => shellModules.has(name))) return "all";
+      return pagesReaching(reached);
     }
     const route = contentRoute(file);
     if (!route) return undefined;
     const users = importedBy.get(route) ?? new Set<string>();
     return users.has("*") ? "all" : [route, ...users].sort();
   };
-  impact.shell = (file) => isUiSource(file) && isShellComponent(file);
   impact.modules = (file) => (isUiSource(file) ? modulesReaching(file) : undefined);
   impact.pages = (file) =>
     isUiSource(file) && !unbounded ? pagesReaching(modulesReaching(file)) : undefined;
