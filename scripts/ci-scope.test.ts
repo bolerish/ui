@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { buildImpact } from "./ci-impact.ts";
-import { browserScope, scopeOf } from "./ci-scope.ts";
+import { browserScope, isReleaseMetadata, scopeOf } from "./ci-scope.ts";
 import type { Suites } from "./ci-suites.ts";
 
 test("docs and lint changes omit only UI browsers; shared and unknown changes run both", () => {
@@ -302,4 +302,66 @@ test("without a graph or suites the visual check runs for any shared change", ()
   assert.equal(scopeOf(["docs/src/shared/theme.ts"]).visual, true);
   assert.equal(scopeOf(["docs/src/docs/_content/components/button/docs.mdx"]).visual, false);
   assert.equal(scopeOf([`${ui}/badge.tsx`], visualImpact).visual, true);
+});
+
+const harnessImpact = buildImpact(new Map());
+const harnessSuites: Suites = {
+  uiModules: [],
+  uiSpecs: ["src/accordion.browser.spec.ts", "src/dialog.browser.spec.ts"],
+  docsSpecs: new Map(),
+  visualModules: [],
+  fixtureSpecs: new Map([["accordion-width", ["src/accordion.browser.spec.ts"]]]),
+};
+
+test("a browser fixture runs the specs that open it and nothing else", () => {
+  const scope = scopeOf(
+    ["packages/ui/test/browser/fixtures/accordion-width.tsx"],
+    harnessImpact,
+    harnessSuites,
+  );
+  assert.equal(scope.ui, true);
+  assert.equal(scope.docs, false);
+  assert.equal(scope.visual, false);
+  assert.deepEqual(scope.uiSpecs, ["src/accordion.browser.spec.ts"]);
+});
+
+test("the shared harness and unreferenced fixtures run every UI spec without docs", () => {
+  for (const [file, visual] of [
+    ["packages/ui/test/browser/main.tsx", true],
+    ["packages/ui/test/browser/fixtures/unreferenced.tsx", false],
+  ] as const) {
+    const scope = scopeOf([file], harnessImpact, harnessSuites);
+    assert.deepEqual(
+      { ui: scope.ui, docs: scope.docs, visual: scope.visual, uiSpecs: scope.uiSpecs },
+      { ui: true, docs: false, visual, uiSpecs: null },
+      file,
+    );
+  }
+});
+
+test("a version bump checks the docs that follow the version and no browsers for UI", () => {
+  const files = ["packages/ui/package.json", "packages/ui/CHANGELOG.md"];
+  const scope = scopeOf(files, harnessImpact, harnessSuites, new Set(files));
+  assert.deepEqual(
+    { ui: scope.ui, docs: scope.docs, lint: scope.lint, visual: scope.visual },
+    { ui: false, docs: true, lint: false, visual: false },
+  );
+  assert.deepEqual(scope.routes, ["/"]);
+  assert.deepEqual(scope.docsSpecs, ["test/new-components.browser.spec.ts"]);
+});
+
+test("only version and workspace range edits count as release metadata", () => {
+  const manifest = (version: string, range: string, react: string) =>
+    JSON.stringify({ version, peerDependencies: { "@bolerish/ui": range, react } });
+  const check = (head: string | undefined) =>
+    isReleaseMetadata("packages/json-render/package.json", (side) =>
+      side === "base" ? manifest("1.0.0", "^2.2.0", "^19") : head,
+    );
+  assert.equal(check(manifest("1.0.1", "^2.2.1", "^19")), true);
+  assert.equal(check(manifest("1.0.1", "^2.2.1", "^20")), false);
+  assert.equal(check(undefined), false);
+  assert.equal(
+    isReleaseMetadata("docs/package.json", () => "{}"),
+    false,
+  );
 });

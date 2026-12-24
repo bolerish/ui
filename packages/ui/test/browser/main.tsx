@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 
 import AccountCreationForm from "../../../../docs/src/docs/_content/components/card/AccountCreationForm";
@@ -13,12 +13,6 @@ import ToastPositions from "../../../../docs/src/docs/_content/components/toast/
 import ToggleGroupVariants from "../../../../docs/src/docs/_content/components/toggle-group/Variants";
 import ToggleVariants from "../../../../docs/src/docs/_content/components/toggle/Variants";
 import TypographyExample from "../../../../docs/src/docs/_content/foundations/typography/TypographyExample";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "../../dist/accordion.js";
 import { Button } from "../../dist/button.js";
 import { Card, CardContent, CardDescription } from "../../dist/card.js";
 import {
@@ -83,6 +77,9 @@ import { brandColors, brandShadows } from "./theme.stylex";
 import ToggleIcons from "./ToggleIcons";
 
 import "../../dist/global.css";
+
+// A fixture added here as its own file selects only the specs that open it in pull-request CI.
+const fixtures = import.meta.glob<{ default: ComponentType }>("./fixtures/*.tsx", { eager: true });
 
 const params = new URLSearchParams(location.search);
 const fixture = params.get("fixture");
@@ -244,21 +241,8 @@ function DatePickerExample() {
   );
 }
 function App() {
-  if (fixture === "accordion-width")
-    return (
-      <div style={{ display: "flex", justifyContent: "center" }}>
-        <div style={{ display: "flex", justifyContent: "center", minWidth: 0 }}>
-          <Accordion>
-            <AccordionItem value="shipping">
-              <AccordionTrigger>Delivery</AccordionTrigger>
-              <AccordionContent>
-                Standard delivery takes two to three business days, excluding public holidays.
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-      </div>
-    );
+  const Fixture = fixtures[`./fixtures/${fixture}.tsx`]?.default;
+  if (Fixture) return <Fixture />;
   if (fixture === "date-picker-value") return <DatePickerExample />;
   if (fixture === "visual") return <VisualSheet id={params.get("sheet")!} />;
   if (fixture === "destructive")
