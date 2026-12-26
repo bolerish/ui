@@ -23,6 +23,7 @@
     "release": "pnpm check && pnpm test && pnpm build:ui && pnpm pack:check && pnpm build:docs && changeset publish",
     "release:status": "changeset status",
     "test": "pnpm test:tokens && pnpm test:ui && pnpm test:lint && pnpm test:mcp && pnpm test:release && pnpm --filter @bolerish/json-render test",
+    "test:affected": "node --experimental-strip-types scripts/test-affected.ts",
     "test:lint": "pnpm --filter @bolerish/ui-lint test",
     "test:mcp": "pnpm --filter @bolerish/docs-mcp test",
     "test:release": "node --experimental-strip-types --test .changeset/release.test.ts",

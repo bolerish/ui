@@ -63,6 +63,11 @@ runtime checks in `docs/test/`. Release policy tests live beside
 `.changeset/config.json`. Exclude colocated tests from production compilation
 and published artifacts.
 
+While iterating, run `pnpm test:affected` (add `--dry-run` to see the plan). It
+runs only the browser specs and docs pages the change can affect, using the same
+rules as pull requests in CI. Leave the full browser suites to CI unless the
+change is to the test harness or CI scope itself.
+
 Write expectations from the intended public behavior and run the code through its
 real boundary. Do not copy implementation logic into tests or use source-text
 matches as evidence that behavior works. Keep necessary file/export conventions
