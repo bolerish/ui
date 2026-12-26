@@ -67,10 +67,21 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     ? commandsFor(scopeOf(files, buildImpact(readSources(root)), readSuites(root)))
     : [];
   if (!commands.length) console.log(`No browser tests are affected since ${base}.`);
+  const failed: string[] = [];
   for (const { args: command, env } of commands) {
-    console.log(`$ pnpm ${command.join(" ")}`);
-    if (!dryRun) {
+    const line = `pnpm ${command.join(" ")}`;
+    console.log(`$ ${line}`);
+    if (dryRun) continue;
+    try {
       execFileSync("pnpm", command, { stdio: "inherit", env: { ...process.env, ...env } });
+    } catch {
+      failed.push(line);
+      // The docs browser groups read the build output, so they cannot run without it.
+      if (command[0] === "build:docs") break;
     }
+  }
+  if (failed.length) {
+    console.error(`Failed:\n${failed.join("\n")}`);
+    process.exitCode = 1;
   }
 }
