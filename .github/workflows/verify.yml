@@ -16,7 +16,9 @@ permissions:
 
 jobs:
   changes:
-    runs-on: ubuntu-latest
+    # Every other job waits for this one. The single-CPU runner starts sooner, and its image already
+    # has Node.js.
+    runs-on: ubuntu-slim
     outputs:
       format_only: ${{ steps.scope.outputs.format_only }}
       complete: ${{ steps.scope.outputs.complete }}
@@ -33,10 +35,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          package-manager-cache: false
       - id: scope
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -155,7 +153,7 @@ jobs:
     name: verify
     if: always()
     needs: [changes, docs-build, checks, ui-browser, docs, ui-lint-engines, ui-visual]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - name: Require all selected checks to pass
         env:
