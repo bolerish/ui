@@ -20,7 +20,6 @@ const styles = stylex.create({
     borderBottomStyle: "solid",
     borderBottomWidth: sizeVars.stroke,
   },
-  body: {},
   footer: {
     backgroundColor: colorVars.bgSubtle,
     borderTopColor: colorVars.strokeDefault,
@@ -90,7 +89,7 @@ export function TableBody({
   xstyle,
   ...props
 }: StyledProps<ComponentProps<"tbody">> & { xstyle?: stylex.StyleXStyles }) {
-  return <tbody {...props} {...mergeStyles(stylex.props(styles.body, xstyle), className, style)} />;
+  return <tbody {...props} {...mergeStyles(stylex.props(xstyle), className, style)} />;
 }
 
 export function TableFooter({

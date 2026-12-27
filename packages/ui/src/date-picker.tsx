@@ -55,7 +55,6 @@ const styles = stylex.create({
   calendar: { padding: 0, width: "var(--anchor-width)" },
   calendarContent: { width: "100%" },
   icon: { flexShrink: 0, width: sizeVars.iconSm, height: sizeVars.iconSm },
-  value: { fontWeight: typo.fontWeightRegular },
 });
 
 export type DatePickerProps = {
@@ -111,7 +110,7 @@ export function DatePicker(props: DatePickerProps) {
               )}
             >
               {selectedValue ? (
-                <span {...stylex.props(styles.value)}>{format(selectedValue)}</span>
+                <span>{format(selectedValue)}</span>
               ) : (
                 <span {...stylex.props(styles.placeholder)}>{placeholder}</span>
               )}

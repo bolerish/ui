@@ -34,9 +34,6 @@ const styles = stylex.create({
     paddingInlineEnd: spacingVars.space8,
     transitionProperty: "background-color, border-color, color, outline-color, outline-offset",
     width: "100%",
-    ":hover:not(:disabled):not(:user-invalid):not(:focus-visible)": {
-      borderColor: colorVars.strokeControl,
-    },
     ":focus-visible": {
       borderColor: colorVars.strokeFocus,
     },
@@ -45,7 +42,6 @@ const styles = stylex.create({
       borderColor: colorVars.strokeDefault,
       color: colorVars.fgDisabled,
       cursor: "not-allowed",
-      ":hover": { borderColor: colorVars.strokeDefault },
     },
   },
 

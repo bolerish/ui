@@ -156,7 +156,6 @@ const styles = stylex.create({
   triggerDisabled: {
     color: colorVars.fgDisabled,
     cursor: "not-allowed",
-    ":hover": { backgroundColor: "transparent" },
   },
   positioner: { zIndex: layerVars.popup },
   popup: {

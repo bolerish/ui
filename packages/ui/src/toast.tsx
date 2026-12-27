@@ -151,7 +151,7 @@ const styles = stylex.create({
     display: "flex",
     gap: spacingVars.space3,
     height: "100%",
-    minHeight: toastViewportVars.contentMinHeight,
+    minHeight: "4.75rem",
     overflow: "hidden",
     padding: spacingVars.space4,
     position: "relative",

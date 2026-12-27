@@ -394,19 +394,15 @@ export function SidebarMenuButton({
       align={iconOnly ? "center" : "start"}
       {...props}
       aria-current={isActive ? "page" : undefined}
-      {...mergeStyles(
-        stylex.props(styles.menuButton, iconOnly && styles.iconButton, isActive && styles.active),
-        className,
-        {
-          paddingInline: spacingVars.space2,
-          textDecoration: "none",
-          fontWeight: isActive ? typo.fontWeightMedium : typo.fontWeightRegular,
-          ...(isActive ? { backgroundColor: colorVars.bgSelected } : {}),
-          height: state.isMobile ? 44 : 32,
-          ...(iconOnly ? { width: 32, paddingInline: 0 } : {}),
-          ...style,
-        },
-      )}
+      {...mergeStyles(stylex.props(styles.menuButton, iconOnly && styles.iconButton), className, {
+        paddingInline: spacingVars.space2,
+        textDecoration: "none",
+        fontWeight: isActive ? typo.fontWeightMedium : typo.fontWeightRegular,
+        ...(isActive ? { backgroundColor: colorVars.bgSelected } : {}),
+        height: state.isMobile ? 44 : 32,
+        ...(iconOnly ? { width: 32, paddingInline: 0 } : {}),
+        ...style,
+      })}
       title={tooltip}
     >
       {icon ? (
@@ -528,7 +524,6 @@ const styles = stylex.create({
   },
   iconButton: { justifyContent: "center" },
   menuButton: { width: "100%", justifyContent: "flex-start", borderRadius: radiusVars.md },
-  active: { backgroundColor: colorVars.bgSelected },
   floating: { borderRadius: radiusVars.lg, border: `1px solid ${colorVars.strokeDefault}` },
   srOnly: {
     position: "absolute",
