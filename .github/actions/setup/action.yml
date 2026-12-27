@@ -3,10 +3,35 @@ description: Install the pinned Node and pnpm versions and workspace dependencie
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v6
-    - uses: actions/setup-node@v6
+    # GitHub's runners have Node 24 already. actions/setup-node only has to put it on the path, but takes
+    # three to four seconds to report the npm and Yarn versions, so it is the fallback.
+    - id: node
+      shell: bash
+      run: |
+        node=$(find "$RUNNER_TOOL_CACHE/node" -maxdepth 3 -path '*/24.*/x64/bin' 2> /dev/null | sort -V | tail -1)
+        if [ -n "$node" ]; then echo "$node" >> "$GITHUB_PATH"; else echo "missing=true" >> "$GITHUB_OUTPUT"; fi
+    - if: steps.node.outputs.missing
+      uses: actions/setup-node@v6
       with:
         node-version: 24
-        cache: pnpm
+        package-manager-cache: false
+    # pnpm is one native binary. The lockfile pins its hash, like that of every other package.
+    - shell: bash
+      run: |
+        version=$(sed -n 's/.*"packageManager": "pnpm@\(.*\)".*/\1/p' package.json)
+        hash=$(grep -A1 "'@pnpm/exe.linux-x64@$version':" pnpm-lock.yaml | sed -n 's/.*sha512-\([^}]*\)}.*/\1/p' | head -1)
+        if [ -z "$hash" ]; then
+          echo "::error::pnpm-lock.yaml has no hash for pnpm $version. Run pnpm install and commit the lockfile."
+          exit 1
+        fi
+        archive=$RUNNER_TEMP/pnpm.tgz
+        curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+          "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-$version.tgz"
+        echo "$(echo "$hash" | base64 --decode | od -An -v -tx1 | tr -d ' \n')  $archive" | sha512sum --check --quiet
+        mkdir -p "$RUNNER_TOOL_CACHE/pnpm/$version"
+        tar --extract --gzip --file "$archive" --directory "$RUNNER_TOOL_CACHE/pnpm/$version" --strip-components 1 package/pnpm
+        echo "$RUNNER_TOOL_CACHE/pnpm/$version" >> "$GITHUB_PATH"
+    # No pnpm store cache: a runner downloads the packages from the registry faster than it restores
+    # and unpacks the 180 MB archive.
     - run: pnpm install --frozen-lockfile
       shell: bash
