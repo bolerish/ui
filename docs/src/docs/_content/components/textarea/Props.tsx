@@ -15,10 +15,3 @@ export const propExamples = {
     "6": <Textarea aria-label="Description" rows={6} defaultValue="Project notes" />,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["aria-invalid"]["false"]
-    /* @example-end */
-  );
-}

@@ -29,10 +29,3 @@ export const propExamples = {
     ),
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["level"]["1"]
-    /* @example-end */
-  );
-}

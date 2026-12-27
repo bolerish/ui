@@ -1,4 +1,4 @@
-import { spacingVars, typo } from "@bolerish/tokens/semantic.stylex";
+import { typo } from "@bolerish/tokens/semantic.stylex";
 import {
   Accordion,
   AccordionContent,
@@ -7,24 +7,16 @@ import {
 } from "@bolerish/ui/accordion";
 import * as stylex from "@stylexjs/stylex";
 const layout = stylex.create({
-  preview: {
-    alignItems: "center",
-    display: "flex",
-    flexWrap: "wrap",
-    fontSize: typo.fontSizeSm,
-    gap: spacingVars.space3,
-    lineHeight: typo.lineHeightNormal,
-    justifyContent: "center",
-    width: "100%",
-  },
   componentWidth: {
+    fontSize: typo.fontSizeSm,
+    lineHeight: typo.lineHeightNormal,
     maxWidth: "28rem",
     width: "100%",
   },
 });
 export default function OpenMultipleItems() {
   return (
-    <div {...stylex.props(layout.preview, layout.componentWidth)}>
+    <div {...stylex.props(layout.componentWidth)}>
       {/* @example-start */}
       <Accordion defaultValue={["email", "push"]} multiple>
         <AccordionItem value="email">

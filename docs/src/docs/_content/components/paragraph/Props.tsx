@@ -7,10 +7,3 @@ export const propExamples = {
     caption: <Paragraph variant="caption">Project updates appear here.</Paragraph>,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["variant"]["body"]
-    /* @example-end */
-  );
-}

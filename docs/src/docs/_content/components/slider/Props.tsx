@@ -11,10 +11,3 @@ export const propExamples = {
     true: <Slider aria-label="Volume" disabled={true} defaultValue={40} />,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["defaultValue"]["0"]
-    /* @example-end */
-  );
-}

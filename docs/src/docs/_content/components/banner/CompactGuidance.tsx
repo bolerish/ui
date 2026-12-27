@@ -27,11 +27,9 @@ export default function CompactGuidance() {
           <BannerDescription>A DNS record with this name already exists.</BannerDescription>
         </BannerContent>
         <BannerActions>
-          {
-            <Link href="#" variant="current">
-              Manage DNS
-            </Link>
-          }
+          <Link href="#" variant="current">
+            Manage DNS
+          </Link>
         </BannerActions>
       </Banner>
       {/* @example-end */}

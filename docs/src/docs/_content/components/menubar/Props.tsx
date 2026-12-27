@@ -102,10 +102,3 @@ export const propExamples = {
     ),
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["align"]["start"]
-    /* @example-end */
-  );
-}

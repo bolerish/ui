@@ -51,10 +51,3 @@ export const propExamples = {
     ),
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["position"]["top-left"]
-    /* @example-end */
-  );
-}

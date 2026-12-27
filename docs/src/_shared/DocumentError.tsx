@@ -22,7 +22,6 @@ export function DocumentError() {
   );
 }
 
-// These dimensions preserve the documentation layout; controls keep their own DS behavior.
 const styles = stylex.create({
   error: {
     minHeight: "50dvh",

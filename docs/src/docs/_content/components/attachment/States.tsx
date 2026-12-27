@@ -12,21 +12,12 @@ import { DownloadSimpleIcon, FileIcon, XIcon } from "@phosphor-icons/react/ssr";
 import * as stylex from "@stylexjs/stylex";
 const layout = stylex.create({
   preview: {
-    alignItems: "center",
+    alignItems: "stretch",
     display: "flex",
-    flexWrap: "wrap",
+    flexDirection: "column",
     fontSize: typo.fontSizeSm,
     gap: spacingVars.space3,
     lineHeight: typo.lineHeightNormal,
-    justifyContent: "center",
-    width: "100%",
-  },
-  column: {
-    alignItems: "stretch",
-    flexDirection: "column",
-    flexWrap: "nowrap",
-  },
-  componentWidth: {
     maxWidth: "28rem",
     width: "100%",
   },
@@ -60,7 +51,7 @@ function FileAttachment({ error = false }: { error?: boolean }) {
 
 export default function States() {
   return (
-    <div {...stylex.props(layout.preview, [layout.column, layout.componentWidth])}>
+    <div {...stylex.props(layout.preview)}>
       {/* @example-start */}
       <FileAttachment />
       <FileAttachment error />

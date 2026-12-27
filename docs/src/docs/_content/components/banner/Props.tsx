@@ -16,10 +16,3 @@ export const propExamples = {
     ),
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["size"]["sm"]
-    /* @example-end */
-  );
-}

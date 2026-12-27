@@ -1,6 +1,6 @@
 import { Badge } from "@bolerish/ui/badge";
 
-function BadgeExample() {
+export default function Variants() {
   return (
     <>
       {/* @example-start */}
@@ -12,7 +12,4 @@ function BadgeExample() {
       {/* @example-end */}
     </>
   );
-}
-export default function Variants() {
-  return <BadgeExample />;
 }
