@@ -74,3 +74,9 @@ Report detected, surviving, compile-invalid and unexecuted cases separately.
 Investigate survivors for missing branches and boundary inputs; document equivalent
 or non-behavioral mutations instead of chasing a 100% score. Passing tests and
 mutation checks do not establish that the requirements themselves are correct.
+
+Before `playwright install`, check that the browser cache is writable. If
+`~/Library/Caches/ms-playwright` is not writable, the install waits about eight
+minutes on its lock and then fails with `EACCES ... __dirlock`. In that case,
+set `PLAYWRIGHT_BROWSERS_PATH` to one shared writable directory for every
+worktree. Do not use `BROWSER_EXECUTABLE_PATH` to run an older cached Chromium.
