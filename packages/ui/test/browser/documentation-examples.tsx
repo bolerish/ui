@@ -8,8 +8,7 @@ const examples = import.meta.glob<{ default: ComponentType }>(
 export function DocumentationExample({ name }: { name: string }) {
   const module = Object.entries(examples).find(([path]) =>
     path.endsWith("/" + name + "/Default.tsx"),
-  )?.[1];
-  if (!module) throw new Error("Unknown Default example: " + name);
+  )![1];
   const Example = module.default;
   const keyboardBoundary = name === "tabs" || new URLSearchParams(location.search).has("keyboard");
   const Container = name === "sidebar" ? "div" : "main";

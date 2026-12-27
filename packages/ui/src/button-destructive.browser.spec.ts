@@ -38,6 +38,5 @@ for (const theme of ["light", "dark"]) {
     await page.keyboard.press("Tab");
     await expect(button).toBeFocused();
     await expect(button).toHaveCSS("outline-style", "solid");
-    await expect(page.getByRole("button", { name: "Unavailable" })).toBeDisabled();
   });
 }

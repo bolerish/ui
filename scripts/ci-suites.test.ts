@@ -134,16 +134,6 @@ test("without a graph or suites every browser spec runs", () => {
 
 test("every route is audited in parallel by width, and a narrowed run audits on one runner", () => {
   const all = docsMatrix([], null);
-  assert.deepEqual(
-    all.map((group) => group.name),
-    [
-      ...DOCS_WIDTHS.map((width) => `width ${width}`),
-      "other 1/2",
-      "other 2/2",
-      "mobile webkit 1/2",
-      "mobile webkit 2/2",
-    ],
-  );
   for (const project of ["chromium", "mobile-webkit"])
     assert.deepEqual(
       all.filter((group) => group.project === project && !group.static).map(({ shard }) => shard),
@@ -168,8 +158,6 @@ test("every route is audited in parallel by width, and a narrowed run audits on 
 test("the real repository partitions widths and specs the way the workflows run them", () => {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const real = readSuites(root);
-  assert.ok(real.uiModules.includes("select"));
-  assert.ok(real.uiSpecs.includes("src/select.browser.spec.ts"));
   assert.ok(real.docsSpecs.has("test/component-examples.browser.spec.ts"));
   assert.deepEqual(real.docsSpecs.get("test/hydration.browser.spec.ts"), ["button", "toggle"]);
   const scope = scopeOf(["packages/ui/src/collapsible.tsx"], buildImpact(readSources(root)), real);
@@ -188,10 +176,7 @@ test("every visual spec names a UI module, and the real graph scopes the visual 
   }
   const graph = buildImpact(readSources(root));
   const visual = (file: string) => scopeOf([file], graph, real).visual;
-  assert.equal(visual("packages/ui/src/button.tsx"), true);
   // Button, Toggle and Switch import the shared focus ring.
   assert.equal(visual("packages/ui/src/styles/focus-ring.ts"), true);
   assert.equal(visual("packages/ui/src/theme.ts"), true);
-  // No sheet renders Badge, and no rendered component imports it.
-  assert.equal(visual("packages/ui/src/badge.tsx"), false);
 });

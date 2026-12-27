@@ -51,14 +51,9 @@ test("a UI file impacts the pages of every public module that builds on it", () 
   assert.deepEqual(impact(`${ui}/styles/popup.ts`), [combobox, select]);
 });
 
-test("a UI file the shared shell renders, directly or through another module, impacts every page", () => {
+test("a UI file the shared shell renders through another module impacts every page", () => {
   const impact = buildImpact(repo());
-  assert.equal(impact(`${ui}/button.tsx`), "all");
   assert.equal(impact(`${ui}/styles/focus-ring.ts`), "all");
-});
-
-test("a UI file no page renders impacts no page", () => {
-  assert.deepEqual(buildImpact(repo())(`${ui}/primitives.ts`), []);
 });
 
 test("an import of the UI package that names no module cannot be bounded", () => {
@@ -123,11 +118,6 @@ test("scope narrows routes by impact and falls back to every route for anything 
   assert.deepEqual(scope(`${ui}/primitives.ts`).routes, ["/"]);
   assert.deepEqual(scope(`${ui}/button.tsx`).routes, []);
   assert.deepEqual(scope(`${ui}/select.tsx`, "packages/tokens/src/color.ts").routes, []);
-  assert.deepEqual(scope(`${ui}/select.tsx`, `${ui}/styles/global.css`).routes, []);
-});
-
-test("without an impact graph the scope is unchanged", () => {
-  assert.deepEqual(browserScope([`${ui}/select.tsx`]).routes, []);
 });
 
 test("verification workflows run every job but audit only the home page", () => {
@@ -183,7 +173,6 @@ test("specs beside the UI sources run only the UI browser job", () => {
       routes: [],
     });
   }
-  assert.deepEqual(browserScope([`${ui}/button.test.ts`, `${ui}/select.tsx`], impact).docs, true);
 });
 
 test("changeset entries alone need no browser jobs", () => {

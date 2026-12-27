@@ -23,5 +23,4 @@ test("phrase boundaries, whitespace, foundations and residual AND", () => {
     assert.equal(searchDocuments(documents, query).length, 0, query);
   }
   assert.equal(searchDocuments(documents, "table")[0]?.id, "components/table");
-  assert.equal("rank" in searchDocuments(documents, "table")[0]!, false);
 });

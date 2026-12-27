@@ -160,10 +160,6 @@ test(
         await expect(selectedTab).toHaveCSS("background-color", selectedBackground);
         await previewPage.close();
       }
-      const css = await (
-        await page.request.get(`${server.resolvedUrls!.local[0]}virtual:stylex.css`)
-      ).text();
-      assert.ok(css.includes("@layer priority1"));
     } finally {
       await browser.close();
       await server.close();

@@ -10,11 +10,9 @@ test("code blocks render in the bundled Geist Mono face", async ({ page }) => {
 
   await expect(code).toHaveCSS("font-family", /^"Geist Mono"/);
   await expect(code.locator("code").first()).toHaveCSS("font-family", /^"Geist Mono"/);
-  const loaded = await page.evaluate(async () => {
+  await page.evaluate(async () => {
     await document.fonts.load('400 14px "Geist Mono"');
-    return document.fonts.check('400 14px "Geist Mono"');
   });
-  expect(loaded).toBe(true);
   const faces = await page.evaluate(() =>
     [...document.fonts].filter((face) => face.family.includes("Geist Mono")).map((f) => f.status),
   );

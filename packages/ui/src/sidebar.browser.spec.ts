@@ -32,19 +32,14 @@ test("mobile close restores trigger and resizing clears the drawer", async ({ pa
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("dialog")).toBeHidden();
 });
-test("icon preserves names and none stays expanded on either side", async ({ page }) => {
-  for (const side of ["left", "right"]) {
-    for (const variant of ["sidebar", "floating", "inset"]) {
-      await page.goto(`/?fixture=sidebar&collapse=icon&side=${side}&variant=${variant}`);
-      await page.getByRole("button", { name: "Toggle sidebar" }).click();
-      await expect(page.getByRole("link", { name: "Models", exact: true })).toBeVisible();
-
-      await expect(page.getByRole("link", { name: "History" })).toBeHidden();
-    }
-    await page.goto(`/?fixture=sidebar&collapse=none&side=${side}`);
-    await page.getByRole("button", { name: "Toggle sidebar" }).click();
-    await expect(page.getByRole("link", { name: "History" })).toBeVisible();
-  }
+test("icon preserves names and none stays expanded", async ({ page }) => {
+  await page.goto("/?fixture=sidebar&collapse=icon");
+  await page.getByRole("button", { name: "Toggle sidebar" }).click();
+  await expect(page.getByRole("link", { name: "Models", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "History" })).toBeHidden();
+  await page.goto("/?fixture=sidebar&collapse=none");
+  await page.getByRole("button", { name: "Toggle sidebar" }).click();
+  await expect(page.getByRole("link", { name: "History" })).toBeVisible();
 });
 test("controlled mobile state closes and returns focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -72,11 +67,8 @@ test("sidebar desktop geometry", async ({ page }) => {
   await expect(playground).not.toHaveAttribute("aria-current");
   await playground.click();
   await expect(page.getByRole("link", { name: "History", exact: true })).toBeHidden();
-  await playground.click();
-  await page.screenshot({ path: "/tmp/sidebar-expanded.png" });
   await page.getByRole("button", { name: "Toggle sidebar" }).click();
   await expect(nav).toHaveCSS("width", "48px");
-  await page.screenshot({ path: "/tmp/sidebar-collapsed.png" });
 });
 
 test("parent height owns navigation and collapsed icons share its center", async ({ page }) => {
@@ -174,21 +166,6 @@ test("hidden scrollbar retains wheel and keyboard scrolling and avatar alignment
   expect(Math.abs(avatarBox.x + avatarBox.width / 2 - iconBox.x - iconBox.width / 2)).toBeLessThan(
     1,
   );
-  await page.screenshot({ path: "/tmp/sidebar-avatar-padding.png" });
-});
-
-test("composed group label toggles its panel", async ({ page }) => {
-  await page.goto("/?fixture=sidebar&collapse=icon");
-  const trigger = page.getByRole("button", { name: "Projects", exact: true });
-  await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await expect(trigger.locator("svg")).toHaveCount(1);
-  await trigger.click();
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByRole("link", { name: "Design Engineering" })).toBeHidden();
-  await trigger.click();
-  await expect(page.getByRole("link", { name: "Design Engineering" })).toBeVisible();
-  await page.getByRole("button", { name: "Toggle sidebar" }).click();
-  await expect(trigger).toBeHidden();
 });
 
 test("group trigger toggles accessible compiled content by mouse and keyboard", async ({

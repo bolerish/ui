@@ -9,12 +9,19 @@ for (const [query, delay] of [
     await page.evaluate(() => {
       document.documentElement.dataset.bolerishMotion = "on";
     });
-    const start = Date.now();
-    await page.getByText("Preview destination", { exact: true }).hover();
+    const trigger = page.getByText("Preview destination", { exact: true });
+    await expect(trigger).toBeVisible();
+    // A paused clock measures the delay itself, not how fast the machine runs.
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 1000));
+    await trigger.hover();
     const popup = page.getByText("Destination details", { exact: true });
-    await expect(popup).toBeVisible({ timeout: delay + 500 });
-    expect(Date.now() - start).toBeGreaterThanOrEqual(delay - 60);
-    expect(Date.now() - start).toBeLessThan(delay + 600);
+    await page.clock.runFor(delay - 10);
+    await expect(popup).toHaveCount(0);
+    await page.clock.runFor(20);
+    await expect(popup).toBeVisible();
+    // The opening style ends on an animation frame, which the paused clock holds back.
+    await page.clock.resume();
     await expect(popup).toHaveCSS("transition-duration", "0.12s");
   });
 }

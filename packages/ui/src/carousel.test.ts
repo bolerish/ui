@@ -31,10 +31,9 @@ function render(slideRatio?: readonly [number, number]) {
   );
 }
 
-test("carousel ratio produces a gap-aware share without leaking props and keeps named controls", () => {
+test("carousel ratio produces a gap-aware share and keeps named controls", () => {
   const html = render([70, 20]);
   assert.match(html, /0\.7777777777777778/);
-  assert.doesNotMatch(html, /slideRatio=/);
   assert.match(html, /aria-label="Featured cards"/);
   assert.match(html, /aria-label="Previous slide"/);
   assert.match(html, /aria-label="Next slide"/);

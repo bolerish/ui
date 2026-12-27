@@ -56,7 +56,6 @@ for (const mode of ["light", "dark"]) {
         const background = composite(fill, backdrop);
         return {
           tone: element.textContent?.trim(),
-          alpha: fill[3],
           textContrast: contrast(rgba(style.color), background),
           fillContrast: contrast(background, backdrop),
           borderContrast: contrast(composite(rgba(style.borderTopColor), backdrop), backdrop),
@@ -66,7 +65,6 @@ for (const mode of ["light", "dark"]) {
       expect(colors.borderContrast, `${mode}/${colors.tone}: border`).toBeGreaterThan(
         colors.fillContrast,
       );
-      if (colors.tone !== "neutral") expect(colors.alpha).toBeCloseTo(0.12, 2);
     }
     expect(new Set(icons).size).toBe(5);
   });

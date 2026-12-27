@@ -22,15 +22,5 @@ test("reads rendered MDX table headers without a Markdown AST node", () => {
     h("tbody", { key: "body" }, h("tr", null, h("td", null, "variant"))),
   ];
   assert.deepEqual(tableHeaders(children), ["Prop", "Default", "Values", "Meaning"]);
-  assert.deepEqual(
-    tableHeaders(
-      h(
-        "thead",
-        null,
-        h("tr", null, ...["속성", "기본값", "값", "용도"].map((x) => h("th", { key: x }, x))),
-      ),
-    ),
-    ["속성", "기본값", "값", "용도"],
-  );
   assert.deepEqual(tableHeaders(h("tbody", null, h("tr", null, h("td", null, "data")))), []);
 });

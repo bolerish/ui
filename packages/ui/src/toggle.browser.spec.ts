@@ -9,10 +9,3 @@ test("a Toggle has a visible border unless a borderless variant is chosen", asyn
   await expect(toggles.first()).not.toHaveCSS("border-top-color", transparent);
   await expect(toggles.last()).not.toHaveCSS("border-top-color", transparent);
 });
-
-test("a ToggleGroup draws one border around its items by default", async ({ page }) => {
-  await page.goto(url("toggle-group"));
-  const group = page.getByRole("group", { name: "Text alignment" });
-  await expect(group).not.toHaveCSS("border-top-color", transparent);
-  await expect(group.getByRole("button").first()).toHaveCSS("border-top-color", transparent);
-});

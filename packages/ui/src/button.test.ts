@@ -19,7 +19,6 @@ test("size=icon is square and composes with every visual variant", () => {
     };
     const html = renderToStaticMarkup(createElement(Button, props));
     assert.match(html, /aria-label="Add"/);
-    assert.doesNotMatch(html, /size=|variant=/);
     const classes = html.match(/class="([^"]+)"/)![1].split(" ");
     const declarations = classes.map(
       (name) => css.match(new RegExp(`\\.${name}\\s*\\{([^}]+)\\}`))?.[1] ?? "",

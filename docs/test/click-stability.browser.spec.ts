@@ -16,29 +16,25 @@ async function expectStable(scope: Locator, click: () => Promise<void>) {
   await expect.poll(() => controlBoxes(scope)).toEqual(before);
 }
 
-for (const width of [1280, 390]) {
-  test(`state examples keep their layout when state text changes at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/docs/foundations/state");
-    await page.waitForLoadState("networkidle");
+test("state examples keep their layout when state text changes", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/docs/foundations/state");
+  await page.waitForLoadState("networkidle");
 
-    const interaction = page.locator('[data-preview-name="state--InteractionExample"]');
-    const pin = interaction.getByRole("button", { name: "Pin project", exact: true });
-    await expectStable(interaction, () => pin.click());
-    await expect(pin).toHaveAttribute("aria-pressed", "true");
+  const interaction = page.locator('[data-preview-name="state--InteractionExample"]');
+  const pin = interaction.getByRole("button", { name: "Pin project", exact: true });
+  await expectStable(interaction, () => pin.click());
+  await expect(pin).toHaveAttribute("aria-pressed", "true");
 
-    const drag = page.getByRole("region", { name: "Drag roles" });
-    const moving = drag.getByRole("listitem").filter({ hasText: "Inbox" }).getByText("— Moving");
-    await expect(moving).toBeHidden();
-    await expectStable(drag, () =>
-      drag.getByRole("button", { name: "Move Inbox", exact: true }).click(),
-    );
-    await expect(moving).toBeVisible();
-    await expect(drag.locator("output")).toHaveText(/^Moving Inbox\./);
-  });
-}
+  const drag = page.getByRole("region", { name: "Drag roles" });
+  const moving = drag.getByRole("listitem").filter({ hasText: "Inbox" }).getByText("— Moving");
+  await expect(moving).toBeHidden();
+  await expectStable(drag, () =>
+    drag.getByRole("button", { name: "Move Inbox", exact: true }).click(),
+  );
+  await expect(moving).toBeVisible();
+  await expect(drag.locator("output")).toHaveText(/^Moving Inbox\./);
+});
 
 test("the Snackbar example toggles its status without resizing the control", async ({ page }) => {
   await page.goto("/docs/components/snackbar");

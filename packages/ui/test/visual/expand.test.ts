@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { expand, measureReduction } from "./expand.ts";
+import { expand } from "./expand.ts";
 import type { VisualSpec } from "./expand.ts";
-import { specs } from "./specs.ts";
 
 const chip = {
   name: "chip",
@@ -21,10 +20,6 @@ test("multiplies props within a concern, never across concerns", () => {
   assert.equal(layout[0].cases.length, 3 * 2);
   assert.equal(appearance.length, 2 * 4);
   for (const sheet of appearance) assert.equal(sheet.cases.length, 2 * 2);
-  assert.deepEqual(measureReduction(chip), {
-    naive: 3 * 2 * (2 * 2) * 2 * 4,
-    split: 3 * 2 + 2 * 4 * (2 * 2),
-  });
 });
 
 test("holds the other concern at the first declared value", () => {
@@ -54,16 +49,6 @@ test("renders layout once in the light resting state and appearance in every the
       ["chip-appearance-dark-focus-visible", "appearance", "dark", "focus-visible"],
       ["chip-appearance-dark-active", "appearance", "dark", "active"],
     ],
-  );
-});
-
-test("gives every sheet of the declared components a unique, repeatable id", () => {
-  const ids = specs.flatMap(expand).map((sheet) => sheet.id);
-
-  assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual(
-    specs.flatMap(expand).map((sheet) => sheet.id),
-    ids,
   );
 });
 

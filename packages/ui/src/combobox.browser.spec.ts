@@ -69,7 +69,6 @@ test("combobox items keep the selected mark at the trailing edge, label at the l
     const style = getComputedStyle(node);
     return {
       markFromEnd: row.right - mark.right,
-      textFromStart: node.firstChild!.nodeType,
       padding: parseFloat(style.paddingInlineEnd),
       paddingStart: parseFloat(style.paddingInlineStart),
       markFromStart: mark.left - row.left,

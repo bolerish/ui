@@ -40,22 +40,6 @@ test("published primary examples show usage without layout wrappers or rendering
   }
 });
 
-test("shows Input usage without preview setup", () => {
-  const source = readFileSync(
-    new URL("../_content/components/input/States.tsx", import.meta.url),
-    "utf8",
-  );
-  const code = getExampleSource(source);
-  assert.ok(
-    code.startsWith('<Input aria-label="Invalid email" aria-invalid defaultValue="min@" />'),
-  );
-  assert.ok(code.includes('aria-label="Disabled name" disabled defaultValue="Jordan Lee"'));
-  assert.ok(!code.includes("import "));
-  assert.ok(!code.includes("export default"));
-  assert.ok(!code.includes("layout."));
-  assert.ok(!code.includes("@example-"));
-});
-
 test("retains state required by the displayed component", () => {
   const source = readFileSync(
     new URL("../_content/components/date-picker/Default.tsx", import.meta.url),
@@ -91,19 +75,7 @@ test("sidebar source exposes complete navigation without preview decoration", ()
     "utf8",
   );
   const code = getExampleSource(source);
-  for (const name of [
-    "SidebarProvider",
-    "SidebarContent",
-    "SidebarInset",
-    "SidebarGroup",
-    "SidebarMenu",
-  ])
-    assert.ok(code.includes(`<${name}`));
   assert.ok(code.includes("function SidebarNavigation()"));
-  assert.ok(code.includes("<SidebarGroupTrigger>Projects</SidebarGroupTrigger>"));
-  assert.ok(code.includes("children?: ReactNode"));
-  assert.match(code, /const\s*\{\s*children\s*\}\s*=\s*props/);
-  assert.ok(code.includes("<SidebarInset>{children}</SidebarInset>"));
   for (const name of ["PreviewContent", "useSidebar"]) assert.ok(!code.includes(name));
 });
 

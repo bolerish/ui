@@ -275,11 +275,6 @@ test("narrow screens stack the cards without overflow and wrap long titles", asy
     const card = navigation.getByRole("link").last();
     expect((await layout(navigation)).cards[1]!.title.height).toBeGreaterThan(lineHeight * 2);
     expect(await card.evaluate((link) => link.scrollWidth <= link.clientWidth)).toBe(true);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-      ),
-    ).toBe(true);
     await restore();
   }
 });

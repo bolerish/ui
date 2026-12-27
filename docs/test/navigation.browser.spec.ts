@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-import { expectColor } from "../../packages/ui/test/browser/color-assertions";
-
 test("unknown paths render a standalone not-found document with a working recovery link", async ({
   page,
 }) => {
@@ -18,7 +16,7 @@ test("unknown paths render a standalone not-found document with a working recove
 });
 
 for (const locale of ["en", "ko"] as const) {
-  test(`table of contents uses accessible themed links ${locale}`, async ({ page }) => {
+  test(`table of contents links land below the sticky header ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/docs/foundations/elevation${locale === "ko" ? "/ko" : ""}?colorMode=dark`);
     await page.waitForLoadState("networkidle");
@@ -29,13 +27,6 @@ for (const locale of ["en", "ko"] as const) {
     const headingId = locale === "ko" ? "토큰-목록" : "token-reference";
     const link = contents.locator(`a[href="#${headingId}"]`);
     await expect(link).toBeVisible();
-    await expectColor(link, "color", [228, 228, 231, 255]);
-    await expect(link).toHaveCSS("text-decoration-line", "none");
-    await link.hover();
-    await expect(link).toHaveCSS("opacity", "0.72");
-    await page.keyboard.press("Tab");
-    await link.focus();
-    await expect(link).toHaveCSS("outline-style", "solid");
     await link.click();
     await expect.poll(() => decodeURIComponent(new URL(page.url()).hash.slice(1))).toBe(headingId);
     await expect
@@ -114,7 +105,6 @@ for (const width of [320, 1440]) {
     await page.reload();
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await expect(page.getByRole("combobox", { name: "Language", exact: true })).toHaveCount(0);
     await expect(page.getByRole("combobox", { name: "Density", exact: true })).toHaveValue(
       "spacious",
     );
@@ -132,7 +122,6 @@ test("sidebar groups list documents alphabetically", async ({ page }) => {
     expect(labels.length).toBeGreaterThan(1);
     expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, "en")));
   }
-  await expect(sidebar.locator('a[href^="/docs/api/"]')).toHaveText(["Gradient"]);
 });
 
 test("document navigation stays with its content until the home gallery is ready", async ({

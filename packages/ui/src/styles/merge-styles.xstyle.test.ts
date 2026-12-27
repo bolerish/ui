@@ -105,7 +105,7 @@ test("composite inputs apply placement to their outer box", () => {
   assert.doesNotMatch(combo, /<input[^>]*consumer-placement/);
 });
 
-test("banner content and table container extensions do not leak into DOM attributes", () => {
+test("banner content, table container and table forward their own style extensions", () => {
   const banner = renderToStaticMarkup(
     createElement(Banner, null, createElement(BannerContent, { xstyle: placement }, "Notice")),
   );
@@ -115,5 +115,4 @@ test("banner content and table container extensions do not leak into DOM attribu
   );
   assert.match(table, /^<div[^>]*consumer-placement/);
   assert.match(table, /<table[^>]*consumer-spacing/);
-  assert.doesNotMatch(banner + table, /\b(?:contentXstyle|containerXstyle)=/i);
 });

@@ -25,10 +25,10 @@ example-owned styles. It supplies document language/title and a main landmark.
 - Opened state as well: AlertDialog, Dialog, Drawer (default down direction),
   Popover, Select, Combobox (matching results), DropdownMenu, ContextMenu,
   Menubar, NavigationMenu, DatePicker, Tooltip, HoverCard and Toast.
-- The same opened examples also run in both themes, checking
-  opaque panel backgrounds, subtle modal backdrop blur, full foreground opacity, axe and
-  reduced-transparency/forced-colors fallbacks. These checks follow
-  the rendered portal content rather than assuming it inherits the preview container.
+- The same opened examples also run in both themes, checking opaque panel
+  backgrounds and full foreground opacity, plus the forced-colors fallback once.
+  These checks follow the rendered portal content rather than assuming it
+  inherits the preview container.
 - Tags: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`.
   All violations in this scope fail; no rule is globally disabled.
 - Exception: only `[data-base-ui-focus-guard]` is excluded from axe. These hidden
@@ -42,7 +42,7 @@ tab, arrows move roving focus, Enter/Space select in the default manual mode,
 and Tab/Shift+Tab enter/leave the panel and group. Menubar and existing overlays
 also retain direct keyboard checks.
 
-Input checks reuse the actual Variants example in light/dark, verify normal field
+Input checks reuse the actual Variants example, verify normal field
 sizing, editing, `none` focus/error outlines, bottom-only `underline` focus,
 explicit/native invalid states, disabled fields and the forced-colors fallback.
 

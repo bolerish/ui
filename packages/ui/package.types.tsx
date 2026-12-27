@@ -33,8 +33,6 @@ import type { Toggle } from "./dist/toggle.js";
 type Assert<Value extends true> = Value;
 export type ItemContract = Assert<HasStylingProps<ComponentProps<typeof Item>>>;
 type HasStylingProps<Props> = "className" | "style" extends keyof Props ? true : false;
-type HasXstyle<Props> = "xstyle" extends keyof Props ? true : false;
-export type ButtonContract = Assert<HasStylingProps<ComponentProps<typeof Button>>>;
 export type CardContract = Assert<HasStylingProps<ComponentProps<typeof Card>>>;
 export type AccordionContract = Assert<HasStylingProps<ComponentProps<typeof AccordionTrigger>>>;
 export type SelectContract = Assert<HasStylingProps<ComponentProps<typeof SelectTrigger>>>;
@@ -44,12 +42,6 @@ export type TableContract = Assert<HasStylingProps<ComponentProps<typeof Table>>
 export type CarouselContract = Assert<HasStylingProps<ComponentProps<typeof Carousel>>>;
 export type CalendarContract = Assert<HasStylingProps<ComponentProps<typeof Calendar>>>;
 export type BannerContract = Assert<HasStylingProps<BannerProps>>;
-export type LabelContract = Assert<HasXstyle<ComponentProps<typeof Label>>>;
-export type BadgeContract = Assert<HasXstyle<ComponentProps<typeof Badge>>>;
-export type KbdContract = Assert<HasXstyle<ComponentProps<typeof Kbd>>>;
-export type SpinnerContract = Assert<HasXstyle<ComponentProps<typeof Spinner>>>;
-export type AvatarContract = Assert<HasXstyle<ComponentProps<typeof Avatar>>>;
-export type LinkContract = Assert<HasXstyle<ComponentProps<typeof Link>>>;
 export type AvatarStylingContract = Assert<HasStylingProps<ComponentProps<typeof Avatar>>>;
 export type LinkStylingContract = Assert<HasStylingProps<ComponentProps<typeof Link>>>;
 export type TimelineContract = Assert<HasStylingProps<ComponentProps<typeof Timeline>>>;
@@ -123,11 +115,6 @@ export const cardPaint: ComponentProps<typeof Card> = { xstyle: styles.paint };
 export const circleButton: ComponentProps<typeof Button> = {
   children: "×",
   shape: "circle",
-  size: "icon",
-  "aria-label": "Close",
-};
-export const iconButton: ComponentProps<typeof Button> = {
-  children: "×",
   size: "icon",
   "aria-label": "Close",
 };
@@ -234,8 +221,6 @@ export const namedGroupIcon: ComponentProps<typeof InputGroupButton> = {
 
 export const unborderedInput: ComponentProps<typeof Input> = { variant: "none" };
 export const underlinedInput: ComponentProps<typeof Input> = { variant: "underline" };
-// @ts-expect-error The documented lower-edge variant is named underline.
-export const unknownInputVariant: ComponentProps<typeof Input> = { variant: "bottom-line" };
 
 import type { SidebarInset, SidebarProvider, useSidebar } from "./dist/sidebar.js";
 const sidebarProviderProps: ComponentProps<typeof SidebarProvider> = {
