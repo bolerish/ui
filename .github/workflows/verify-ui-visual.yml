@@ -11,24 +11,21 @@ jobs:
     name: Compare screenshots
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Baselines exist only for this image. Never generate them elsewhere.
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
-      options: --ipc=host
-    defaults:
-      run:
-        shell: bash
-    env:
-      GIT_CONFIG_COUNT: "1"
-      GIT_CONFIG_KEY_0: safe.directory
-      GIT_CONFIG_VALUE_0: ${{ github.workspace }}
-
     steps:
       - uses: actions/checkout@v7
 
+      # Baselines exist only for the Microsoft image that this action starts. Never generate them
+      # elsewhere.
+      - id: browsers
+        uses: ./.github/actions/browser-container
+        background: true
       - uses: ./.github/actions/setup
-      - run: pnpm --filter @bolerish/ui exec playwright install chromium
-      - run: pnpm --filter @bolerish/ui test:visual
+      - run: pnpm build:ui
+      - name: Wait for the browser container
+        wait: browsers
+      - name: Compare screenshots
+        shell: docker exec -e CI -e PATH browsers bash -eo pipefail {0}
+        run: pnpm --filter @bolerish/ui exec playwright test -c playwright.visual.config.ts
       - name: Upload actual, expected and diff images
         if: failure()
         uses: actions/upload-artifact@v7

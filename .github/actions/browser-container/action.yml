@@ -8,8 +8,14 @@ runs:
   steps:
     # The image holds the browsers, their system libraries and the fonts, which keeps browser
     # dependencies off the slow Ubuntu package mirror.
+    #
+    # Docker flushes each image to the slow disk of the runner before a container can start. This job
+    # throws the image away, so it lives in memory instead.
     - shell: bash
       run: |
+        sudo systemctl stop docker.socket docker containerd
+        sudo mount --types tmpfs --options size=8G tmpfs /var/lib/containerd
+        sudo systemctl start containerd docker
         docker run --detach --name browsers --ipc=host \
           --volume "$HOME:$HOME" \
           --volume "$RUNNER_TOOL_CACHE:$RUNNER_TOOL_CACHE:ro" \
