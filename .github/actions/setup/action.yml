@@ -3,10 +3,15 @@ description: Install the pinned Node and pnpm versions and workspace dependencie
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v6
+    # No pnpm store cache: a runner downloads the packages from the registry faster than it restores
+    # and unpacks the 180 MB archive.
     - uses: actions/setup-node@v6
       with:
         node-version: 24
-        cache: pnpm
+        package-manager-cache: false
+    # npm fetches the version in `packageManager` directly. pnpm/action-setup installs an older pnpm
+    # first and then has it replace itself.
+    - run: npm install --global --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')"
+      shell: bash
     - run: pnpm install --frozen-lockfile
       shell: bash
