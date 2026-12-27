@@ -16,11 +16,13 @@ on:
         required: true
 
 permissions:
+  # Reads the docs-build artifact while the run is in progress.
+  actions: read
   contents: read
 
 jobs:
-  # Each job builds the documentation itself. The build is shorter than the runner setup that a
-  # separate build job would add before every other job could start.
+  # Every job reads one documentation build. The `docs-build` job in verify.yml starts with the scope
+  # job, so its artifact is ready by the time these jobs have installed their dependencies.
   browser:
     name: browser (${{ matrix.name }})
     # Each runner starts its own wrangler dev server, and that server, not the Playwright worker
@@ -46,13 +48,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The image takes longer to pull than the dependencies take to install, so it arrives during
-      # the build. Only the tests run inside it.
+      # The image takes longer to pull than the dependencies take to install, so both run at
+      # once. Only the tests run inside it.
       - id: browsers
         uses: ./.github/actions/browser-container
         background: true
       - uses: ./.github/actions/setup
-      - run: pnpm build:docs
+      - uses: ./.github/actions/docs-build
       - name: Wait for the browser container
         wait: browsers
       - name: Run browser tests
@@ -97,7 +99,7 @@ jobs:
         uses: ./.github/actions/browser-container
         background: true
       - uses: ./.github/actions/setup
-      - run: pnpm build:docs
+      - uses: ./.github/actions/docs-build
       - name: Wait for the browser container
         wait: browsers
       # Runs beside the other contracts, which share no output with it.
