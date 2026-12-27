@@ -113,6 +113,38 @@ test("server reference corpus stays out of the client bundle", async () => {
   }
 });
 
+test("only hashed build files are cached without revalidation", async () => {
+  const immutable = "public, max-age=31536000, immutable";
+  const revalidate = "public, max-age=0, must-revalidate";
+  const files = await readdir(new URL("../dist/client/assets/", import.meta.url));
+  const script = files.find((file) => file.endsWith(".js"));
+  const stylesheet = files.find((file) => file.endsWith(".css"));
+  assert.ok(script && stylesheet);
+  for (const [path, status, cacheControl] of [
+    [`/assets/${script}`, 200, immutable],
+    [`/assets/${stylesheet}`, 200, immutable],
+    ["/assets/removed-AAAAAAAA.js", 404, revalidate],
+    ["/", 200, revalidate],
+    ["/docs/components/button", 200, revalidate],
+    ["/search.en.json", 200, revalidate],
+    ["/llms.txt", 200, revalidate],
+    ["/fonts/geist-mono.css", 200, revalidate],
+  ] as const) {
+    const response = await fetch(`${base}${path}`);
+    await response.arrayBuffer();
+    assert.equal(response.status, status, path);
+    assert.equal(response.headers.get("cache-control"), cacheControl, path);
+    const etag = response.headers.get("etag");
+    // The live site sends the 404 page without an ETag; wrangler dev includes it.
+    if (etag === null && status === 404) continue;
+    assert.ok(etag, path);
+    // Revalidating a cached 404 page also returns 304. It must not turn immutable then.
+    const revalidated = await fetch(`${base}${path}`, { headers: { "if-none-match": etag } });
+    assert.equal(revalidated.status, 304, path);
+    assert.equal(revalidated.headers.get("cache-control"), cacheControl, `${path} 304`);
+  }
+});
+
 test("localized home gallery and canonical redirects", async () => {
   for (const suffix of ["", "/ko"]) {
     const response = await fetch(`${base}${suffix || "/"}`);

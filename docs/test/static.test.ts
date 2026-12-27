@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
@@ -11,6 +11,14 @@ test("deployment runs the redirect Worker before static assets", async () => {
     config: fileURLToPath(new URL("../wrangler.jsonc", import.meta.url)),
   });
   assert.equal(config.assets?.run_worker_first, true);
+});
+
+test("every file under /assets/ has a content hash, because the Worker serves it as immutable", async () => {
+  const files = await readdir(new URL("../dist/client/assets/", import.meta.url), {
+    recursive: true,
+  });
+  assert.ok(files.length > 0);
+  for (const file of files) assert.match(file, /-[\w-]{8}\.[a-z0-9]+$/);
 });
 
 test("built head applies saved, explicit and system color modes before React loads", async () => {
