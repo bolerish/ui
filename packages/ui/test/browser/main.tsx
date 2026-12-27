@@ -46,7 +46,6 @@ import {
 } from "../../dist/dropdown-menu.js";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "../../dist/hover-card.js";
 import { Input } from "../../dist/input.js";
-import { Link } from "../../dist/link.js";
 import { Popover, PopoverTrigger, PopoverContent } from "../../dist/popover.js";
 import {
   Select,
@@ -245,15 +244,7 @@ function App() {
   if (Fixture) return <Fixture />;
   if (fixture === "date-picker-value") return <DatePickerExample />;
   if (fixture === "visual") return <VisualSheet id={params.get("sheet")!} />;
-  if (fixture === "destructive")
-    return (
-      <>
-        <Button variant="destructive">Delete</Button>
-        <Button variant="destructive" disabled>
-          Unavailable
-        </Button>
-      </>
-    );
+  if (fixture === "destructive") return <Button variant="destructive">Delete</Button>;
   if (fixture === "secondary")
     return (
       <>
@@ -289,7 +280,6 @@ function App() {
       </main>
     );
   if (fixture === "snackbar-default") return <Snackbar>Saved</Snackbar>;
-  if (fixture === "snackbar-uncontrolled") return <Snackbar duration={50}>Saved</Snackbar>;
   if (fixture === "status-legacy") return <StatusPill>Legacy status</StatusPill>;
   if (fixture === "carousel-controls") {
     if (params.get("variant") === "vertical") return <VerticalCarousel />;
@@ -320,15 +310,6 @@ function App() {
       content
     );
   }
-  if (fixture === "link-arrow")
-    return (
-      <main>
-        <Link href="#" arrow>
-          With arrow
-        </Link>
-        <Link href="#">Without arrow</Link>
-      </main>
-    );
   if (fixture === "tabs-selection")
     return (
       <main>
@@ -356,16 +337,6 @@ function App() {
   if (fixture === "combobox") return <ComboboxExample />;
   if (fixture === "modal-behavior") return <ModalBehaviorExample />;
   if (fixture === "combobox-multiple") return <ComboboxMultipleExample />;
-  if (fixture === "menu")
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button>Actions</Button>} />
-        <DropdownMenuContent>
-          <DropdownMenuItem>Rename</DropdownMenuItem>
-          <DropdownMenuItem>Archive</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
   if (fixture === "drawer")
     return (
       <Drawer
@@ -406,13 +377,11 @@ function App() {
     return (
       <div
         style={{
-          background: params.has("pattern")
-            ? "repeating-linear-gradient(90deg,oklch(17.763777% 0 0) 0 4px,oklch(94.911925% 0 0) 4px 8px)"
-            : "oklch(45.703878% 0.087141 11.072122)",
+          background: "oklch(45.703878% 0.087141 11.072122)",
           padding: 32,
         }}
       >
-        <Card data-testid="surface" style={params.has("pattern") ? { height: 260 } : undefined}>
+        <Card data-testid="surface">
           <CardContent>
             <p>Primary text</p>
             <CardDescription data-testid="description">Supporting text</CardDescription>
@@ -517,14 +486,6 @@ createRoot(document.getElementById("root")!).render(
             : params.get("collapse") === "none"
               ? "none"
               : "offcanvas"
-        }
-        side={params.get("side") === "right" ? "right" : "left"}
-        variant={
-          params.get("variant") === "floating"
-            ? "floating"
-            : params.get("variant") === "inset"
-              ? "inset"
-              : "sidebar"
         }
       />
     </div>

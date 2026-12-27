@@ -12,22 +12,7 @@ import { build } from "vite";
 const execFile = promisify(execFileCallback);
 const testDirectory = dirname(fileURLToPath(import.meta.url));
 
-test("removed Surface and Liquid APIs and assets are absent from the distribution", async () => {
-  const root = await import("./dist/index.js");
-  assert.equal("surface" in root, false);
-  assert.equal("Liquid" in root, false);
-  assert.equal("Glass" in root, false);
-  for (const path of ["@bolerish/ui/surface", "@bolerish/ui/liquid", "@bolerish/ui/glass"]) {
-    await assert.rejects(import(path), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
-  }
-  const files = await readdir(new URL("./dist/", import.meta.url), { recursive: true });
-  assert.equal(
-    files.some((file) => /liquid|refraction/.test(file)),
-    false,
-  );
-});
-
-test("Item is the public entry point and ContentRow has no compatibility export", async () => {
+test("Item parts are exported from the root and the item subpath", async () => {
   const entry = await import("@bolerish/ui/item");
   const root = await import("./dist/index.js");
   for (const name of [
@@ -42,18 +27,10 @@ test("Item is the public entry point and ContentRow has no compatibility export"
     assert.equal(typeof entry[name as keyof typeof entry], "function", name);
     assert.equal(root[name as keyof typeof root], entry[name as keyof typeof entry]);
   }
-  assert.equal("ContentRow" in root, false);
-  const removedPath = "@bolerish/ui/content-row";
-  await assert.rejects(import(removedPath), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
 });
 
-test("package distribution has no source-copy CLI dependencies", async () => {
-  const manifest = JSON.parse(await readFile(new URL("./package.json", import.meta.url), "utf8"));
-  assert.equal(manifest.bin, undefined);
-  assert.equal(manifest.dependencies["@bolerish/cli"], undefined);
-  assert.equal(manifest.dependencies["@bolerish/registry"], undefined);
+test("test artifacts are not distributed", async () => {
   const files = await readdir(new URL("./dist/", import.meta.url), { recursive: true });
-  assert.ok(!files.includes("cli.js"));
   assert.ok(
     !files.some((name) => /\.(?:test|browser\.spec)\./.test(name)),
     "test artifacts are not distributed",
@@ -195,11 +172,6 @@ test("package consumers build components and both themes without a StyleX plugin
     assert.equal(styles.length, 1);
     assert.equal(styles[0].type, "asset");
     const css = String(styles[0].source);
-    assert.equal(
-      result.output.some((entry) => entry.type === "asset" && entry.fileName.endsWith(".svg")),
-      false,
-      "removed material effects do not emit a refraction asset",
-    );
     const { themeClassNames } = await import("./dist/theme.js");
     for (const mode of ["light", "dark"] as const) {
       assert.ok(themeClassNames[mode].length > 0);

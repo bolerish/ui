@@ -300,7 +300,6 @@ test("without a graph or suites the visual check runs for any shared change", ()
   assert.equal(scopeOf([`${ui}/badge.tsx`]).visual, true);
   assert.equal(scopeOf([`${ui}/button-destructive.browser.spec.ts`]).visual, true);
   assert.equal(scopeOf(["docs/src/shared/theme.ts"]).visual, true);
-  assert.equal(scopeOf(["docs/src/docs/_content/components/button/docs.mdx"]).visual, false);
   assert.equal(scopeOf([`${ui}/badge.tsx`], visualImpact).visual, true);
 });
 

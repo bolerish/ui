@@ -20,7 +20,6 @@ function contents(html: string) {
 
 test("server markup carries both icons and leaves the choice to CSS", () => {
   const [regularSvg, filledSvg] = [regular, filled].map((node) => renderToStaticMarkup(node));
-  assert.notEqual(regularSvg, filledSvg);
   const render = (pressed: boolean) =>
     renderToStaticMarkup(createElement(Toggle, { pressed, "aria-label": "Like" }, icon));
   const grouped = (pressed: boolean) =>

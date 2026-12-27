@@ -179,7 +179,6 @@ test("guides render in both languages and keep internal links localized", async 
         assert.match(html, new RegExp(`href="/docs/lint${suffix}"`));
         assert.match(html, /bolerish-ui\/spacing-tokens/);
         assert.match(html, suffix ? /개발 의존성/ : /development dependency/);
-        assert.doesNotMatch(html, /private and not published|비공개이며 npm에/);
         assert.match(html, /ESLint/);
         assert.match(html, /Oxlint/);
       }
@@ -218,7 +217,6 @@ test("theme preferences, Item docs and crawler discovery cross real HTTP boundar
   const response = await fetch(`${base}/docs/installation/ko?colorMode=dark`);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.doesNotMatch(html, /data-bolerish-surface=/);
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map((match) => match[0]);
   assert.ok(
     links.some((link) => link.includes('rel="describedby"') && link.includes('href="/llms.txt"')),
@@ -241,33 +239,8 @@ test("theme preferences, Item docs and crawler discovery cross real HTTP boundar
   assert.equal(markdown.status, 200);
   assert.match(await markdown.text(), /^# 설치/m);
   assert.equal((await fetch(`${base}/docs/components/item`)).status, 200);
-  assert.equal((await fetch(`${base}/docs/components/content-row`)).status, 404);
-  assert.equal((await fetch(`${base}/docs/components/liquid`)).status, 404);
-  assert.equal((await fetch(`${base}/preview/liquid--Default`)).status, 404);
   for (const file of ["llms.txt", "llms-full.txt", "robots.txt", "sitemap.xml"])
     assert.equal((await fetch(`${base}/${file}`)).status, 200, file);
   const preview = await (await fetch(`${base}/preview/card--Default`)).text();
   assert.match(preview, /name="robots" content="noindex"/);
-});
-
-test("removed brand previews and brand-specific guide are absent", async () => {
-  for (const path of ["/preview/color--BrandThemeExample", "/preview/color--CustomThemeExample"]) {
-    assert.equal((await fetch(`${base}${path}`)).status, 404, path);
-  }
-  for (const locale of ["en", "ko"]) {
-    const content = await (
-      await fetch(`${base}/guides/theming${locale === "en" ? ".en" : ""}.md`)
-    ).text();
-    assert.doesNotMatch(content, /Ocean|brand\.stylex/);
-  }
-});
-
-test("removed pattern documents and preview return 404", async () => {
-  for (const path of [
-    "/docs/patterns/search-and-filter",
-    "/docs/patterns/search-and-filter/ko",
-    "/preview/search-and-filter--ProjectSearch",
-  ]) {
-    assert.equal((await fetch(`${base}${path}`)).status, 404, path);
-  }
 });

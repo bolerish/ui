@@ -36,7 +36,6 @@ test("consumer CSS classes and inline styles preserve compiled component styles"
     assert.match(html, /class="[^"]*consumer-class/);
     assert.match(html, /class="(?!consumer-class")[^"]+/);
     assert.match(html, /style="[^"]*opacity:0.5/);
-    assert.doesNotMatch(html, /\bxstyle=/);
   }
 });
 

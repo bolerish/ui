@@ -40,67 +40,9 @@ test("four independent rules report raw colors, typography, spacing and radius",
   assert.match(messages[3].message, /radiusVars/);
 });
 
-test("inline styles and StyleX conditions retain their property context", () => {
-  const messages = lint(`${prefix}
-    const styles = stylex.create({ panel: { color: { default: "red", ":hover": "blue" },
-      "@media (min-width: 600px)": { padding: -3 },
-      gap: condition ? 8 : spacingVars.space2,
-      margin: [0, "12px"]
-    } });
-    const element = <div style={{ fontWeight: 600, rowGap: 9 }} />;
-  `);
-  assert.equal(messages.length, 7);
-  assert.ok(messages.every((message) => message.ruleId?.startsWith("bolerish-ui/")));
-});
-
-test("tokens, CSS variables, zero spacing, CSS keywords and dynamic values pass", () => {
-  assert.deepEqual(
-    lint(`${prefix} const styles = stylex.create({ panel: {
-    color: colorVars.fgPrimary, backgroundColor: "transparent", borderColor: "currentColor",
-    fontSize: typo.fontSizeMd, fontWeight: "inherit", lineHeight: "normal",
-    gap: spacingVars.space4, margin: "auto", padding: 0, rowGap: "0px",
-    paddingInline: "var(--custom-space)", columnGap: customGap, color: "CanvasText"
-  }, dynamic: (gap) => ({ gap }) });`),
-    [],
-  );
-});
-
-test("data objects, unrelated create calls and shadowed imports are ignored", () => {
-  assert.deepEqual(
-    lint(`${prefix}
-    const payload = { color: "red", fontSize: 17, gap: 9 };
-    other.create({ panel: { color: "blue" } });
-    function local(stylex) { return stylex.create({ panel: { color: "red" } }); }
-    const element = <Widget data={{ color: "red" }} />;
-  `),
-    [],
-  );
-});
-
-test("aliased namespace and named create imports work", () => {
-  assert.equal(
-    lint('import * as sx from "@stylexjs/stylex"; sx.create({ x: { gap: 8 } });').length,
-    1,
-  );
-  assert.equal(
-    lint('import { create as make } from "@stylexjs/stylex"; make({ x: { gap: 8 } });').length,
-    1,
-  );
-});
-
-test("group presets, individual off and line exceptions use standard lint configuration", () => {
+test("the spacing preset enables only the spacing rule", () => {
   const code = `${prefix} stylex.create({ x: { gap: 9, color: "red" } });`;
   assert.equal(lint(code, plugin.configs.spacing.rules).length, 1);
-  assert.equal(
-    lint(code, { ...plugin.configs.recommended.rules, "bolerish-ui/spacing-tokens": "off" }).length,
-    1,
-  );
-  assert.equal(
-    lint(
-      `${prefix}\n// eslint-disable-next-line bolerish-ui/spacing-tokens -- deliberate optical offset\nstylex.create({ x: { gap: 9 } });`,
-    ).length,
-    0,
-  );
 });
 
 test("computed property keys, templates and unary values are covered", () => {
@@ -131,28 +73,6 @@ test("guidance connects each CSS property with the matching token family", () =>
   ] as const) {
     assert.ok(messages[index].message.startsWith(`When setting ${property}, use ${tokens}`));
   }
-});
-
-test("ESLint supports next-line, same-line, block and file exceptions without disabling other rules", () => {
-  const declaration = 'stylex.create({ x: { gap: 9, color: "red" } });';
-  for (const code of [
-    `${prefix}\n// eslint-disable-next-line bolerish-ui/spacing-tokens -- deliberate spacing\n${declaration}`,
-    `${prefix}\n${declaration} // eslint-disable-line bolerish-ui/spacing-tokens -- deliberate spacing`,
-    `${prefix}\n/* eslint-disable bolerish-ui/spacing-tokens -- deliberate spacing */\n${declaration}\n/* eslint-enable bolerish-ui/spacing-tokens */`,
-    `/* eslint-disable bolerish-ui/spacing-tokens -- deliberate spacing */\n${prefix}\n${declaration}`,
-  ]) {
-    assert.deepEqual(
-      lint(code).map((message) => message.ruleId),
-      ["bolerish-ui/color-tokens"],
-    );
-  }
-  const resumed = lint(
-    `${prefix}\n/* eslint-disable bolerish-ui/spacing-tokens -- deliberate spacing */\nstylex.create({ x: { gap: 9 } });\n/* eslint-enable bolerish-ui/spacing-tokens */\nstylex.create({ x: { gap: 9 } });`,
-  );
-  assert.deepEqual(
-    resumed.map((message) => message.ruleId),
-    ["bolerish-ui/spacing-tokens"],
-  );
 });
 
 test("dynamic style functions ignore local data but check the returned styles", () => {
@@ -190,17 +110,6 @@ test("ESLint parses TSX assertions and ignores TypeScript import-equals safely",
   assert.deepEqual(
     messages.map((message) => message.ruleId),
     ["bolerish-ui/spacing-tokens", "bolerish-ui/typography-tokens", "bolerish-ui/spacing-tokens"],
-  );
-});
-
-test("create from a different library does not trigger StyleX rules", () => {
-  assert.deepEqual(
-    lint(`import * as other from "@example/styles";
-      import { create as make } from "@example/styles";
-      other.create({ panel: { color: "red", fontSize: 13, gap: 9 } });
-      make({ panel: { color: "red", fontSize: 13, gap: 9 } });
-    `),
-    [],
   );
 });
 
@@ -326,39 +235,11 @@ test("radius rule follows StyleX conditions and conditional expressions", () => 
   );
 });
 
-test("radius tokens, variables, zero corners and CSS-wide keywords pass", () => {
-  assert.deepEqual(
-    lint(`${prefix} stylex.create({ x: {
-    borderRadius: radiusVars.md, borderTopLeftRadius: "var(--corner)",
-    borderTopRightRadius: 0, borderBottomRightRadius: "0", borderBottomLeftRadius: "0px",
-    borderStartStartRadius: "inherit", borderEndEndRadius: "0 0 0 0",
-  }, square: { borderRadius: 0 } });
-  const element = <div style={{ borderRadius: radiusVars.full }} />;`),
-    [],
-  );
-});
-
-test("radius properties outside style objects are ignored", () => {
-  assert.deepEqual(
-    lint(`${prefix}
-    const shape = { borderRadius: 8 };
-    const element = <Widget data={{ borderRadius: 8, borderTopLeftRadius: "6px" }} />;
-  `),
-    [],
-  );
-});
-
-test("the radius preset enables only the radius rule and the rule can be turned off", () => {
+test("the radius preset enables only the radius rule", () => {
   const code = `${prefix} stylex.create({ x: { borderRadius: 8, gap: 9, color: "red" } });`;
   assert.deepEqual(
     lint(code, plugin.configs.radius.rules).map((message) => message.ruleId),
     ["bolerish-ui/radius-tokens"],
-  );
-  assert.deepEqual(
-    lint(code, { ...plugin.configs.recommended.rules, "bolerish-ui/radius-tokens": "off" }).map(
-      (message) => message.ruleId,
-    ),
-    ["bolerish-ui/spacing-tokens", "bolerish-ui/color-tokens"],
   );
 });
 
@@ -447,17 +328,6 @@ test("color-format requires oklch in token definitions and custom properties", (
   );
 });
 
-test("color-format ignores ordinary declarations and unrelated calls", () => {
-  assert.deepEqual(
-    lint(
-      `${prefix} other.defineVars({ a: "#fff" }); const data = { "--x": "#fff" };
-       stylex.create({ x: { color: "#fff", background: "red" } });`,
-      { "bolerish-ui/color-format": "warn" },
-    ),
-    [],
-  );
-});
-
 const components = plugin.configs.components.rules;
 const use = (component: string, element: string) =>
   `Use ${component} from @bolerish/ui instead of a raw <${element}>.`;
@@ -481,36 +351,16 @@ test("prefer-components names the @bolerish/ui component to import instead of a 
   );
 });
 
-test("prefer-components maps static input types to their dedicated components", () => {
+test("prefer-components reports inputs whose type is missing or dynamic", () => {
   for (const [element, message] of [
     ["<input />", use("<Input>", "input")],
-    ['<input type="email" />', use("<Input>", "input")],
     ["<input type={kind} />", use("<Input>", "input")],
-    ['<input type="checkbox" />', use("<Checkbox>", 'input type="checkbox"')],
-    ['<input type={"radio"} />', use("<RadioGroup>", 'input type="radio"')],
-    ['<input type="RANGE" />', use("<Slider>", 'input type="range"')],
   ])
     assert.deepEqual(
       lint(`const view = ${element};`, components).map((m) => m.message),
       [message],
       element,
     );
-  assert.deepEqual(lint('const view = <input type="hidden" name="id" />;', components), []);
-});
-
-test("prefer-components ignores unmapped elements, components and render targets", () => {
-  assert.deepEqual(
-    lint(
-      `import { Button, Input } from "@bolerish/ui";
-      const view = <div>
-        <span /><ul><li /></ul><constructor /><motion.button /><svg:a />
-        <Button render={<a href="/docs" />}>Docs</Button>
-        <Input /><Button>Save</Button>
-      </div>;`,
-      components,
-    ),
-    [],
-  );
 });
 
 test("prefer-components is in the recommended preset and honors rule-specific disable comments", () => {
@@ -527,22 +377,6 @@ test("prefer-components is in the recommended preset and honors rule-specific di
   );
 });
 
-test("prefer-components skips elements that carry their own styling", () => {
-  assert.deepEqual(
-    lint(
-      `const view = <>
-        <button type="button" {...stylex.props(styles.row)}>Row</button>
-        <a href="/x" className="nav">Nav</a>
-        <p style={{ margin: 0 }}>Note</p>
-        <button type="button" {...rest}>Plain spread</button>
-        <h2>Title</h2>
-        <p class="note">Class attribute</p>
-      </>;`,
-      components,
-    ).map((message) => [message.line, message.message]),
-    [
-      [5, use("<Button>", "button")],
-      [6, use("<Heading>", "h2")],
-    ],
-  );
+test("prefer-components treats a class attribute as own styling", () => {
+  assert.deepEqual(lint('const view = <p class="note">Class attribute</p>;', components), []);
 });

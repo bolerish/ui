@@ -2,52 +2,50 @@ import { expect, test } from "@playwright/test";
 
 import { expectColor } from "../../packages/ui/test/browser/color-assertions";
 
-for (const locale of ["en", "ko"] as const) {
-  test(`elevation reference values follow manual and system themes ${locale}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "light" });
-    await page.goto(`/docs/foundations/elevation${locale === "ko" ? "/ko" : ""}?colorMode=light`);
-    await page.waitForLoadState("networkidle");
-    const shadows = page.locator("[data-docs=document] article").filter({
-      has: page.locator("strong", { hasText: /^shadowVars\./ }),
-    });
-    await expect(shadows).toHaveCount(3);
-    const values = () => shadows.locator("code:last-child").allTextContents();
-    const assertValues = async () => {
-      // Parse the displayed CSS through the browser, then compare it with the actual sample.
-      await expect
-        .poll(() =>
-          shadows.evaluateAll((cards) =>
-            cards.map((card) => {
-              const probe = document.createElement("div");
-              probe.style.boxShadow = card.querySelector("code:last-child")!.textContent!;
-              card.append(probe);
-              const matches =
-                getComputedStyle(probe).boxShadow ===
-                getComputedStyle(card.firstElementChild!).boxShadow;
-              probe.remove();
-              return matches;
-            }),
-          ),
-        )
-        .toEqual([true, true, true]);
-    };
-    await assertValues();
-    const light = await values();
-    await page.getByRole("button", { name: "Theme: light. Switch to dark", exact: true }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-bolerish-theme", "dark");
-    await assertValues();
-    const dark = await values();
-    expect(dark).not.toEqual(light);
-    await page.getByRole("button", { name: "Theme: dark. Switch to system", exact: true }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-bolerish-theme", "light");
-    await assertValues();
-    expect(await values()).toEqual(light);
-    await page.emulateMedia({ colorScheme: "dark" });
-    await expect(page.locator("html")).toHaveAttribute("data-bolerish-theme", "dark");
-    await assertValues();
-    expect(await values()).toEqual(dark);
+test("elevation reference values follow manual and system themes", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/docs/foundations/elevation?colorMode=light");
+  await page.waitForLoadState("networkidle");
+  const shadows = page.locator("[data-docs=document] article").filter({
+    has: page.locator("strong", { hasText: /^shadowVars\./ }),
   });
-}
+  await expect(shadows).toHaveCount(3);
+  const values = () => shadows.locator("code:last-child").allTextContents();
+  const assertValues = async () => {
+    // Parse the displayed CSS through the browser, then compare it with the actual sample.
+    await expect
+      .poll(() =>
+        shadows.evaluateAll((cards) =>
+          cards.map((card) => {
+            const probe = document.createElement("div");
+            probe.style.boxShadow = card.querySelector("code:last-child")!.textContent!;
+            card.append(probe);
+            const matches =
+              getComputedStyle(probe).boxShadow ===
+              getComputedStyle(card.firstElementChild!).boxShadow;
+            probe.remove();
+            return matches;
+          }),
+        ),
+      )
+      .toEqual([true, true, true]);
+  };
+  await assertValues();
+  const light = await values();
+  await page.getByRole("button", { name: "Theme: light. Switch to dark", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-bolerish-theme", "dark");
+  await assertValues();
+  const dark = await values();
+  expect(dark).not.toEqual(light);
+  await page.getByRole("button", { name: "Theme: dark. Switch to system", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-bolerish-theme", "light");
+  await assertValues();
+  expect(await values()).toEqual(light);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-bolerish-theme", "dark");
+  await assertValues();
+  expect(await values()).toEqual(dark);
+});
 
 for (const mode of ["light", "dark"] as const) {
   test(`critical compiled documentation tokens follow ${mode} mode`, async ({ page }) => {
@@ -85,9 +83,11 @@ for (const mode of ["light", "dark"] as const) {
       const surface: [number, number, number, number] =
         mode === "light" ? [255, 255, 255, 255] : [16, 16, 17, 255];
       await expectColor(page.locator("[data-docs=site-header]"), "background-color", surface);
-      await expect
-        .poll(() => page.locator("[data-docs=documentation-search]").evaluate(readBackground))
-        .toEqual(mode === "light" ? [255, 255, 255, 255] : [16, 16, 17, 255]);
+      await expectColor(
+        page.locator("[data-docs=documentation-search]"),
+        "background-color",
+        surface,
+      );
       await expectColor(page.locator("html"), "color", foreground);
       await expectColor(page.locator("[data-docs=document] h1"), "color", foreground);
       const paragraph = page.locator("[data-docs=document] p").first();
@@ -127,9 +127,11 @@ for (const mode of ["light", "dark"] as const) {
     await assertTheme();
     expect(stylesheetFailures).toEqual([]);
     await page.goto(`/docs/components/input?colorMode=${mode}`);
-    await expect
-      .poll(() => page.locator("[data-docs=preview-canvas] input").first().evaluate(readBackground))
-      .toEqual(mode === "light" ? [255, 255, 255, 255] : [16, 16, 17, 255]);
+    await expectColor(
+      page.locator("[data-docs=preview-canvas] input").first(),
+      "background-color",
+      mode === "light" ? [255, 255, 255, 255] : [16, 16, 17, 255],
+    );
   });
 }
 
@@ -157,11 +159,3 @@ test("documentation surfaces follow custom semantic tokens independently of the 
     [230, 235, 240, 255],
   );
 });
-
-// Normalize CSS color notation through the browser for RGB and color-mix surfaces.
-function readBackground(element: Element) {
-  const context = document.createElement("canvas").getContext("2d")!;
-  context.fillStyle = getComputedStyle(element).backgroundColor;
-  context.fillRect(0, 0, 1, 1);
-  return [...context.getImageData(0, 0, 1, 1).data];
-}

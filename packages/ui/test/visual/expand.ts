@@ -59,16 +59,6 @@ export function expand(spec: VisualSpec): Sheet[] {
   ];
 }
 
-export function measureReduction(spec: VisualSpec): { naive: number; split: number } {
-  const naive =
-    countCombinations(spec.layout) *
-    countCombinations(spec.appearance) *
-    themes.length *
-    states.length;
-  const split = expand(spec).reduce((total, sheet) => total + sheet.cases.length, 0);
-  return { naive, split };
-}
-
 function validate(spec: VisualSpec) {
   for (const [prop, values] of [
     ...Object.entries(spec.layout),
@@ -103,8 +93,4 @@ function toCase(spec: VisualSpec, varied: Record<string, Value>, fixed: Record<s
       .join(" "),
     props: { ...spec.base, ...fixed, ...varied },
   };
-}
-
-function countCombinations(cases: Cases) {
-  return Object.values(cases).reduce((total, values) => total * values.length, 1);
 }

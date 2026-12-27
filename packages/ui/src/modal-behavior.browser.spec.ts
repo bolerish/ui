@@ -6,9 +6,8 @@ async function openAndClickBehind(
   page: import("@playwright/test").Page,
   kind: Kind,
   modal: string,
-  extra = "",
 ) {
-  await page.goto(`/?fixture=modal-behavior&kind=${kind}&modal=${modal}${extra}&motion=system`);
+  await page.goto(`/?fixture=modal-behavior&kind=${kind}&modal=${modal}&motion=system`);
   await page.getByRole("button", { name: `Open ${kind}` }).click();
   const behind = page.locator("button", { hasText: /^Behind/ });
   await expect(page.getByRole("dialog")).toBeVisible();

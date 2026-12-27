@@ -17,7 +17,6 @@ test("sidebar is present in initial HTML and renders inline", async ({ page, req
         "width",
         "48px",
       );
-    await page.screenshot({ path: `/tmp/sidebar-inline-${width}.png` });
   }
 });
 
@@ -39,7 +38,6 @@ test("ordinary previews share the fixed canvas height", async ({ page }) => {
   await page.goto("/docs/components/button");
   const canvas = page.locator('[data-docs="preview-canvas"]').first();
   await expect(canvas).toHaveCSS("height", "400px");
-  await expect(canvas).toHaveCSS("resize", "none");
 });
 
 test("SSR preview survives hydration without a preview document request", async ({ browser }) => {
@@ -90,10 +88,6 @@ test("Button and Select retain their SSR preview nodes during hydration", async 
         if (state.first && !state.first.isConnected) state.replaced = true;
       }).observe(document, { childList: true, subtree: true });
     });
-    const requests: string[] = [];
-    page.on("request", (req) => {
-      if (new URL(req.url()).pathname.startsWith("/preview/")) requests.push(req.url());
-    });
     await page.goto(`/docs/components/${component}`);
     await page.waitForLoadState("networkidle");
     expect(
@@ -108,9 +102,6 @@ test("Button and Select retain their SSR preview nodes during hydration", async 
     const staticPage = await staticContext.newPage();
     await staticPage.goto(`/docs/components/${component}`);
     await expect(staticPage.locator('[data-docs="preview-canvas"]').first()).toBeVisible();
-    console.log(
-      `${component}: SSR canvas present; hydration retained; preview requests=${requests.length}`,
-    );
     await staticContext.close();
     await context.close();
   }
@@ -139,7 +130,6 @@ test("mobile sidebar stays inside preview", async ({ page }) => {
     await preview.getByRole("button", { name: "Toggle sidebar" }).click();
     const popup = page.getByRole("dialog", { name: "Navigation" });
     await expect(popup).toBeVisible();
-    await page.screenshot({ path: `/tmp/sidebar-scoped-${width}.png` });
     const canvas = await preview.locator('[data-docs="preview-canvas"]').boundingBox();
     await expect(page.locator("[data-bolerish-modal-backdrop]")).toHaveCount(0);
     const rect = await popup.boundingBox();

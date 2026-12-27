@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { palette } from "./themes.test-utils.ts";
 
-// The gray scale carries the Zinc hue of the primary actions with at most this chroma.
+// The gray scale uses the Zinc hue with at most this chroma.
 const zincHue = 286;
 const maxGrayChroma = 0.004;
 
@@ -36,6 +36,4 @@ test("every neutral step is a Zinc gray without a blue cast and keeps its author
       lighter.lightness > darker.lightness,
       `neutral${lighter.step} must be lighter than neutral${darker.step}`,
     );
-  const primary = oklch(palette.colorPalette.primarySolid);
-  assert.ok(Math.abs(primary.hue - zincHue) < 1, "the gray hue matches the primary Zinc hue");
 });

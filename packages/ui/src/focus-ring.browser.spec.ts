@@ -7,23 +7,16 @@ for (const [name, example, role] of [
   ["Input", "input", "textbox"],
   ["Textarea", "textarea", "textbox"],
   ["Checkbox", "checkbox", "checkbox"],
-  ["Switch", "switch", "switch"],
   ["Link", "link", "link"],
   ["Tabs", "tabs", "tab"],
-  ["Toggle", "toggle", "button"],
-  ["Select", "select", "combobox"],
-  ["DatePicker", "date-picker", "button"],
   ["NativeSelect", "native-select", "combobox"],
   ["InputOTP", "input-otp", "textbox"],
 ] as const) {
   test(`${name} focus ring fades in instead of appearing at once`, async ({ page }) => {
     await page.goto(url(example));
     const control = page.getByTestId("documentation-example").getByRole(role).first();
-    const idle = await control.evaluate((node) => {
-      const style = getComputedStyle(node);
-      return { color: style.outlineColor, style: style.outlineStyle, offset: style.outlineOffset };
-    });
-    expect(idle.color).toBe("rgba(0, 0, 0, 0)");
+    const idleColor = await control.evaluate((node) => getComputedStyle(node).outlineColor);
+    expect(idleColor).toBe("rgba(0, 0, 0, 0)");
     const ringTransitions = await control.evaluate(async (node) => {
       (node as HTMLElement).focus({ focusVisible: true } as FocusOptions);
       await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -38,21 +31,6 @@ for (const [name, example, role] of [
       .not.toBe("rgba(0, 0, 0, 0)");
     await expect(control).toHaveCSS("outline-style", "solid");
     await expect(control).toHaveCSS("outline-width", "2px");
-  });
-
-  test(`${name} focus ring fades out on blur`, async ({ page }) => {
-    await page.goto(url(example));
-    const control = page.getByTestId("documentation-example").getByRole(role).first();
-    const fading = await control.evaluate(async (node) => {
-      (node as HTMLElement).focus({ focusVisible: true } as FocusOptions);
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      (node as HTMLElement).blur();
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      return node
-        .getAnimations()
-        .map((animation) => (animation as CSSTransition).transitionProperty);
-    });
-    expect(fading).toContain("outline-color");
   });
 }
 

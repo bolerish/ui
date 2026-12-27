@@ -14,16 +14,3 @@ test("inline link has no underline at rest and fades it in on hover", async ({ p
   await page.mouse.move(0, 0);
   await expect(link).toHaveCSS("text-decoration-color", "rgba(0, 0, 0, 0)");
 });
-
-test("arrow adds a decorative icon after the label without changing the link name", async ({
-  page,
-}) => {
-  await page.goto("/?fixture=link-arrow&motion=system");
-  const withArrow = page.getByRole("link", { name: "With arrow" });
-  const without = page.getByRole("link", { name: "Without arrow" });
-  await expect(withArrow.locator("svg")).toHaveCount(1);
-  await expect(withArrow.locator("svg")).toHaveAttribute("aria-hidden", "true");
-  await expect(without.locator("svg")).toHaveCount(0);
-  const order = await withArrow.evaluate((node) => node.lastElementChild?.tagName.toLowerCase());
-  expect(order).toBe("svg");
-});

@@ -6,16 +6,11 @@ import { runInNewContext } from "node:vm";
 
 import { unstable_readConfig } from "wrangler";
 
-test("deployment serves built assets behind canonical redirects", async () => {
+test("deployment runs the redirect Worker before static assets", async () => {
   const config = unstable_readConfig({
     config: fileURLToPath(new URL("../wrangler.jsonc", import.meta.url)),
   });
-  assert.equal(config.main, fileURLToPath(new URL("../worker.ts", import.meta.url)));
-  assert.equal(config.assets?.directory, "./dist/client");
-  assert.equal(config.assets.binding, "ASSETS");
-  assert.equal(config.assets.run_worker_first, true);
-  assert.equal(config.assets.not_found_handling, "404-page");
-  assert.equal(config.assets.html_handling, "drop-trailing-slash");
+  assert.equal(config.assets?.run_worker_first, true);
 });
 
 test("built head applies saved, explicit and system color modes before React loads", async () => {

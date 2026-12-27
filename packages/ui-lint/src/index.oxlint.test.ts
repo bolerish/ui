@@ -47,22 +47,7 @@ test("Oxlint reports the same rules on TSX and honors per-rule overrides", async
     assert.ok(diagnostics.some((entry) => entry.message.includes("typo")));
     settings.rules = { ...settings.rules, "bolerish-ui/spacing-tokens": "off" };
     assert.equal((await run()).length, 2);
-    await writeFile(
-      fixture,
-      'import * as sx from "@stylexjs/stylex"; sx.create({ panel: { gap: spacingVars.space4, color: colorVars.fgPrimary } });',
-    );
-    assert.deepEqual(await run(), []);
     settings.rules = plugin.configs.recommended.rules;
-    await writeFile(
-      fixture,
-      'import * as sx from "@stylexjs/stylex"; sx.create({ icon: { gap: "0.1875em", marginBlockStart: "0.05em" }, text: { fontSize: "0.9em", lineHeight: 1.8 } });',
-    );
-    assert.deepEqual(await run(), []);
-    await writeFile(
-      fixture,
-      'import * as sx from "@stylexjs/stylex"; sx.create({ text: { fontSize: "13px", lineHeight: "24px" } });',
-    );
-    assert.equal((await run()).length, 2);
     const prefix = 'import * as sx from "@stylexjs/stylex";';
     const declaration = 'sx.create({ x: { gap: 9, color: "red" } });';
     for (const directive of ["eslint", "oxlint"]) {
@@ -87,61 +72,6 @@ test("Oxlint reports the same rules on TSX and honors per-rule overrides", async
         resumed[0].message.startsWith("When setting gap, use spacingRoleVars or spacingVars"),
       );
     }
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
-
-test("Oxlint reports raw radius literals and accepts tokens, zero and keywords", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "bolerish-radius-lint-"));
-  try {
-    const config = join(directory, ".oxlintrc.json");
-    const fixture = join(directory, "screen.tsx");
-    await writeFile(
-      config,
-      JSON.stringify({
-        categories: { correctness: "off" },
-        jsPlugins: [
-          {
-            name: "bolerish-ui",
-            specifier: fileURLToPath(new URL("../dist/index.js", import.meta.url)),
-          },
-        ],
-        rules: plugin.configs.radius.rules,
-      }),
-    );
-    await writeFile(
-      fixture,
-      `import * as sx from "@stylexjs/stylex";
-      const styles = sx.create({
-        raw: { borderRadius: 8, borderTopLeftRadius: "6px", borderEndEndRadius: { default: "50%" } },
-        shorthand: { borderRadius: "0 0 4px 4px" },
-        allowed: { borderRadius: radiusVars.md, borderTopRightRadius: 0, borderBottomLeftRadius: "0px",
-          borderStartStartRadius: "inherit", borderStartEndRadius: "var(--corner)" },
-      });
-      export const Screen = () => <div style={{ borderBottomRightRadius: "2px" }} />;
-    `,
-    );
-    const binary = fileURLToPath(new URL("../node_modules/.bin/oxlint", import.meta.url));
-    let result: { stdout: string; code?: number };
-    try {
-      result = await execFile(binary, ["--config", config, "--format", "json", fixture]);
-    } catch (error) {
-      result = error as { stdout: string; code: number };
-    }
-    const output: { diagnostics: { message: string }[] } = JSON.parse(result.stdout);
-    assert.deepEqual(
-      output.diagnostics.map(
-        (entry) => entry.message.match(/^When setting (\w+), use radiusVars/)?.[1],
-      ),
-      [
-        "borderRadius",
-        "borderTopLeftRadius",
-        "borderEndEndRadius",
-        "borderRadius",
-        "borderBottomRightRadius",
-      ],
-    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

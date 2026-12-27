@@ -7,9 +7,8 @@ import { Linter } from "eslint";
 import plugin from "../dist/index.js";
 
 /**
- * A fixed corpus of raw values, grouped by whether the rules catch them. The count printed by this
- * test is the measurable answer to "what does the lint see". A gap moving between lists is a
- * deliberate change: update the corpus and the Boundaries section of the README together.
+ * A fixed corpus of raw values, grouped by whether the rules catch them. A gap moving between lists
+ * is a deliberate change: update the corpus and the Boundaries section of the README together.
  */
 const wrap = (declaration: string) =>
   `import * as stylex from "@stylexjs/stylex"; stylex.create({ a: { ${declaration} } });`;
@@ -70,9 +69,8 @@ function report(declaration: string) {
   });
 }
 
-test("raw values the rules must catch", (t) => {
+test("raw values the rules must catch", () => {
   const missed = caught.filter((declaration) => report(declaration).length === 0);
-  t.diagnostic(`caught ${caught.length - missed.length} of ${caught.length}`);
   assert.deepEqual(missed, []);
 });
 
@@ -81,9 +79,8 @@ test("compliant values stay silent", () => {
   assert.deepEqual(noisy, []);
 });
 
-test("documented gaps stay documented", (t) => {
+test("documented gaps stay documented", () => {
   const reported = outOfScope.filter((declaration) => report(declaration).length > 0);
-  t.diagnostic(`${outOfScope.length} values are out of scope by design`);
   assert.deepEqual(
     reported,
     [],

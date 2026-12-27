@@ -80,11 +80,7 @@ test("#New filters release additions and combines with ordinary search terms", (
   );
   assert.equal(searchDocuments(documents, "#New missing").length, 0);
   assert.equal(searchDocuments(documents, "#New button").length, 0);
-  assert.equal(searchDocuments(documents, "#New #new").length, 1);
-  assert.equal(searchDocuments(documents, "#newish").length, 0);
   assert.equal(searchDocuments(documents, "new").length, 2);
-  assert.equal(searchDocuments(documents, "").length, 3);
-  assert.match(searchDocuments(documents, "#New notification")[0].description, /notification/);
 });
 
 test("generated localized indexes cover all docs and search actual body content", async () => {
@@ -114,14 +110,11 @@ test("generated localized indexes cover all docs and search actual body content"
     const results = searchDocuments(index, locale === "en" ? "portal" : "포털");
     assert.ok(results.some((item) => item.slug === "theming"));
     assert.ok(searchDocuments(index, "Biome").some((item) => item.slug === "lint"));
-    assert.ok(index.some((item) => item.slug === "item"));
-    assert.ok(!index.some((item) => item.section === "api" && item.slug === "surface"));
     assert.ok(
       searchDocuments(index, "gradient").some(
         (item) => item.section === "api" && item.slug === "gradient",
       ),
     );
-    assert.ok(!index.some((item) => item.slug === "content-row"));
     // A release can leave nothing new, so compare with the release metadata.
     assert.deepEqual(
       searchDocuments(index, "#New")

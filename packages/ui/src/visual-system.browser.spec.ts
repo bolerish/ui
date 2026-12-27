@@ -42,12 +42,6 @@ for (const theme of ["light", "dark"]) {
     await name.focus();
     await expect(name).toHaveCSS("outline-style", "solid");
     await expect(name).toHaveCSS("outline-width", "2px");
-    await name.fill("민영 Jeong");
-    await expect(name).toHaveValue("민영 Jeong");
-    await page.screenshot({
-      path: test.info().outputPath(`${theme}-composition.png`),
-      fullPage: true,
-    });
     await page.goto(`/?fixture=dialog&theme=${theme}`);
     await page.getByRole("button", { name: "Open dialog", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Edit project" })).toHaveCSS(

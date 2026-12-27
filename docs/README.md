@@ -134,7 +134,7 @@ lint runs on docs TS/TSX with `pnpm --filter @bolerish/docs lint`; see the
 [lint guide](https://ui.bolerish.com/docs/lint) for rules and exceptions.
 
 Browser layout checks derive routes from the search index and visit every page
-at 320, 390, 768, 1024 and 1440 CSS pixels in both languages and color modes.
+at 320, 390, 768, 1024 and 1440 CSS pixels in both languages: English in light mode and Korean in dark mode.
 They check page/preview overflow, header controls, readable table headers and
 code-copy separation. Focused mobile interactions also run in WebKit. CI saves
 layout reports and failure screenshots; these checks do not replace physical

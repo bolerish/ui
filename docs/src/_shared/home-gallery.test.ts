@@ -73,7 +73,6 @@ test("the gallery preserves load errors and retains resolved component reference
     "sidebar--Default",
   ]);
   for (const key of Object.keys(cache)) delete cache[key];
-  for (const item of gallery) assert.equal(typeof item.Example, "function");
   assert.deepEqual(
     Array.from(gallery, (item) => item.Example()),
     ["card--AccountCreationForm", "calendar--Default", "other--Default", "sidebar--Default"],

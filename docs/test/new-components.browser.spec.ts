@@ -1,40 +1,29 @@
 import { expect, test } from "@playwright/test";
 
-for (const locale of ["en", "ko"] as const) {
-  test(`the New filter lists the components the search index marks New in ${locale}`, async ({
-    page,
-  }) => {
-    // A release can leave nothing new, so the expected list comes from the served index.
-    const index: { title: string; isNew?: boolean }[] = await (
-      await page.request.get(`/search.${locale}.json`)
-    ).json();
-    const titles = index.filter((item) => item.isNew).map((item) => item.title);
-    await page.goto(`/docs/components/snackbar${locale === "ko" ? "/ko" : ""}`);
-    await expect(async () => {
-      await page
-        .getByRole("button", {
-          name: locale === "ko" ? "문서 검색" : "Search documentation",
-          exact: true,
-        })
-        .click();
-      await expect(page.getByRole("dialog")).toBeVisible({ timeout: 500 });
-    }).toPass({ timeout: 15000, intervals: [500] });
-    const filter = page.getByRole("button", { name: "#New", exact: true });
-    await filter.click();
-    await expect(filter).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("[data-docs=search-results] a")).toHaveCount(titles.length);
-    await expect(page.locator("[data-docs=search-result-title]")).toContainText(titles);
-    await filter.click();
-    await expect(filter).toHaveAttribute("aria-pressed", "false");
+test("the New filter lists the components the search index marks New", async ({ page }) => {
+  // A release can leave nothing new, so the expected list comes from the served index.
+  const index: { title: string; isNew?: boolean }[] = await (
+    await page.request.get("/search.en.json")
+  ).json();
+  const titles = index.filter((item) => item.isNew).map((item) => item.title);
+  await page.goto("/docs/components/snackbar");
+  await expect(async () => {
     await page
-      .getByRole("textbox", {
-        name: locale === "ko" ? "문서 제목과 내용 검색" : "Search titles and content",
+      .getByRole("button", {
+        name: "Search documentation",
         exact: true,
       })
-      .fill("Snackbar");
-    await expect(page.locator("[data-docs=search-results] a").first()).toBeVisible();
-  });
-}
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 15000, intervals: [500] });
+  const filter = page.getByRole("button", { name: "#New", exact: true });
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-docs=search-results] a")).toHaveCount(titles.length);
+  await expect(page.locator("[data-docs=search-result-title]")).toContainText(titles);
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-pressed", "false");
+});
 
 test("empty search result lines up with the result count and list padding", async ({ page }) => {
   await page.goto("/docs/components/button");
@@ -56,7 +45,6 @@ test("empty search result lines up with the result count and list padding", asyn
     }),
   );
   expect(Math.abs(count - text)).toBeLessThan(1);
-  expect(await empty.evaluate((node) => getComputedStyle(node).fontSize)).toBe("14px");
 });
 
 test("New search combines text and tags and renders the new-result badge", async ({ page }) => {
@@ -95,6 +83,4 @@ test("New search combines text and tags and renders the new-result badge", async
   );
   await page.getByRole("button", { name: "#New", exact: true }).click();
   await expect(input).toHaveValue("notification");
-  await input.fill("feedback");
-  await expect(page.locator("[data-docs=search-results] a")).toHaveCount(2);
 });

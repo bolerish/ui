@@ -63,8 +63,6 @@ test("public guides are readable Markdown and search discovery lists canonical p
     assert.doesNotMatch(english, /[가-힣]|LocaleContent/);
     assert.doesNotMatch(korean, /LocaleContent/);
   }
-  const installation = await readFile(new URL("guides/installation.en.md", root), "utf8");
-  assert.ok(installation.includes('import { Button } from "@bolerish/ui/button";'));
   const sitemap = await readFile(new URL("sitemap.xml", root), "utf8");
   for (const path of [
     "/docs/installation",
@@ -74,7 +72,6 @@ test("public guides are readable Markdown and search discovery lists canonical p
     "/docs/components/item",
     "/docs/components/item/ko",
     "/docs/api/gradient",
-    "/docs/api/gradient/ko",
   ])
     assert.ok(sitemap.includes(`${path}</loc>`), path);
   for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g))

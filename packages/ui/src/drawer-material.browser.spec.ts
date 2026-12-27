@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function scene(page: Page, theme: string, direction: string, overlay: string) {
-  await page.goto(`/?fixture=drawer&theme=${theme}&direction=${direction}&overlay=${overlay}`);
+async function scene(page: Page, direction: string, overlay: string) {
+  await page.goto(`/?fixture=drawer&direction=${direction}&overlay=${overlay}`);
   await page.evaluate(() => {
     document.documentElement.style.backgroundColor = "#b0c8e0";
     document.body.style.backgroundColor = "#b0c8e0";
@@ -36,33 +36,31 @@ async function scene(page: Page, theme: string, direction: string, overlay: stri
   return { pixels, outside, popup, trigger };
 }
 
-for (const theme of ["light", "dark"]) {
-  for (const direction of ["down", "up", "left", "right"]) {
-    test(`${theme} ${direction} Drawer keeps its opaque panel undimmed and outside click closes`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 1280, height: 900 });
-      const transparent = await scene(page, theme, direction, "transparent");
-      const visible = await scene(page, theme, direction, "visible");
-      for (let channel = 0; channel < 3; channel++) {
-        expect(
-          Math.abs(visible.pixels.inside[channel] - transparent.pixels.inside[channel]),
-        ).toBeLessThanOrEqual(2);
-        expect(visible.pixels.outside[channel]).toBeLessThan(
-          transparent.pixels.outside[channel] - 30,
-        );
-      }
-      await page.mouse.click(visible.outside.x, visible.outside.y);
-      await expect(visible.popup).toBeHidden();
-      await expect(visible.trigger).toBeFocused();
-    });
-  }
+for (const direction of ["down", "up", "left", "right"]) {
+  test(`${direction} Drawer keeps its opaque panel undimmed and outside click closes`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const transparent = await scene(page, direction, "transparent");
+    const visible = await scene(page, direction, "visible");
+    for (let channel = 0; channel < 3; channel++) {
+      expect(
+        Math.abs(visible.pixels.inside[channel] - transparent.pixels.inside[channel]),
+      ).toBeLessThanOrEqual(2);
+      expect(visible.pixels.outside[channel]).toBeLessThan(
+        transparent.pixels.outside[channel] - 30,
+      );
+    }
+    await page.mouse.click(visible.outside.x, visible.outside.y);
+    await expect(visible.popup).toBeHidden();
+    await expect(visible.trigger).toBeFocused();
+  });
 }
 
 test("Drawer preserves transparent and absent overlay appearance", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const transparent = await scene(page, "light", "down", "transparent");
-  const absent = await scene(page, "light", "down", "none");
+  const transparent = await scene(page, "down", "transparent");
+  const absent = await scene(page, "down", "none");
   expect(absent.pixels).toEqual(transparent.pixels);
 });
 
@@ -74,8 +72,8 @@ test("reduced transparency restores an opaque Drawer and its ordinary backdrop",
   await session.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
   });
-  const transparent = await scene(page, "light", "down", "transparent");
-  const visible = await scene(page, "light", "down", "visible");
+  const transparent = await scene(page, "down", "transparent");
+  const visible = await scene(page, "down", "visible");
   expect(visible.pixels.inside).toEqual(transparent.pixels.inside);
   await expect(visible.popup).toHaveCSS("backdrop-filter", "none");
   for (let channel = 0; channel < 3; channel++)

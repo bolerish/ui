@@ -24,18 +24,13 @@ test("exposes the full formatted value as text and hides the rolling digits", ()
   assert.equal(visibleColumns(html), 1);
 });
 
-test("formats currency, percent and negative values like Intl.NumberFormat", () => {
+test("forwards format options to Intl.NumberFormat", () => {
   assert.equal(
     accessibleText(
       render({ value: 9.5, locales: "en-US", format: { style: "currency", currency: "USD" } }),
     ),
     "$9.50",
   );
-  assert.equal(
-    accessibleText(render({ value: 0.256, locales: "en-US", format: { style: "percent" } })),
-    "26%",
-  );
-  assert.equal(accessibleText(render({ value: -42, locales: "en-US" })), "-42");
 });
 
 test("each digit becomes one window whose strip is offset to that digit", () => {

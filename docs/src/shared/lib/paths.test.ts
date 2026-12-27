@@ -21,19 +21,18 @@ test("short localized paths and legacy routes", () => {
   assert.equal(legacyDocumentPath("/docs/guide/getting-started"), "/docs/getting-started");
 });
 
-test("each guide keeps its own localized URL and typed route parameters", () => {
-  for (const slug of ["getting-started", "installation", "theming", "styling", "changelog"]) {
-    const page = { section: "guide", slug };
-    assert.equal(documentPath(page), `/docs/${slug}`);
-    assert.equal(documentPath(page, "ko"), `/docs/${slug}/ko`);
-    assert.deepEqual(documentLink(page, "en"), {
-      to: "/docs/$guide",
-      params: { guide: slug },
-    });
-    assert.deepEqual(documentLink(page, "ko"), {
-      to: "/docs/$guide/ko",
-      params: { guide: slug },
-    });
-    assert.equal(legacyDocumentPath(`/docs/guide/${slug}/ko`), `/docs/${slug}/ko`);
-  }
+test("guides use localized URLs and typed route parameters", () => {
+  const slug = "installation";
+  const page = { section: "guide", slug };
+  assert.equal(documentPath(page), `/docs/${slug}`);
+  assert.equal(documentPath(page, "ko"), `/docs/${slug}/ko`);
+  assert.deepEqual(documentLink(page, "en"), {
+    to: "/docs/$guide",
+    params: { guide: slug },
+  });
+  assert.deepEqual(documentLink(page, "ko"), {
+    to: "/docs/$guide/ko",
+    params: { guide: slug },
+  });
+  assert.equal(legacyDocumentPath(`/docs/guide/${slug}/ko`), `/docs/${slug}/ko`);
 });

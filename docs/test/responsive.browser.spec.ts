@@ -108,130 +108,119 @@ async function appearance(page: Page, colorMode: "light" | "dark") {
   ]);
 }
 
+// Layout does not depend on the color mode, so each locale audits one of the two.
+const audits = [
+  ["en", "light"],
+  ["ko", "dark"],
+] as const;
+
 for (const width of [320, 390, 768, 1024, 1440]) {
-  for (const locale of ["en", "ko"] as const) {
-    for (const theme of ["light", "dark"] as const) {
-      test(`all pages ${width}/${locale}/${theme}`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 900 });
-        await appearance(page, theme);
-        const issues: Array<{ path: string; failures: ReturnType<typeof inspectLayout> }> = [];
-        for (const route of routes) {
-          const path = `${route === "/" ? "" : route}${locale === "ko" ? "/ko" : route === "/" ? "/" : ""}`;
-          await page.goto(path);
-          await expect(page.locator("h1").first()).toBeVisible();
-          await expect(
-            page
-              .locator(route === "/" ? "[data-docs=gallery-preview]" : "[data-docs=document]")
-              .first(),
-          ).toBeVisible();
-          await expect(page.locator("html")).toHaveAttribute("data-bolerish-theme", theme);
-          const failures = await page.evaluate(inspectLayout);
-          if (failures.length) issues.push({ path, failures });
-        }
-        await test.info().attach("layout-audit", {
-          body: JSON.stringify({ width, locale, theme, checked: routes.length, issues }, null, 2),
-          contentType: "application/json",
-        });
-        expect(issues, JSON.stringify(issues, null, 2)).toEqual([]);
-      });
-    }
-  }
-}
-
-for (const width of [320, 390, 768]) {
-  test(`critical reading ${width}/en/light`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await appearance(page, "light");
-    await page.goto("/docs/lint");
-    await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("heading", { name: "Rules", exact: true })).toBeVisible();
-    const issues = await page.evaluate(inspectLayout);
-    expect(issues, JSON.stringify(issues, null, 2)).toEqual([]);
-    await page.getByRole("tab", { name: "bun", exact: true }).click();
-    await expect(page.getByRole("tabpanel", { name: "bun", exact: true })).toContainText(
-      "bun add --dev @bolerish/ui-lint",
-    );
-    const table = page.getByRole("region", { name: "Documentation table" }).first();
-    await table.scrollIntoViewIfNeeded();
-    await table.evaluate((node) => {
-      node.scrollLeft = node.scrollWidth;
-    });
-    expect(await table.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
-    await table.evaluate((node) => {
-      node.scrollLeft = 0;
-    });
-    await test.info().attach("lint-reading", {
-      body: await page.screenshot(),
-      contentType: "image/png",
-    });
-  });
-}
-
-for (const locale of ["en", "ko"] as const) {
-  for (const theme of ["light", "dark"] as const) {
-    test(`critical mobile controls ${locale}/${theme}`, async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
+  for (const [locale, theme] of audits) {
+    test(`all pages ${width}/${locale}/${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
       await appearance(page, theme);
-      await page.goto(`/docs/lint${locale === "ko" ? "/ko" : ""}`);
-      await page.waitForLoadState("networkidle");
-      const heading = page.locator("h1").first();
-      await expect(heading).toBeVisible();
-      const top = await heading.evaluate((node) => node.getBoundingClientRect().top);
-      const menu = page.getByRole("button", { name: "Toggle navigation" });
-      await menu.click();
-      await expect(menu).toHaveAttribute("aria-expanded", "true");
-      await expect(page.locator("#docs-navigation")).toBeVisible();
-      expect(await heading.evaluate((node) => node.getBoundingClientRect().top)).toBe(top);
-      await menu.click();
-
-      await page
-        .getByRole("button", {
-          name: locale === "ko" ? "문서 검색" : "Search documentation",
-          exact: true,
-        })
-        .click();
-      const search = page.getByRole("dialog");
-      await expect(search).toBeVisible();
-      await search.getByRole("textbox").fill("button");
-      await expect(search.locator("[data-docs=search-results] a").first()).toBeVisible();
-      expect(
-        await search.evaluate((node) => {
-          const rect = node.getBoundingClientRect();
-          return rect.left >= 0 && rect.right <= document.documentElement.clientWidth;
-        }),
-      ).toBe(true);
-      await search
-        .getByRole("button", { name: locale === "ko" ? "닫기" : "Close", exact: true })
-        .click();
-
-      await page
-        .getByRole("button", { name: locale === "ko" ? "설정" : "Settings", exact: true })
-        .click();
-      await page.getByRole("combobox", { name: "Density" }).selectOption("spacious");
-      const preferences = page.locator("[data-docs=preferences-popover]");
-      expect(
-        await preferences.evaluate((node) => {
-          const rect = node.getBoundingClientRect();
-          return rect.left >= 0 && rect.right <= document.documentElement.clientWidth;
-        }),
-      ).toBe(true);
-      await page.keyboard.press("Escape");
-      expect(await page.evaluate(inspectLayout)).toEqual([]);
-
-      for (const name of ["calendar", "attachment", "carousel", "pagination"]) {
-        await page.goto(`/docs/components/${name}${locale === "ko" ? "/ko" : ""}`);
-        await expect(page.locator("[data-docs=preview-canvas]").first()).toBeVisible();
-        expect(await page.evaluate(inspectLayout), name).toEqual([]);
+      const issues: Array<{ path: string; failures: ReturnType<typeof inspectLayout> }> = [];
+      for (const route of routes) {
+        const path = `${route === "/" ? "" : route}${locale === "ko" ? "/ko" : route === "/" ? "/" : ""}`;
+        await page.goto(path);
+        await expect(page.locator("h1").first()).toBeVisible();
+        await expect(
+          page
+            .locator(route === "/" ? "[data-docs=gallery-preview]" : "[data-docs=document]")
+            .first(),
+        ).toBeVisible();
+        await expect(page.locator("html")).toHaveAttribute("data-bolerish-theme", theme);
+        const failures = await page.evaluate(inspectLayout);
+        if (failures.length) issues.push({ path, failures });
       }
-      await page.goto(locale === "ko" ? "/ko" : "/");
-      await expect(page.locator("[data-docs=gallery-preview]").first()).toBeVisible();
-      expect(await page.evaluate(inspectLayout)).toEqual([]);
-      await test.info().attach("mobile-home", {
-        body: await page.screenshot(),
-        contentType: "image/png",
+      await test.info().attach("layout-audit", {
+        body: JSON.stringify({ width, locale, theme, checked: routes.length, issues }, null, 2),
+        contentType: "application/json",
       });
+      expect(issues, JSON.stringify(issues, null, 2)).toEqual([]);
     });
   }
+}
+
+test("critical reading 320/en/light", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await appearance(page, "light");
+  await page.goto("/docs/lint");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("heading", { name: "Rules", exact: true })).toBeVisible();
+  const issues = await page.evaluate(inspectLayout);
+  expect(issues, JSON.stringify(issues, null, 2)).toEqual([]);
+  await page.getByRole("tab", { name: "bun", exact: true }).click();
+  await expect(page.getByRole("tabpanel", { name: "bun", exact: true })).toContainText(
+    "bun add --dev @bolerish/ui-lint",
+  );
+  const table = page.getByRole("region", { name: "Documentation table" }).first();
+  await table.scrollIntoViewIfNeeded();
+  await table.evaluate((node) => {
+    node.scrollLeft = node.scrollWidth;
+  });
+  expect(await table.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+});
+
+for (const [locale, theme] of audits) {
+  test(`critical mobile controls ${locale}/${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await appearance(page, theme);
+    await page.goto(`/docs/lint${locale === "ko" ? "/ko" : ""}`);
+    await page.waitForLoadState("networkidle");
+    const heading = page.locator("h1").first();
+    await expect(heading).toBeVisible();
+    const top = await heading.evaluate((node) => node.getBoundingClientRect().top);
+    const menu = page.getByRole("button", { name: "Toggle navigation" });
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#docs-navigation")).toBeVisible();
+    expect(await heading.evaluate((node) => node.getBoundingClientRect().top)).toBe(top);
+    await menu.click();
+
+    await page
+      .getByRole("button", {
+        name: locale === "ko" ? "문서 검색" : "Search documentation",
+        exact: true,
+      })
+      .click();
+    const search = page.getByRole("dialog");
+    await expect(search).toBeVisible();
+    await search.getByRole("textbox").fill("button");
+    await expect(search.locator("[data-docs=search-results] a").first()).toBeVisible();
+    expect(
+      await search.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= document.documentElement.clientWidth;
+      }),
+    ).toBe(true);
+    await search
+      .getByRole("button", { name: locale === "ko" ? "닫기" : "Close", exact: true })
+      .click();
+
+    await page
+      .getByRole("button", { name: locale === "ko" ? "설정" : "Settings", exact: true })
+      .click();
+    await page.getByRole("combobox", { name: "Density" }).selectOption("spacious");
+    const preferences = page.locator("[data-docs=preferences-popover]");
+    expect(
+      await preferences.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= document.documentElement.clientWidth;
+      }),
+    ).toBe(true);
+    await page.keyboard.press("Escape");
+    expect(await page.evaluate(inspectLayout)).toEqual([]);
+
+    for (const name of ["calendar", "attachment", "carousel", "pagination"]) {
+      await page.goto(`/docs/components/${name}${locale === "ko" ? "/ko" : ""}`);
+      await expect(page.locator("[data-docs=preview-canvas]").first()).toBeVisible();
+      expect(await page.evaluate(inspectLayout), name).toEqual([]);
+    }
+    await page.goto(locale === "ko" ? "/ko" : "/");
+    await expect(page.locator("[data-docs=gallery-preview]").first()).toBeVisible();
+    expect(await page.evaluate(inspectLayout)).toEqual([]);
+  });
 }
 
 for (const enlarged of [false, true]) {

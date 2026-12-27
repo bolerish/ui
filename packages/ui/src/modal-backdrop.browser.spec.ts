@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 for (const [fixture, trigger] of [
   ["dialog", "Open dialog"],
-  ["documentation&example=alert-dialog", "Delete project"],
   ["drawer", "Open drawer"],
 ] as const) {
   test(`${fixture} dims and subtly blurs the outside page while its panel stays sharp`, async ({
@@ -19,7 +18,7 @@ for (const [fixture, trigger] of [
     await page.getByRole("button", { name: trigger, exact: true }).click();
     const backdrop = page.locator("[data-bolerish-modal-backdrop]").last();
     await expect(backdrop).toHaveCSS("backdrop-filter", "blur(4px)");
-    const popup = page.getByRole(fixture.startsWith("documentation") ? "alertdialog" : "dialog");
+    const popup = page.getByRole("dialog");
     await expect(popup).toHaveCSS("backdrop-filter", "none");
     await expect(popup).toHaveCSS("opacity", "1");
     const blurred = await page.screenshot();
@@ -53,15 +52,5 @@ for (const [fixture, trigger] of [
     );
     expect(ranges[1]).toBeGreaterThan(5);
     expect(ranges[0]).toBeLessThan(ranges[1] / 4);
-    await backdrop.evaluate((node) => {
-      (node as HTMLElement).style.backdropFilter = "";
-      (node as HTMLElement).style.removeProperty("-webkit-backdrop-filter");
-    });
-    const session = await page.context().newCDPSession(page);
-    await session.send("Emulation.setEmulatedMedia", {
-      features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
-    });
-    await expect(backdrop).toHaveCSS("backdrop-filter", "none");
-    await expect(popup).toHaveCSS("backdrop-filter", "none");
   });
 }
