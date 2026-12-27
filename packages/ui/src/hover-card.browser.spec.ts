@@ -20,6 +20,8 @@ for (const [query, delay] of [
     await expect(popup).toHaveCount(0);
     await page.clock.runFor(20);
     await expect(popup).toBeVisible();
+    // The opening style ends on an animation frame, which the paused clock holds back.
+    await page.clock.resume();
     await expect(popup).toHaveCSS("transition-duration", "0.12s");
   });
 }
