@@ -25,7 +25,13 @@ test("the wait spans parallel jobs while runner time adds them up", () => {
       {
         ...timed("browser", 10, 100),
         conclusion: "success",
-        steps: [timed("Initialize containers", 10, 40), timed("Run browser tests", 40, 100)],
+        steps: [
+          // Overlaps the build, so it adds no runner time of its own.
+          timed("Run ./.github/actions/browser-container", 10, 40),
+          timed("Run pnpm build:ui", 10, 30),
+          timed("Wait for the browser container", 30, 40),
+          timed("Run browser tests", 40, 100),
+        ],
       },
       { ...timed("docs", 0, 500), conclusion: "skipped", steps: [] },
     ],
@@ -35,9 +41,9 @@ test("the wait spans parallel jobs while runner time adds them up", () => {
   assert.equal(summary.runner, 150);
   assert.deepEqual(summary.phases, [
     ["tests and checks", 90],
-    ["runner and container", 30],
+    ["build", 30],
     ["checkout and install", 20],
-    ["build", 10],
+    ["runner and container", 10],
   ]);
   assert.deepEqual(summary.slowest, [
     ["browser", 90],

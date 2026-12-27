@@ -12,7 +12,8 @@ const seconds = (from: number, to: number) => Math.max(0, (to - from) / 1000);
 const duration = (item: Timed) => seconds(Date.parse(item.startedAt), Date.parse(item.completedAt));
 
 function phaseOf(step: string) {
-  if (/^Set up job|Initialize containers/.test(step)) return "runner and container";
+  if (/^Set up job|Initialize containers|^Wait for the browser container/.test(step))
+    return "runner and container";
   if (/actions\/setup|actions\/checkout/.test(step)) return "checkout and install";
   if (/^Post |Complete job|Stop containers|Upload/.test(step)) return "teardown";
   if (/build/i.test(step)) return "build";
@@ -32,6 +33,8 @@ export function summarize(runs: readonly Run[]) {
     for (const job of done) {
       jobs.set(job.name, [...(jobs.get(job.name) ?? []), duration(job)]);
       for (const step of job.steps) {
+        // The image arrives behind other steps, so only the wait for it takes runner time.
+        if (step.name.includes("actions/browser-container")) continue;
         const phase = phaseOf(step.name);
         phases.set(phase, (phases.get(phase) ?? 0) + duration(step));
       }

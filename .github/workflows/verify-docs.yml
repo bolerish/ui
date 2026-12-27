@@ -39,26 +39,27 @@ jobs:
       matrix:
         include: ${{ fromJSON(inputs.matrix) }}
     runs-on: ubuntu-latest
-    # Keep browser dependencies off the slow Ubuntu package mirror.
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
-      options: --ipc=host
-    defaults:
-      run:
-        shell: bash
     env:
       DOCS_RESPONSIVE_ROUTES: ${{ inputs.routes }}
-      DOCS_COMPONENT_PAGES: ${{ inputs.components == 'null' && '' || inputs.components }}
-      GIT_CONFIG_COUNT: "1"
-      GIT_CONFIG_KEY_0: safe.directory
-      GIT_CONFIG_VALUE_0: ${{ github.workspace }}
+      DOCS_COMPONENT_PAGES: ${{ inputs.components != 'null' && inputs.components || '' }}
 
     steps:
       - uses: actions/checkout@v7
 
+      # The image takes longer to pull than the dependencies take to install, so it arrives during
+      # the build. Only the tests run inside it.
+      - id: browsers
+        uses: ./.github/actions/browser-container
+        background: true
       - uses: ./.github/actions/setup
       - run: pnpm build:docs
+      - name: Wait for the browser container
+        wait: browsers
       - name: Run browser tests
+        shell: >-
+          docker exec -e CI -e PATH -e DOCS_RESPONSIVE_ROUTES -e DOCS_COMPONENT_PAGES
+          -e DOCS_STATIC_SERVER -e PROJECT -e GREP -e GREP_INVERT -e FILES -e SHARD
+          browsers bash -eo pipefail {0}
         env:
           DOCS_STATIC_SERVER: ${{ matrix.static }}
           PROJECT: ${{ matrix.project }}
@@ -88,23 +89,22 @@ jobs:
   contracts:
     name: static, HTTP, agent and dev contracts
     runs-on: ubuntu-latest
-    # Keep browser dependencies off the slow Ubuntu package mirror.
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
-      options: --ipc=host
-    defaults:
-      run:
-        shell: bash
-    env:
-      GIT_CONFIG_COUNT: "1"
-      GIT_CONFIG_KEY_0: safe.directory
-      GIT_CONFIG_VALUE_0: ${{ github.workspace }}
 
     steps:
       - uses: actions/checkout@v7
 
+      - id: browsers
+        uses: ./.github/actions/browser-container
+        background: true
       - uses: ./.github/actions/setup
       - run: pnpm build:docs
+      - name: Wait for the browser container
+        wait: browsers
+      # Runs beside the other contracts, which share no output with it.
+      - name: Test the development server
+        background: true
+        shell: docker exec -e CI -e PATH browsers bash -eo pipefail {0}
+        run: pnpm --filter @bolerish/docs exec node --experimental-strip-types --test test/dev.test.ts test/dev-theme.test.ts
       - run: pnpm --filter @bolerish/docs test:static
       - name: Verify static HTTP contracts
         run: |
@@ -117,4 +117,3 @@ jobs:
           done
           DOCS_URL=http://localhost:3004 pnpm --filter @bolerish/docs test:runtime
       - run: pnpm --filter @bolerish/docs test:agent
-      - run: pnpm --filter @bolerish/docs exec node --experimental-strip-types --test test/dev.test.ts test/dev-theme.test.ts
