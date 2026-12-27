@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(inputs.specs == 'null' && '["1/3", "2/3", "3/3"]' || '["1/1"]') }}
+        shard: ${{ fromJSON(inputs.specs == 'null' && '["1/4", "2/4", "3/4", "4/4"]' || '["1/1"]') }}
     runs-on: ubuntu-latest
 
     steps:

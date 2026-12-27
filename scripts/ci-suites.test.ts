@@ -134,11 +134,17 @@ test("without a graph or suites every browser spec runs", () => {
 
 test("every route is audited in parallel by width, and a narrowed run audits on one runner", () => {
   const all = docsMatrix([], null);
-  for (const project of ["chromium", "mobile-webkit"])
+  // A shard missing from a group would leave its tests without a runner.
+  for (const project of ["chromium", "mobile-webkit"]) {
+    const shards = all
+      .filter((group) => group.project === project && !group.static)
+      .map(({ shard }) => shard);
+    assert.ok(shards.length > 0);
     assert.deepEqual(
-      all.filter((group) => group.project === project && !group.static).map(({ shard }) => shard),
-      ["1/2", "2/2"],
+      shards,
+      shards.map((_, index) => `${index + 1}/${shards.length}`),
     );
+  }
   assert.ok(all.slice(0, DOCS_WIDTHS.length).every((group) => group.static === "1"));
   const narrowed = docsMatrix(["/docs/components/select"], ["test/hydration.browser.spec.ts"]);
   assert.deepEqual(

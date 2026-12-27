@@ -7,6 +7,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../dist/client/", import.meta.url));
+const assets = join(root, "assets/");
 const port = Number(process.argv[2] ?? 3005);
 const types: Record<string, string> = {
   ".css": "text/css",
@@ -35,5 +36,9 @@ createServer((request, response) => {
   const target = file ?? join(root, "404.html");
   response.statusCode = file ? 200 : 404;
   response.setHeader("content-type", types[extname(target)] ?? "application/octet-stream");
+  // Built assets have a content hash in their name. Without this header a browser downloads and
+  // compiles the same scripts again on each of the pages that one audit visits.
+  if (target.startsWith(assets))
+    response.setHeader("cache-control", "public, max-age=31536000, immutable");
   createReadStream(target).pipe(response);
 }).listen(port, "127.0.0.1");

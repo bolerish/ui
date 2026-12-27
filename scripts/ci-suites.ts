@@ -142,13 +142,18 @@ export function docsMatrix(
     },
     { name: "mobile webkit", project: "mobile-webkit", ...files },
   ];
-  // A full run of either group is the slowest docs job. Its tests are short and similar in length,
-  // so splitting by count balances them.
-  const shards = specs ? [undefined] : ["1/2", "2/2"];
+  if (specs) return [...audits, ...groups];
+  // A full run of either group is the slowest docs job. Its tests are short, so splitting by count
+  // balances them. These counts match the longest UI browser shard, and leave room under the 20 jobs
+  // that GitHub runs at once.
+  const runners = { chromium: 3, "mobile-webkit": 2 };
   return [
     ...audits,
     ...groups.flatMap((group) =>
-      shards.map((shard) => (shard ? { ...group, name: `${group.name} ${shard}`, shard } : group)),
+      Array.from({ length: runners[group.project] }, (_, index) => {
+        const shard = `${index + 1}/${runners[group.project]}`;
+        return { ...group, name: `${group.name} ${shard}`, shard };
+      }),
     ),
   ];
 }
