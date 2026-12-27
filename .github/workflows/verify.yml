@@ -44,6 +44,37 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node --experimental-strip-types scripts/ci-scope.ts >> "$GITHUB_OUTPUT"
 
+  # Starts beside `changes` instead of after it, so the build is ready when the docs jobs need it. It
+  # reads the scope itself and stops early when no docs job runs.
+  docs-build:
+    name: documentation build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node --experimental-strip-types scripts/ci-scope.ts >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.docs == 'true'
+        uses: ./.github/actions/setup
+      - if: steps.scope.outputs.docs == 'true'
+        run: pnpm build:docs
+      - if: steps.scope.outputs.docs == 'true'
+        run: tar --create --zstd --file docs-build.tar.zst docs/dist docs/public packages/ui/dist
+      - if: steps.scope.outputs.docs == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-build
+          path: docs-build.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
   checks:
     name: static checks and unit tests
     needs: changes
@@ -72,6 +103,9 @@ jobs:
   docs:
     needs: changes
     if: needs.changes.outputs.docs == 'true'
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/verify-docs.yml
     with:
       routes: ${{ needs.changes.outputs.routes }}
@@ -91,7 +125,7 @@ jobs:
   verify:
     name: verify
     if: always()
-    needs: [changes, checks, ui-browser, docs, ui-lint-engines, ui-visual]
+    needs: [changes, docs-build, checks, ui-browser, docs, ui-lint-engines, ui-visual]
     runs-on: ubuntu-latest
     steps:
       - name: Require all selected checks to pass
@@ -100,7 +134,7 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           const jobs = JSON.parse(process.env.RESULTS);
-          for (const name of ["changes", "checks"]) {
+          for (const name of ["changes", "docs-build", "checks"]) {
             if (jobs[name].result !== "success") process.exit(1);
           }
           for (const [name, output] of [
