@@ -640,7 +640,6 @@ const styles = stylex.create({
     width: {
       default: "230px",
       "@media (max-width: 760px)": sizeVars.controlSm,
-      "@media (max-width: 420px)": sizeVars.controlSm,
     },
     flexShrink: "0",
   },
@@ -706,10 +705,7 @@ const styles = stylex.create({
       default: `calc(${spacingVars.space0_5} * 14.0)`,
       "@media (max-width: 760px)": spacingVars.space6,
     },
-    paddingRight: {
-      default: spacingVars.space6,
-      "@media (max-width: 760px)": spacingVars.space6,
-    },
+    paddingRight: spacingVars.space6,
     paddingBottom: {
       default: spacingVars.space10,
       "@media (max-width: 760px)": spacingVars.space6,

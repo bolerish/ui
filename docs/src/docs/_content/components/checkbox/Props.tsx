@@ -14,10 +14,3 @@ export const propExamples = {
     true: <Checkbox aria-label="Enable notifications" indeterminate={true} />,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["defaultChecked"]["false"]
-    /* @example-end */
-  );
-}

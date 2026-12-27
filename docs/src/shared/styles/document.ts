@@ -55,8 +55,4 @@ export const documentStyles = stylex.create({
     fontFamily: "var(--bolerish-font-code, monospace)",
     whiteSpace: "pre",
   },
-  details: {
-    marginTop: spacingVars.space10,
-    color: "var(--docs-muted)",
-  },
 });

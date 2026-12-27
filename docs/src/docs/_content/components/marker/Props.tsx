@@ -19,10 +19,3 @@ export const propExamples = {
     ),
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["variant"]["default"]
-    /* @example-end */
-  );
-}

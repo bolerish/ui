@@ -8,10 +8,3 @@ export const propExamples = {
     null: <Progress aria-label="Upload progress" value={null} />,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["value"]["0"]
-    /* @example-end */
-  );
-}

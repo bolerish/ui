@@ -15,10 +15,3 @@ export const propExamples = {
     "2": <Calendar defaultMonth={new Date(2026, 10, 1)} numberOfMonths={2} />,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["fixedWeeks"]["false"]
-    /* @example-end */
-  );
-}

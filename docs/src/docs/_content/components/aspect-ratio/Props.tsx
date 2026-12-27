@@ -42,10 +42,3 @@ export const propExamples = {
     ),
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples.ratio.square
-    /* @example-end */
-  );
-}

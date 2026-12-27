@@ -9,10 +9,3 @@ export const propExamples = {
     destructive: <Badge variant="destructive">Status</Badge>,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["variant"]["primary"]
-    /* @example-end */
-  );
-}

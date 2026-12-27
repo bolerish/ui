@@ -148,7 +148,6 @@ export function CollapsiblePanel({
   className,
   style,
   xstyle,
-  children,
   ...props
 }: StyledProps<ComponentProps<typeof CollapsiblePrimitive.Panel>> & {
   xstyle?: stylex.StyleXStyles;
@@ -171,9 +170,7 @@ export function CollapsiblePanel({
       {...props}
       className={(state) => getPanelStyles(state).className}
       style={(state) => getPanelStyles(state).style}
-    >
-      {children}
-    </CollapsiblePrimitive.Panel>
+    />
   );
 }
 

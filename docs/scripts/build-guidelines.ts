@@ -8,7 +8,6 @@ import { guideMarkdown } from "./guide-markdown.ts";
 const source = new URL("../src/docs/_content/foundations/", import.meta.url);
 const output = new URL("../public/", import.meta.url);
 const checking = process.argv.includes("--check");
-if (!checking) await rm(new URL("llms-full.en.txt", output), { force: true });
 async function emitFile(path: URL, content: string) {
   if (checking) {
     const actual = await readFile(path, "utf8");

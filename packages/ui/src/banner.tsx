@@ -60,7 +60,6 @@ export function Banner({
   className,
   style,
   announce,
-  children,
   role,
   size = "md",
   xstyle,
@@ -78,9 +77,7 @@ export function Banner({
       {...props}
       role={role ?? liveRole}
       {...mergeStyles(stylex.props(styles.root, sizeStyles[size], xstyle), className, style)}
-    >
-      {children}
-    </div>
+    />
   );
 }
 

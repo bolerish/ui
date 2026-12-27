@@ -88,26 +88,17 @@ const styles = stylex.create({
       default: `calc(${spacingVars.space2} * 11)`,
       "@media (max-width: 760px)": `calc(${spacingVars.space2} * 7)`,
     },
-    paddingRight: {
-      default: "0",
-      "@media (max-width: 760px)": "0",
-    },
+    paddingRight: "0",
     paddingBottom: {
       default: `calc(${spacingVars.space2} * 9)`,
       "@media (max-width: 760px)": `calc(${spacingVars.space2} * 7)`,
     },
-    paddingLeft: {
-      default: "0",
-      "@media (max-width: 760px)": "0",
-    },
+    paddingLeft: "0",
     maxWidth: "680px",
   },
   suffix: {
     fontWeight: typo.fontWeightRegular,
     color: "var(--docs-muted)",
-  },
-  startLink: {
-    textDecoration: "none",
   },
   description: {
     fontSize: {

@@ -276,46 +276,27 @@ export function DrawerClose({
   );
 }
 
-type DrawerOverlayProps = StyledProps<ComponentProps<typeof DrawerPrimitive.Backdrop>> & {
-  xstyle?: stylex.StyleXStyles;
-};
-
-function DrawerOverlay({ className, style, xstyle, ...props }: DrawerOverlayProps) {
+function DrawerOverlay({ xstyle }: { xstyle?: stylex.StyleXStyles }) {
   return (
     <DrawerPrimitive.Backdrop
       data-bolerish-modal-backdrop=""
-      {...props}
       data-slot="drawer-overlay"
-      {...mergeStyles(
-        stylex.props(styles.overlay, motion.modalBackdrop, modalBackdropStyles.root, xstyle),
-        className,
-        style,
-      )}
+      {...stylex.props(styles.overlay, motion.modalBackdrop, modalBackdropStyles.root, xstyle)}
     />
   );
 }
 
-type DrawerSwipeHandleProps = StyledProps<ComponentProps<"div">> & {
-  xstyle?: stylex.StyleXStyles;
-};
-
-function DrawerSwipeHandle({ className, style, xstyle, ...props }: DrawerSwipeHandleProps) {
+function DrawerSwipeHandle() {
   const { swipeDirection } = useContext(DrawerContext);
   const isHorizontal = swipeDirection === "left" || swipeDirection === "right";
   return (
     <div
       aria-hidden="true"
       data-slot="drawer-swipe-handle"
-      {...props}
-      {...mergeStyles(
-        stylex.props(
-          styles.swipeHandle,
-          isHorizontal && styles.horizontalSwipeHandle,
-          handleDirectionStyles[swipeDirection],
-          xstyle,
-        ),
-        className,
-        style,
+      {...stylex.props(
+        styles.swipeHandle,
+        isHorizontal && styles.horizontalSwipeHandle,
+        handleDirectionStyles[swipeDirection],
       )}
     />
   );

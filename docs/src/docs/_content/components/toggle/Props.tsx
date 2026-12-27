@@ -20,10 +20,3 @@ export const propExamples = {
     soft: <Toggle variant="soft">Bold</Toggle>,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["defaultPressed"]["false"]
-    /* @example-end */
-  );
-}

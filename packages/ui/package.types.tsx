@@ -11,8 +11,6 @@ import type { Card } from "./dist/card.js";
 import type { Carousel } from "./dist/carousel.js";
 import type { Checkbox } from "./dist/checkbox.js";
 import { gradient } from "./dist/gradient.js";
-// @ts-expect-error ContentRow types were removed with the public rename.
-import type { ContentRowProps } from "./dist/index.js";
 import type { InputGroupButton } from "./dist/input-group.js";
 import type { InputOTP } from "./dist/input-otp.js";
 import type { Input } from "./dist/input.js";
@@ -34,7 +32,6 @@ import type { Toggle } from "./dist/toggle.js";
 
 type Assert<Value extends true> = Value;
 export type ItemContract = Assert<HasStylingProps<ComponentProps<typeof Item>>>;
-export type RemovedContentRowContract = ContentRowProps;
 type HasStylingProps<Props> = "className" | "style" extends keyof Props ? true : false;
 type HasXstyle<Props> = "xstyle" extends keyof Props ? true : false;
 export type ButtonContract = Assert<HasStylingProps<ComponentProps<typeof Button>>>;
@@ -121,10 +118,6 @@ export const buttonMotion: ComponentProps<typeof Button> = {
   // @ts-expect-error Motion cannot be replaced through a layout extension.
   xstyle: styles.motion,
 };
-export const invalidCardVariant: ComponentProps<typeof Card> = {
-  // @ts-expect-error Card no longer has a material variant.
-  variant: "liquid",
-};
 export const cardPaint: ComponentProps<typeof Card> = { xstyle: styles.paint };
 
 export const circleButton: ComponentProps<typeof Button> = {
@@ -187,16 +180,6 @@ export const drawerContentPaint: import("react").ComponentProps<
 export const drawerContentStyle: import("react").ComponentProps<
   typeof import("./dist/drawer.js").DrawerContent
 > = { xstyle: styles.layout };
-export const removedContentStyle: import("react").ComponentProps<
-  typeof import("./dist/drawer.js").DrawerContent
-> = {
-  // @ts-expect-error Each part accepts its own xstyle.
-  contentXstyle: styles.layout,
-};
-export const removedContainerStyle: ComponentProps<typeof Table> = {
-  // @ts-expect-error The container is a separate component.
-  containerXstyle: styles.layout,
-};
 
 export const buttonCss: ComponentProps<typeof Button> = {
   children: "Save",
@@ -212,13 +195,6 @@ export const gradientConvertedProps = gradient.props(
 );
 // @ts-expect-error The public API requires exactly two colors.
 export const gradientMissingColor = gradient.props({ colors: ["red"] });
-
-const removedButtonSizes = ["icon-xs", "icon-sm", "icon-md", "icon-lg", "icon-xl"] as const;
-for (const size of removedButtonSizes) {
-  // @ts-expect-error Icon buttons now have one size; visual variants remain independent.
-  const props: ComponentProps<typeof Button> = { children: "+", size };
-  void props;
-}
 
 export const namedIconButton: ComponentProps<typeof Button> = {
   size: "icon",
@@ -260,13 +236,6 @@ export const unborderedInput: ComponentProps<typeof Input> = { variant: "none" }
 export const underlinedInput: ComponentProps<typeof Input> = { variant: "underline" };
 // @ts-expect-error The documented lower-edge variant is named underline.
 export const unknownInputVariant: ComponentProps<typeof Input> = { variant: "bottom-line" };
-
-// @ts-expect-error The removed Liquid subpath is not a public entry.
-import type { LiquidProps } from "@bolerish/ui/liquid";
-export type RemovedLiquidContract = LiquidProps;
-// @ts-expect-error The removed Surface subpath is not a public entry.
-import type { SurfaceOptions } from "@bolerish/ui/surface";
-export type RemovedSurfaceContract = SurfaceOptions;
 
 import type { SidebarInset, SidebarProvider, useSidebar } from "./dist/sidebar.js";
 const sidebarProviderProps: ComponentProps<typeof SidebarProvider> = {

@@ -36,10 +36,3 @@ export const propExamples = {
     inline: <Input aria-label="Name" variant="inline" placeholder="Enter a name" />,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["aria-invalid"]["false"]
-    /* @example-end */
-  );
-}

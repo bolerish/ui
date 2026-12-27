@@ -74,9 +74,9 @@ const firstItemStyles = stylex.create({
   vertical: { marginBlockStart: 0 },
 });
 
-const onlyItemStyles = stylex.create({
-  horizontal: { borderRadius: radiusVars.lg },
-  vertical: { borderRadius: radiusVars.lg },
+const uniformItemStyles = stylex.create({
+  middle: { borderRadius: 0 },
+  only: { borderRadius: radiusVars.lg },
 });
 
 const firstItemRadiusStyles = stylex.create({
@@ -92,11 +92,6 @@ const firstItemRadiusStyles = stylex.create({
     borderTopLeftRadius: radiusVars.lg,
     borderTopRightRadius: radiusVars.lg,
   },
-});
-
-const middleItemStyles = stylex.create({
-  horizontal: { borderRadius: 0 },
-  vertical: { borderRadius: 0 },
 });
 
 const lastItemStyles = stylex.create({
@@ -131,10 +126,10 @@ function getItemPositionStyle(
   isFirst: boolean,
   isLast: boolean,
 ) {
-  if (isFirst && isLast) return onlyItemStyles[orientation];
+  if (isFirst && isLast) return uniformItemStyles.only;
   if (isFirst) return firstItemRadiusStyles[orientation];
   if (isLast) return lastItemStyles[orientation];
-  return middleItemStyles[orientation];
+  return uniformItemStyles.middle;
 }
 
 /** Direct children must be Bolerish buttons or components that forward xstyle. Fragments and native elements are not styled as group items. */

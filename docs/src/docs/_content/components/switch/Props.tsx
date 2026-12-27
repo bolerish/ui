@@ -14,10 +14,3 @@ export const propExamples = {
     md: <Switch aria-label="Enable notifications" size="md" />,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["defaultChecked"]["false"]
-    /* @example-end */
-  );
-}

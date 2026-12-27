@@ -32,9 +32,6 @@ const styles = stylex.create({
     transitionProperty: "border-color, opacity, outline-color, outline-offset",
     width: "100%",
     "::placeholder": { color: colorVars.fgTertiary },
-    ":hover:not(:disabled):not([aria-invalid='true']):not(:user-invalid):not(:focus-visible)": {
-      borderColor: colorVars.strokeControl,
-    },
     ":focus-visible": {
       borderColor: colorVars.strokeFocus,
     },
@@ -44,7 +41,6 @@ const styles = stylex.create({
       color: colorVars.fgDisabled,
       cursor: "not-allowed",
       resize: "none",
-      ":hover": { borderColor: colorVars.strokeDefault },
     },
     ":user-invalid": {
       "--bolerish-focus-color": colorVars.strokeFeedbackError,

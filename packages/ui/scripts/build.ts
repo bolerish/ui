@@ -83,7 +83,6 @@ try {
     packages: "external",
     platform: "browser",
     plugins: [componentModules, stylex(stylexCompilerOptions)],
-    metafile: true,
     sourcemap: true,
     target: "es2022",
   });

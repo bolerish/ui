@@ -50,10 +50,3 @@ export const propExamples = {
     true: <Order disabled={true} />,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["defaultOpen"]["false"]
-    /* @example-end */
-  );
-}

@@ -53,7 +53,6 @@ export function ComponentExample({
   name: string;
   isolated?: boolean;
   layout?: boolean;
-  width?: number;
 }) {
   const Example = loadedExamples[name] ?? examples[name];
   if (isolated) return <ComponentPreview name={name} source="" isolated previewOnly />;
@@ -87,7 +86,6 @@ export function ComponentPreview({
 }: {
   name: string;
   source: string;
-  width?: number;
   isolated?: boolean;
   layout?: boolean;
   previewOnly?: boolean;

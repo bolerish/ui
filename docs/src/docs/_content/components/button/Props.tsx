@@ -67,10 +67,3 @@ export const propExamples = {
     destructive: <Button variant="destructive">Save</Button>,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["align"]["start"]
-    /* @example-end */
-  );
-}

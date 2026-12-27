@@ -10,7 +10,6 @@ export const propExamples = {
     "inline-start": (
       <InputGroup>
         <InputGroupAddon align="inline-start">
-          {" "}
           <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
         <InputGroupInput aria-label="Web address" placeholder="example.com" />
@@ -19,7 +18,6 @@ export const propExamples = {
     "inline-end": (
       <InputGroup>
         <InputGroupAddon align="inline-end">
-          {" "}
           <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
         <InputGroupInput aria-label="Web address" placeholder="example.com" />
@@ -28,7 +26,6 @@ export const propExamples = {
     "block-start": (
       <InputGroup>
         <InputGroupAddon align="block-start">
-          {" "}
           <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
         <InputGroupInput aria-label="Web address" placeholder="example.com" />
@@ -37,7 +34,6 @@ export const propExamples = {
     "block-end": (
       <InputGroup>
         <InputGroupAddon align="block-end">
-          {" "}
           <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
         <InputGroupInput aria-label="Web address" placeholder="example.com" />
@@ -48,7 +44,6 @@ export const propExamples = {
     false: (
       <InputGroup invalid={false}>
         <InputGroupAddon>
-          {" "}
           <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
         <InputGroupInput aria-label="Web address" placeholder="example.com" />
@@ -57,7 +52,6 @@ export const propExamples = {
     true: (
       <InputGroup invalid={true}>
         <InputGroupAddon>
-          {" "}
           <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
         <InputGroupInput aria-label="Web address" placeholder="example.com" />
@@ -65,10 +59,3 @@ export const propExamples = {
     ),
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["align"]["inline-start"]
-    /* @example-end */
-  );
-}

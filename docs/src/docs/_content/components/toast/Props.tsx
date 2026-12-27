@@ -10,10 +10,3 @@ export const propExamples = {
     "bottom-right": <ComponentExample name="toast--PositionBottomRight" isolated />,
   },
 };
-export default function Props() {
-  return (
-    /* @example-start */
-    propExamples["position"]["top-left"]
-    /* @example-end */
-  );
-}
