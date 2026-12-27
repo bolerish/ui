@@ -14,10 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Baselines exist only for the Microsoft image that this action starts. Never generate them
-      # elsewhere.
+      # Baselines exist only for the Microsoft image. Never generate them elsewhere.
       - id: browsers
         uses: ./.github/actions/browser-container
+        with:
+          microsoft: "true"
         background: true
       - uses: ./.github/actions/setup
       - run: pnpm build:ui

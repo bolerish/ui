@@ -1,23 +1,39 @@
 name: Start browser container
 description: >-
-  Pull the pinned Playwright image and start it with this runner's home directory and tools mounted.
+  Pull the browser image and start it with this runner's home directory and tools mounted.
   Use it as a background step, so the pull overlaps the install and build. Then run the tests with
   `docker exec browsers`.
+inputs:
+  microsoft:
+    description: Use the Microsoft image, which the visual baselines require.
+    default: "false"
 runs:
   using: composite
   steps:
     # The image holds the browsers, their system libraries and the fonts, which keeps browser
-    # dependencies off the slow Ubuntu package mirror.
+    # dependencies off the slow Ubuntu package mirror. The small image has the same system files as
+    # the Microsoft image. The Microsoft image replaces it when it does not exist, for example in a
+    # pull request that updates Playwright.
     #
     # Docker flushes each image to the slow disk of the runner before a container can start. This job
     # throws the image away, so it lives in memory instead.
     - shell: bash
+      env:
+        MICROSOFT: ${{ inputs.microsoft }}
       run: |
         sudo systemctl stop docker.socket docker containerd
         sudo mount --types tmpfs --options size=8G tmpfs /var/lib/containerd
         sudo systemctl start containerd docker
+        here=.github/actions/browser-container
+        image=$($here/reference.sh)
+        if [ "$MICROSOFT" = true ]; then
+          image=$($here/reference.sh microsoft)
+        elif ! docker pull --quiet "$image"; then
+          echo "::warning::$image is not available, so this job uses the Microsoft image."
+          image=$($here/reference.sh microsoft)
+        fi
         docker run --detach --name browsers --ipc=host \
           --volume "$HOME:$HOME" \
           --volume "$RUNNER_TOOL_CACHE:$RUNNER_TOOL_CACHE:ro" \
           --workdir "$GITHUB_WORKSPACE" \
-          mcr.microsoft.com/playwright:v1.63.0-noble sleep infinity
+          "$image" sleep infinity
