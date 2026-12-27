@@ -6,14 +6,74 @@ tokens and Foundations. The server uses the official
 over stdio. It does not connect to Pen or Figma, generate application code,
 or change consumer files.
 
-## Register with your package manager
+## Install and register
 
-To use a published release, choose one command to register the server with
-Codex. These commands download
-and run the CLI without adding it to your app's dependencies.
+Requires Node 22.13+ and npm, which usually comes with Node. Install the published
+server once, then register the installed command with Codex. This works with any
+package manager in your app and does not change your app's dependencies.
 
-Requires Node 22.13+ and your chosen package manager. The Yarn command requires
-Yarn 2 or later. Bun's runner uses this CLI's Node shebang.
+```sh
+npm install --global @bolerish/docs-mcp@latest
+codex mcp add bolerish-docs -- bolerish-docs-mcp
+```
+
+If npm reports an `EACCES` permission error, follow
+[npm's guide to global install permissions](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally).
+
+For hosts that accept `mcpServers` JSON:
+
+```json
+{
+  "mcpServers": {
+    "bolerish-docs": {
+      "command": "bolerish-docs-mcp"
+    }
+  }
+}
+```
+
+Restart or reconnect the host, then check that `search_docs`, `get_doc` and
+`check_css` are listed.
+
+### If the host cannot find the command
+
+Desktop apps can start without your shell's `PATH`. In that case, register the
+full paths of Node and the installed server. These commands print the Node path
+and the global npm directory:
+
+```sh
+node -p process.execPath
+npm root --global
+```
+
+Replace `<node path>` and `<npm root>` with the two results:
+
+```sh
+codex mcp add bolerish-docs -- "<node path>" "<npm root>/@bolerish/docs-mcp/dist/cli.js"
+```
+
+In `mcpServers` JSON, use the first path as `command` and the second as the only
+item in `args`. In JSON on Windows, write each `\` as `\\`.
+
+### Update
+
+The installed server does not update itself, and its references are part of the
+package. Run this command after you upgrade `@bolerish/ui`, or when you need newer
+references. Then restart or reconnect the host.
+
+```sh
+npm install --global @bolerish/docs-mcp@latest
+```
+
+If you switch to another Node version, run the command again. If you registered
+full paths, look them up and register them again too.
+
+### Run without installing
+
+These commands download and run the server without a global install. `npx` and
+`yarn dlx` contact the npm registry at every start, and `pnpm dlx` and `bunx` do so
+when their download is more than a day old. If the registry is unreachable at that
+point, the server can take more than a minute to start or fail to start.
 
 ```sh
 # npm
@@ -29,10 +89,10 @@ codex mcp add bolerish-docs -- yarn dlx --package @bolerish/docs-mcp bolerish-do
 codex mcp add bolerish-docs -- bunx --package @bolerish/docs-mcp bolerish-docs-mcp
 ```
 
-The package name and executable name differ, so each command selects the
+The Yarn command requires Yarn 2 or later. Bun's runner uses this CLI's Node
+shebang. The package name and executable name differ, so each command selects the
 package explicitly. For other MCP hosts, use the command and arguments after
-`--` as the server configuration. Restart or reconnect the host, then check
-that `search_docs`, `get_doc` and `check_css` are listed.
+`--` as the server configuration.
 
 Runner references: [npm](https://docs.npmjs.com/cli/v11/commands/npx/),
 [pnpm](https://pnpm.io/cli/dlx), [Yarn](https://yarnpkg.com/cli/dlx),
@@ -149,7 +209,8 @@ shared type sources, and the actual colocated `.tsx` example files into
 The installed server needs no checkout or network connection at runtime.
 Rebuild after changing source documentation, examples, tokens or package versions.
 The snapshot follows this checkout; verify the consumer's installed declarations
-before selecting props. It does not automatically follow newer npm releases.
+before selecting props. It does not automatically follow newer npm releases;
+see [Update](#update).
 
 ## Development
 

@@ -8,13 +8,13 @@ Connect `@bolerish/docs-mcp` to your coding agent so it can search component API
 
 ## Requirements
 
-Use Node 22.13 or later and npm, pnpm, Yarn or Bun. The Yarn command requires Yarn 2 or later. Bun's runner uses the CLI's Node shebang, so Node is still required.
+Use Node 22.13 or later and npm, which usually comes with Node. Your application can use any package manager.
 
 You do not need to add this package to your application's dependencies. Your agent must have the MCP server registered and enabled before it can call its tools.
 
 ## Register with Codex
 
-Choose **one** command for your package manager. Each command downloads and runs the published server.
+Install the published server once, then register the installed command.
 
 </LocaleContent>
 
@@ -26,13 +26,129 @@ Choose **one** command for your package manager. Each command downloads and runs
 
 ## 준비 사항
 
-Node 22.13 이상과 npm·pnpm·Yarn·Bun 중 하나가 필요합니다. Yarn 명령은 Yarn 2 이상에서 사용할 수 있습니다. Bun으로 실행해도 CLI의 Node 실행 지시문을 따르므로 Node가 필요합니다.
+Node 22.13 이상과 npm이 필요합니다. npm은 보통 Node와 함께 설치됩니다. 앱에서는 어떤 패키지 매니저를 써도 됩니다.
 
 앱의 의존성에 이 패키지를 추가할 필요는 없습니다. 에이전트에서 MCP 서버를 등록하고 활성화해야 도구를 사용할 수 있습니다.
 
 ## Codex에 등록
 
-사용하는 패키지 매니저의 명령 **하나**를 선택하세요. 게시된 서버를 내려받아 실행하도록 등록합니다.
+게시된 서버를 한 번 설치한 다음, 설치된 명령을 등록하세요.
+
+</LocaleContent>
+
+```sh
+npm install --global @bolerish/docs-mcp@latest
+codex mcp add bolerish-docs -- bolerish-docs-mcp
+```
+
+<LocaleContent locale="en">
+
+If npm reports an `EACCES` permission error, follow [npm's guide to global install permissions](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally).
+
+## Configure another MCP client
+
+For a client that accepts `mcpServers` JSON, install the server with the `npm install` command above, then add this server entry. Use your client's MCP settings if it uses a different configuration format.
+
+</LocaleContent>
+
+<LocaleContent locale="ko">
+
+npm에서 `EACCES` 권한 오류가 나면 [npm의 전역 설치 권한 안내](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally)를 따르세요.
+
+## 다른 MCP 클라이언트에 등록
+
+`mcpServers` JSON 설정을 지원하는 클라이언트에서는 위의 `npm install` 명령으로 서버를 설치한 뒤 다음 서버 항목을 추가하세요. 설정 형식이 다른 클라이언트에서는 해당 제품의 MCP 설정을 사용하세요.
+
+</LocaleContent>
+
+```json
+{
+  "mcpServers": {
+    "bolerish-docs": {
+      "command": "bolerish-docs-mcp"
+    }
+  }
+}
+```
+
+<LocaleContent locale="en">
+
+## If the client cannot find the command
+
+Desktop apps can start without your shell's `PATH`. In that case, register the full paths of Node and the installed server. These commands print the Node path and the global npm directory:
+
+</LocaleContent>
+
+<LocaleContent locale="ko">
+
+## 클라이언트가 명령을 찾지 못할 때
+
+데스크톱 앱은 셸의 `PATH`를 물려받지 못할 수 있습니다. 이때는 Node와 설치된 서버의 전체 경로를 등록하세요. 다음 명령은 Node 경로와 npm 전역 디렉터리를 차례로 출력합니다.
+
+</LocaleContent>
+
+```sh
+node -p process.execPath
+npm root --global
+```
+
+<LocaleContent locale="en">
+
+Replace `<node path>` and `<npm root>` with the two results:
+
+</LocaleContent>
+
+<LocaleContent locale="ko">
+
+`<node path>`와 `<npm root>`를 두 결과로 바꾸세요.
+
+</LocaleContent>
+
+```sh
+codex mcp add bolerish-docs -- "<node path>" "<npm root>/@bolerish/docs-mcp/dist/cli.js"
+```
+
+<LocaleContent locale="en">
+
+In `mcpServers` JSON, use the first path as `command` and the second as the only item in `args`. In JSON on Windows, write each `\` as `\\`.
+
+## Update the server
+
+The installed server does not update itself, and its references are part of the package. Run this command after you upgrade `@bolerish/ui`, or when you need newer references. Then restart or reconnect the client.
+
+</LocaleContent>
+
+<LocaleContent locale="ko">
+
+`mcpServers` JSON에서는 첫 번째 경로를 `command`에, 두 번째 경로를 `args`의 유일한 항목으로 넣으세요. Windows에서는 JSON 안의 `\`를 `\\`로 적어야 합니다.
+
+## 서버 업데이트
+
+설치한 서버는 자동으로 업데이트되지 않으며, 참고 문서는 패키지 안에 들어 있습니다. `@bolerish/ui`를 업그레이드했거나 최신 문서가 필요하면 다음 명령을 실행하세요. 그런 다음 클라이언트를 다시 시작하거나 MCP 연결을 갱신하세요.
+
+</LocaleContent>
+
+```sh
+npm install --global @bolerish/docs-mcp@latest
+```
+
+<LocaleContent locale="en">
+
+If you switch to another Node version, run the command again. If you registered full paths, look them up and register them again too.
+
+## Run without installing
+
+These commands download and run the server without a global install. `npx` and `yarn dlx` contact the npm registry at every start, and `pnpm dlx` and `bunx` do so when their download is more than a day old. If the registry is unreachable at that point, the server can take more than a minute to start or fail to start.
+
+</LocaleContent>
+
+<LocaleContent locale="ko">
+
+다른 Node 버전으로 바꿨다면 이 명령을 다시 실행하세요. 전체 경로로 등록했다면 경로도 다시 확인해 등록하세요.
+
+## 설치하지 않고 실행
+
+다음 명령은 전역 설치 없이 서버를 내려받아 실행합니다. `npx`와 `yarn dlx`는 시작할 때마다, `pnpm dlx`와 `bunx`는 내려받은 지 하루가 지났을 때 npm 레지스트리에 접속합니다. 이때 레지스트리에 연결할 수 없으면 서버가 시작되는 데 1분 넘게 걸리거나 시작되지 않을 수 있습니다.
 
 </LocaleContent>
 
@@ -52,30 +168,15 @@ codex mcp add bolerish-docs -- bunx --package @bolerish/docs-mcp bolerish-docs-m
 
 <LocaleContent locale="en">
 
-## Configure another MCP client
-
-For a client that accepts `mcpServers` JSON, add this server entry. You can replace `command` and `args` with the runner arguments after `--` in any command above. Use your client's MCP settings if it uses a different configuration format.
+The Yarn command requires Yarn 2 or later. Bun's runner uses the CLI's Node shebang, so Node is still required. For a client that accepts `mcpServers` JSON, put the first word after `--` in `command` and the remaining words in `args`.
 
 </LocaleContent>
 
 <LocaleContent locale="ko">
 
-## 다른 MCP 클라이언트에 등록
-
-`mcpServers` JSON 설정을 지원하는 클라이언트에는 다음 서버 항목을 추가하세요. 다른 패키지 매니저를 쓰려면 위 명령에서 `--` 뒤의 실행 명령과 인자를 `command`·`args`에 옮기면 됩니다. 설정 형식이 다른 클라이언트에서는 해당 제품의 MCP 설정을 사용하세요.
+Yarn 명령은 Yarn 2 이상에서 사용할 수 있습니다. Bun으로 실행해도 CLI의 Node 실행 지시문을 따르므로 Node가 필요합니다. `mcpServers` JSON을 쓰는 클라이언트에서는 `--` 뒤의 첫 단어를 `command`에, 나머지를 `args`에 넣으세요.
 
 </LocaleContent>
-
-```json
-{
-  "mcpServers": {
-    "bolerish-docs": {
-      "command": "npx",
-      "args": ["--yes", "--package=@bolerish/docs-mcp", "bolerish-docs-mcp"]
-    }
-  }
-}
-```
 
 <LocaleContent locale="en">
 
@@ -119,9 +220,9 @@ Search matches all whitespace-separated terms without case sensitivity. It does 
 
 ## Versions and troubleshooting
 
-Responses identify the bundled UI, tokens and lint versions. References are a snapshot from the MCP package's build, and do not automatically follow new website or npm releases. Update the MCP package to receive a newer snapshot, and check your application's installed declarations before selecting props.
+Responses identify the bundled UI, tokens and lint versions. References are a snapshot from the MCP package's build, and do not automatically follow new website or npm releases. [Update the server](#update-the-server) to receive a newer snapshot, and check your application's installed declarations before selecting props.
 
-- If no tools appear, check that the client can find Node and the chosen runner, that the server is enabled, and that you reconnected after registration.
+- If no tools appear, check that the client can find Node and the registered command, that the server is enabled, and that you reconnected after registration.
 - If a document ID is unknown, the tool error includes up to five `suggestions` with `id`, `title` and `section`. It searches the full input first, then the final slash-separated segment when no matches exist. No matches or an empty final segment returns an empty list. Retry with an exact suggested ID, or use `search_docs` again. The server does not select a document automatically.
 - This server provides references. It does not edit Pen files, run React components or synchronize design and code.
 
@@ -144,7 +245,7 @@ Follow [Installation](/docs/installation) to add the UI package to your app. For
 
 응답에는 참고한 UI·tokens·lint 버전이 표시됩니다. 문서는 MCP 패키지를 빌드할 때의 스냅샷이며 사이트나 npm의 새 릴리스를 자동으로 따라가지 않습니다. 새 스냅샷이 필요하면 MCP 패키지를 업데이트하고, 속성을 선택하기 전에 앱에 설치한 패키지의 타입 선언을 확인하세요.
 
-- 도구가 보이지 않으면 클라이언트가 Node와 실행기를 찾을 수 있는지, 서버가 활성화됐는지, 등록 후 연결을 갱신했는지 확인하세요.
+- 도구가 보이지 않으면 클라이언트가 Node와 등록한 명령을 찾을 수 있는지, 서버가 활성화됐는지, 등록 후 연결을 갱신했는지 확인하세요.
 - 문서 ID를 찾을 수 없으면 도구 오류의 `suggestions`에 `id`·`title`·`section`을 담은 후보가 최대 5개 표시됩니다. 전체 입력으로 먼저 검색하고, 결과가 없으면 마지막 `/` 뒤의 구간으로 검색합니다. 일치하는 문서가 없거나 마지막 구간이 비어 있으면 빈 목록을 반환합니다. 제안된 ID를 그대로 사용하거나 `search_docs`로 다시 검색하세요. 서버가 문서를 자동으로 선택하지는 않습니다.
 - 이 서버는 참고 자료를 제공합니다. Pen 파일 편집·React 실행·디자인과 코드의 자동 동기화는 제공하지 않습니다.
 
