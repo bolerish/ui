@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { specs } from "../packages/ui/test/visual/specs.ts";
 import { buildImpact, readSources } from "./ci-impact.ts";
 import { scopeOf } from "./ci-scope.ts";
-import { DOCS_WIDTHS, docsMatrix, docsSpecsFor, readSuites, uiSpecsFor } from "./ci-suites.ts";
+import { docsMatrix, docsSpecsFor, readSuites, uiSpecsFor } from "./ci-suites.ts";
 import type { Suites } from "./ci-suites.ts";
 
 const content = "docs/src/docs/_content";
@@ -132,27 +132,31 @@ test("without a graph or suites every browser spec runs", () => {
   assert.equal(scope.docsSpecs, null);
 });
 
-test("every route is audited in parallel by width, and a narrowed run audits on one runner", () => {
+test("a full run splits each group into complete shards, and a narrowed run audits on one runner", () => {
   const all = docsMatrix([], null);
   // A shard missing from a group would leave its tests without a runner.
-  for (const project of ["chromium", "mobile-webkit"]) {
-    const shards = all
-      .filter((group) => group.project === project && !group.static)
-      .map(({ shard }) => shard);
+  for (const name of ["page audits", "other", "mobile webkit"]) {
+    const shards = all.filter((group) => group.name.startsWith(name)).map(({ shard }) => shard);
     assert.ok(shards.length > 0);
     assert.deepEqual(
       shards,
       shards.map((_, index) => `${index + 1}/${shards.length}`),
     );
   }
-  assert.ok(all.slice(0, DOCS_WIDTHS.length).every((group) => group.static === "1"));
+  // The audits and the other tests share a project, so one pattern must separate them.
+  const audits = all.filter((group) => group.static);
+  const others = all.filter((group) => group.project === "chromium" && !group.static);
+  assert.deepEqual(
+    new Set(audits.map((group) => group.grep)),
+    new Set(others.map((group) => group.invert)),
+  );
   const narrowed = docsMatrix(["/docs/components/select"], ["test/hydration.browser.spec.ts"]);
   assert.deepEqual(
     narrowed.map((group) => group.name),
     ["page audits", "other", "mobile webkit"],
   );
   assert.equal(narrowed[1]?.files, "test/hydration.browser.spec.ts");
-  assert.equal(narrowed[1]?.invert, "all pages");
+  assert.equal(narrowed[1]?.invert, narrowed[0]?.grep);
   assert.ok(narrowed.every((group) => !group.shard));
   // No spec needed: only the audits remain.
   assert.deepEqual(

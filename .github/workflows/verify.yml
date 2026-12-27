@@ -44,23 +44,26 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node --experimental-strip-types scripts/ci-scope.ts >> "$GITHUB_OUTPUT"
 
-  # Starts beside `changes` instead of after it, so the build is ready when the docs jobs need it. It
-  # reads the scope itself and stops early when no docs job runs.
+  # The next two jobs start beside `changes` instead of after it, and read the scope themselves. The
+  # docs jobs wait for this build, and it skips the work when no docs job runs.
   docs-build:
-    name: documentation build
+    name: documentation build and contracts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # Beside the setup, because it takes a few seconds.
       - id: scope
+        background: true
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node --experimental-strip-types scripts/ci-scope.ts >> "$GITHUB_OUTPUT"
-      - if: steps.scope.outputs.docs == 'true'
-        uses: ./.github/actions/setup
+      - uses: ./.github/actions/setup
+      - name: Wait for the scope
+        wait: scope
       - if: steps.scope.outputs.docs == 'true'
         run: pnpm build:docs
       - if: steps.scope.outputs.docs == 'true'
@@ -74,22 +77,48 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 1
+      # The docs jobs already have the build by now. These contracts need it too, but no browser.
+      - if: steps.scope.outputs.docs == 'true'
+        run: pnpm --filter @bolerish/docs test:static
+      - name: Verify static HTTP contracts
+        if: steps.scope.outputs.docs == 'true'
+        run: |
+          pnpm --filter @bolerish/docs exec wrangler dev --config wrangler.jsonc --port 3004 > /tmp/docs-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..60}; do
+            if curl --silent --fail http://localhost:3004/ > /dev/null; then break; fi
+            sleep 1
+          done
+          DOCS_URL=http://localhost:3004 pnpm --filter @bolerish/docs test:runtime
+      - if: steps.scope.outputs.docs == 'true'
+        run: pnpm --filter @bolerish/docs test:agent
 
   checks:
     name: static checks and unit tests
-    needs: changes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
+        with:
+          fetch-depth: 0
+      # Beside the setup, because it takes a few seconds.
+      - id: scope
+        background: true
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node --experimental-strip-types scripts/ci-scope.ts >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup
-      - if: needs.changes.outputs.format_only == 'true'
+      - name: Wait for the scope
+        wait: scope
+      - if: steps.scope.outputs.format_only == 'true'
         run: pnpm format:check
-      - if: needs.changes.outputs.format_only != 'true'
+      - if: steps.scope.outputs.format_only != 'true'
         run: pnpm check
-      - if: needs.changes.outputs.format_only != 'true'
+      - if: steps.scope.outputs.format_only != 'true'
         run: node --experimental-strip-types --test scripts/ci-scope.test.ts scripts/ci-impact.test.ts scripts/ci-suites.test.ts scripts/ci-timing.test.ts scripts/publish-gate.test.ts scripts/test-affected.test.ts docs/test/responsive-routes.test.ts .github/workflows/metadata.test.mjs .github/workflows/deploy-docs.test.mjs
-      - if: needs.changes.outputs.format_only != 'true'
+      - if: steps.scope.outputs.format_only != 'true'
         run: pnpm test
 
   ui-browser:
