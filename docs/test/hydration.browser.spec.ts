@@ -83,13 +83,88 @@ for (const [path, saved] of [
   });
 }
 
-test("critical home chunk failure retains the retry interface", async ({ page }) => {
+test("critical home chunk failure after navigation shows the retry interface", async ({ page }) => {
   await page.route("**/assets/AccountCreationForm-*.js", (route) => route.abort());
-  await page.goto("/");
+  await page.goto("/docs/getting-started", { waitUntil: "networkidle" });
+  await page.locator('a[href="/"]').first().click();
   await expect(page.getByText("Could not load this page", { exact: true })).toBeVisible({
     timeout: 7000,
   });
   await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
+});
+
+const pageChunks = /\/assets\/(?!index-|rolldown-runtime-)[^/]+\.js/;
+
+for (const path of ["/docs/components/button", "/docs/getting-started", "/"]) {
+  test(`critical prerendered page survives a dropped connection ${path}`, async ({ page }) => {
+    let blocked = 0;
+    await page.route(pageChunks, (route) => {
+      blocked++;
+      return route.abort("connectionreset");
+    });
+    await page.goto(path);
+    const text = await page.locator("main").innerText({ timeout: 5000 });
+    const links = await page.locator("main a[href]").count();
+    expect(text.length).toBeGreaterThan(100);
+    expect(links).toBeGreaterThan(0);
+
+    // Time for the failed imports to reject and for the first retry.
+    await page.waitForTimeout(2500);
+    expect(blocked).toBeGreaterThan(0);
+    expect(await page.locator("main").innerText()).toBe(text);
+    expect(await page.locator("main a[href]").count()).toBe(links);
+
+    await page.evaluate(() => window.scrollTo(0, 300));
+    const scrolled = await page.evaluate(() => window.scrollY);
+    expect(scrolled).toBeGreaterThan(0);
+    await page.unroute(pageChunks);
+
+    const theme = page.getByRole("button", { name: "Theme:", exact: false });
+    const initialLabel = await theme.getAttribute("aria-label");
+    await expect(async () => {
+      await theme.click({ timeout: 1000 });
+      expect(await theme.getAttribute("aria-label")).not.toBe(initialLabel);
+    }).toPass({ timeout: 40000 });
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(5);
+  });
+}
+
+test("critical removed chunk reloads once and leaves working links", async ({ page }) => {
+  let documents = 0;
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++;
+  });
+  await page.route(pageChunks, (route) => route.fulfill({ status: 404, body: "" }));
+  await page.goto("/docs/components/button");
+  await expect.poll(() => documents).toBe(2);
+  // Time for the reloaded page to run its first retries.
+  await page.waitForTimeout(4000);
+  expect(documents).toBe(2);
+  await expect(page.locator("[data-docs=document] h1")).toHaveText("Button");
+
+  const next = page.locator("[data-docs=document-pager] a").last();
+  const target = await next.getAttribute("href");
+  await next.click();
+  await expect(page).toHaveURL(target!);
+  await expect(page.locator("[data-docs=document] h1")).toBeVisible();
+});
+
+test("recovery does not reload over text the reader typed", async ({ page }) => {
+  await page.route(pageChunks, (route) => route.abort("connectionreset"));
+  await page.goto("/");
+  const field = page.locator("[data-docs=home-gallery] input[type=email]").first();
+  await field.fill("reader@example.com", { timeout: 5000 });
+  await page.evaluate(() => {
+    (window as Window & { sameDocument?: boolean }).sameDocument = true;
+  });
+  const refetched = page.waitForResponse(pageChunks, { timeout: 40000 });
+  await page.unroute(pageChunks);
+  await refetched;
+  await page.waitForTimeout(3000);
+  expect(
+    await page.evaluate(() => (window as Window & { sameDocument?: boolean }).sameDocument),
+  ).toBe(true);
+  await expect(field).toHaveValue("reader@example.com");
 });
 
 test("critical document entry does not download home examples", async ({ page }) => {

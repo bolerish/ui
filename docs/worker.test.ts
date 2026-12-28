@@ -39,3 +39,32 @@ test("canonical, development and unrelated hosts pass the original request to as
     assert.equal(result, response);
   }
 });
+
+test("only built files under /assets/ become immutable", async () => {
+  const immutable = "public, max-age=31536000, immutable";
+  const revalidate = "public, max-age=0, must-revalidate";
+  for (const [path, status, contentType, expected] of [
+    ["/assets/index-DHvc9vKn.js", 200, "text/javascript", immutable],
+    ["/assets/index-CSJCxQaE.css", 304, "text/css; charset=utf-8", immutable],
+    // A missing file returns the 404 page, and 304 when a browser revalidates that page.
+    ["/assets/removed-AAAAAAAA.js", 404, "text/html; charset=utf-8", revalidate],
+    ["/assets/removed-AAAAAAAA.js", 304, "text/html; charset=utf-8", revalidate],
+    ["/assets/index-DHvc9vKn.js", 304, null, revalidate],
+    ["/assets/index-DHvc9vKn.js", 500, "text/plain", revalidate],
+    ["/", 200, "text/html", revalidate],
+    ["/search.en.json", 200, "application/json", revalidate],
+    ["/docs/assets/diagram.png", 200, "image/png", revalidate],
+  ] as const) {
+    const headers = new Headers({ "cache-control": revalidate, etag: '"hash"' });
+    if (contentType) headers.set("content-type", contentType);
+    const body = status === 304 ? null : "content";
+    const response = await worker.fetch(new Request(`https://ui.bolerish.com${path}`), {
+      ASSETS: { fetch: async () => new Response(body, { status, headers }) },
+    });
+    const label = `${path} ${status}`;
+    assert.equal(response.headers.get("cache-control"), expected, label);
+    assert.equal(response.status, status, label);
+    assert.equal(response.headers.get("etag"), '"hash"', label);
+    assert.equal(await response.text(), body ?? "", label);
+  }
+});
