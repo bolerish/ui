@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -62,6 +63,26 @@ test("a module's own specs run with the cross-cutting ones, and no one else's", 
   );
 });
 
+test("specs are found in nested folders and linked to every fixture they open", () => {
+  const root = mkdtempSync(join(tmpdir(), "bolerish-ci-suites-"));
+  try {
+    for (const [file, text] of Object.entries({
+      [`${ui}/button.browser.spec.ts`]: 'page.goto("/?fixture=press");',
+      [`${ui}/styles/surface.browser.spec.ts`]: 'page.goto("/?fixture=press");',
+    })) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), text);
+    }
+    const found = readSuites(root);
+    const specPaths = ["src/button.browser.spec.ts", "src/styles/surface.browser.spec.ts"];
+    assert.deepEqual(found.uiSpecs, specPaths);
+    const fixtureChange = scopeOf(["packages/ui/test/browser/fixtures/press.tsx"], impact, found);
+    assert.deepEqual(fixtureChange.uiSpecs, specPaths);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("docs specs run when they open an affected page, and the component loop always runs", () => {
   assert.deepEqual(docsSpecsFor(new Set(["calendar"]), suites), [
     "test/component-examples.browser.spec.ts",
@@ -80,6 +101,7 @@ test("a leaf UI change selects the specs, examples and pages of the modules buil
     "src/styles/surface.browser.spec.ts",
   ]);
   assert.deepEqual(scope.uiExamples, ["combobox", "select"]);
+  assert.deepEqual(scope.components, ["combobox", "select"]);
   assert.deepEqual(scope.docsSpecs, ["test/component-examples.browser.spec.ts"]);
 });
 
