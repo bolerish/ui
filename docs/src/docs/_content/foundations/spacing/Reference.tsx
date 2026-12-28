@@ -43,7 +43,7 @@ const spacingRoles = [
   ["fieldGap", spacingRoleVars.fieldGap, "Related fields"],
   ["labelGap", spacingRoleVars.labelGap, "Label, control and help text"],
   ["inlineGap", spacingRoleVars.inlineGap, "Related elements in one row"],
-  ["textGap", spacingRoleVars.textGap, "Title and description"],
+  ["textGap", spacingRoleVars.textGap, "Text in Field or Item"],
 ] as const;
 export function Spacing() {
   return (

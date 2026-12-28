@@ -22,6 +22,8 @@ Use the portals and layers managed by components. If a menu is covered, inspect 
 
 Use Dropdown Menu for a row's secondary commands. Use Alert `Dialog` when someone must consider a deletion's consequences. Both float above content, but their focus behavior and effect on the current task differ.
 
+Modal backdrops use the gray overlay role with a subtle blur. Reduced transparency and forced colors disable the blur.
+
 > A shadow does not provide modal focus management or prevent interaction with the background.
 
 > Check borders and shadows in both themes. Keep text and borders crisp when stacking toasts. Document the stacking order and interactions before adding a new layer role.

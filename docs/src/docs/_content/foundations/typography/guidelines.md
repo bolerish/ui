@@ -22,9 +22,11 @@ Align adjacent titles and button labels on the title's first baseline instead of
 
 ### Letter spacing and line height
 
-`typo` currently has no letter-spacing token. Default tracking follows the font and browser settings. Do not tighten all body text simply to make documentation look denser.
-
-Use `lineHeightTight` (1.25) for short headings and `lineHeightNormal` (1.5) for multi-line body text. These values multiply the font size. Adjust grouping and layout spacing first, and preserve content when users increase text spacing. See [Accessibility](/docs/foundations/accessibility) for verification.
+- `typo` has no letter-spacing token. Do not tighten body text to look denser.
+- Use `lineHeightTight` (1.25) for short headings and `lineHeightNormal` (1.5) for multi-line text.
+- Adjust density with spacing and layout first, and keep content visible when users increase text spacing.
+- Inline text can use `span` with tokens. Inline code may use a positive `em` size, and reading surfaces a unitless line height.
+- Keep the user's font, unit and density choices. See [Accessibility](/docs/foundations/accessibility) for verification.
 
 ## Examples
 
@@ -34,17 +36,6 @@ Use `lineHeightTight` for the short heading and `lineHeightNormal` for the descr
 
 ### Apply styles to semantic elements
 
-Use [P](/docs/components/p) for paragraphs. Its `body`, `description` and `caption` variants combine the corresponding size, line height and color roles. Inline text can use `span` with tokens; field descriptions and errors keep their dedicated Field components.
-
-Use [Heading](/docs/components/heading) to choose an HTML heading level independently from its visual size.
-
-Typography tokens are exported as `typo`. The existing `typographyVars` name remains a compatibility export of the same variable group; do not apply two separate themes. `spacingRoleVars` provides purpose-based spacing. Configure `theme.unit` as `rem` (default) or `px`, and `theme.density` as `default`, `compact`, or a positive number up to 2. Pixel mode uses 1rem=16px and does not follow root font-size preferences.
-
-## Relative reading styles
-
-Prefer typography tokens for shared roles. Inline code may use a positive `em`
-font size to follow the surrounding prose. Reading surfaces may choose a positive
-unitless line height, which scales with their text. Foundations lint accepts these
-relative relationships while still reporting fixed raw font sizes and line heights.
-
-At the default unit and density, page titles are 32px/40px, section titles 20px/25px, and task titles 20px/30px. Body text is 16px/24px, descriptions 14px/21px, metadata 12px/18px. Documentation uses 16px/28px reading text and 36px titles (32px on narrow screens). Preserve font, unit and density choices.
+- Use [P](/docs/components/p) for paragraphs. Its `body`, `description` and `caption` variants set size, line height and color.
+- Use [Heading](/docs/components/heading) to choose the HTML level apart from the visual size.
+- Keep the dedicated Field components for field descriptions and errors.

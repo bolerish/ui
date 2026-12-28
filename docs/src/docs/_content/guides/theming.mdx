@@ -80,6 +80,14 @@ Load your font separately. Default density is `1`; compact is `0.875`. Keep the 
 
 Motion follows the OS by default. `data-bolerish-motion="off"` on `html` reduces motion; `on` explicitly overrides the OS and should only follow an end-user choice. See [Motion](/docs/foundations/motion) and [Accessibility](/docs/foundations/accessibility).
 
+- `theme.unit` is `rem` (default) or `px`. Pixel mode assumes 1rem=16px and ignores the root font size; browser zoom still works.
+- `theme.density` is `default`, `compact` or a number above zero and at most two. It scales spacing, text, controls, icons and content widths. Percentage and viewport layouts stay app-owned.
+- `controlXs`, minimum controls, touch targets, focus strokes, line heights and weights do not scale.
+- Initialization keeps customized token files, so merge the new unit variable into them yourself.
+- `typographyVars` is a compatibility export of `typo`. Do not apply two themes to that group.
+- `data-bolerish-motion` accepts `system`, `on` or `off` (the `MotionPreference` type).
+- Removing `data-bolerish-motion` follows the OS again. Your app owns the setting and its storage, must not default to `on`, and applies the same choice to JavaScript scrolling and View Transitions.
+
 ## Extend the palette
 
 For a custom app surface, choose existing [Color](/docs/foundations/color) roles before adding values. Use [Styling](/docs/styling) for StyleX token imports. Generated StyleX class and variable names are not stable customization hooks; use exported tokens and the documented CSS variables.
@@ -91,6 +99,14 @@ For a custom app surface, choose existing [Color](/docs/foundations/color) roles
 글꼴 파일은 별도로 로드합니다. 기본 밀도는 `1`, compact는 `0.875`입니다. 루트 글자 크기 설정을 따르려면 기본 `rem` 단위를 유지하세요. 밀도가 모든 접근성 대상 크기를 줄이지는 않습니다.
 
 모션은 기본적으로 OS 설정을 따릅니다. `html`의 `data-bolerish-motion="off"`는 움직임을 줄입니다. `on`은 OS 설정까지 덮어쓰므로 사용자가 직접 선택했을 때만 적용하세요. [Motion](/docs/foundations/motion)과 [Accessibility](/docs/foundations/accessibility)를 참고하세요.
+
+- `theme.unit`은 `rem`(기본값) 또는 `px`입니다. `px`는 1rem=16px 기준이며 루트 글자 크기를 따르지 않습니다. 브라우저 확대는 적용됩니다.
+- `theme.density`는 `default`, `compact` 또는 0보다 크고 2 이하인 숫자입니다. 간격·글자·컨트롤·아이콘·콘텐츠 폭에 적용합니다. 퍼센트·뷰포트 배치는 앱이 관리합니다.
+- `controlXs`, 최소 컨트롤, 터치 영역, 포커스 선, 줄 높이, 글자 두께는 배율에서 제외합니다.
+- 초기화는 수정한 토큰 파일을 덮어쓰지 않으므로 새 단위 변수는 직접 병합합니다.
+- `typographyVars`는 `typo`의 호환 export입니다. 이 그룹에 테마를 두 번 적용하지 않습니다.
+- `data-bolerish-motion`은 `system`, `on`, `off`(`MotionPreference` 타입)를 받습니다.
+- `data-bolerish-motion`을 제거하면 다시 OS 설정을 따릅니다. 설정 화면과 저장은 앱이 담당하고, `on`을 기본값으로 쓰지 않으며, JavaScript 스크롤과 View Transition에도 같은 선택을 적용합니다.
 
 ## 팔레트 확장하기
 

@@ -8,15 +8,12 @@ Connecting an immediate response to the eventual result tells people whether the
 
 Pressing a button and completing a save need feedback at different times. Show the pressed state immediately; announce success only after the asynchronous operation completes.
 
-| Situation              | Recommended choice                                                   | Code                                            |
-| ---------------------- | -------------------------------------------------------------------- | ----------------------------------------------- |
-| Pointer hover          | `interactionHover`, or `interactionSolidHover` on filled actions     | `backgroundColor: colorVars.interactionHover`   |
-| While pressed          | `interactionPressed`, or `interactionSolidPressed` on filled actions | `backgroundColor: colorVars.interactionPressed` |
-| Short color transition | `Button`'s `motionVars.durationFast` and `easingStandard`            | `transitionDuration: motionVars.durationFast`   |
-| Request pending        | A processing label and `Spinner`                                     | `<Spinner />`                                   |
-| Request completed      | Inline confirmation or Toast                                         | `toast.add({ title: "Changes saved." })`        |
+| Situation         | Recommended choice               | Code                                     |
+| ----------------- | -------------------------------- | ---------------------------------------- |
+| Request pending   | A processing label and `Spinner` | `<Spinner />`                            |
+| Request completed | Inline confirmation or Toast     | `toast.add({ title: "Changes saved." })` |
 
-The color tokens belong to `colorVars`. A pressed response does not mean success. @bolerish/ui `Button` has no shared pressed-scale effect; do not introduce one as if it were the default. Compare actual colors in [State](/docs/foundations/state).
+Show hover and pressed states as described in [State](/docs/foundations/state). A pressed response does not mean success. `Button` already scales down while pressed; do not add a second scale.
 
 | Situation                                | Recommended choice                         | Code                                                                                          |
 | ---------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |

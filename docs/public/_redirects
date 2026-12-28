@@ -4,3 +4,5 @@
 /components/* /docs/components/:splat 308
 /foundations/* /docs/foundations/:splat 308
 /patterns/* /docs/patterns/:splat 308
+/docs/foundations/voice-and-tone /docs/foundations/writing 308
+/docs/foundations/voice-and-tone/ko /docs/foundations/writing/ko 308

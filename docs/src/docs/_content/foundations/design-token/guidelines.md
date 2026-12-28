@@ -45,7 +45,3 @@ const styles = stylex.create({
 ```
 
 Custom StyleX styles import `@bolerish/tokens` and require the app's StyleX compiler. Check names in the actual token file before writing a screen. Do not invent tokens.
-
-## Token values and previews
-
-Find values and visual samples beside each topic’s guidance: [Color](/docs/foundations/color), [Typography](/docs/foundations/typography), [Spacing](/docs/foundations/spacing), [Layout](/docs/foundations/layout), [Radius](/docs/foundations/radius), [Elevation](/docs/foundations/elevation), [State](/docs/foundations/state), [Motion](/docs/foundations/motion).

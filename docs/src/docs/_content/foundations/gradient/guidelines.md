@@ -22,6 +22,10 @@ Spread two colors with `radial-gradient()` layers and add a veil using the base 
 - Check overlapping colors and the brightest and darkest positions, not just one representative color.
 - Decorative layers must not intercept pointer input. Prefer opaque surfaces for long text and editing.
 - Remove decorative gradients for reduced transparency and forced colors; restore the base canvas or system colors.
+- Do not remap action, error or selection tokens to match the content.
+- Recheck contrast after changing veil strength, text colors or a theme, including text on images and input and focus states.
+- Keep prose on a background readable with a full-surface veil. Do not blur surrounding text to create hierarchy.
+- See [Card](/docs/components/card) for an example and its scope.
 - Background motion is optional. Respect reduced motion if adding it.
 
 ## Example

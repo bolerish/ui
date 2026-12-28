@@ -22,7 +22,7 @@
 | 정보를 어떻게 묶을까                  | 레이아웃, 간격, 모서리, 높이 |
 | 조작과 결과를 어떻게 알릴까           | 상태, 움직임, 피드백         |
 | 다양한 사용자가 읽고 조작할 수 있을까 | 접근성                       |
-| 무엇을 어떻게 말할까                  | 말투와 어조, 문장 작성       |
+| 무엇을 어떻게 말할까                  | 문장 작성                    |
 
 ## 기준이 충돌할 때
 
@@ -34,60 +34,4 @@
 
 권장 배치는 새 화면을 설계할 때의 출발점입니다. 컴포넌트가 이미 정한 글자 크기와 정렬을 화면마다 덮어쓰지 않습니다. 예외가 필요하면 이유와 적용 범위를 먼저 적습니다.
 
-## 외부 스타일
-
-외부 스타일은 `xstyle`, `className`, `style`로 전달할 수 있습니다.
-StyleX를 사용하는 앱은 `xstyle`을 권장하며, 여러 스타일은
-`xstyle={[styles.layout, styles.spacing]}`처럼 합칩니다. 일반 CSS나 CSS 모듈은
-문자열 `className`으로, 개별 인라인 값은 React CSS 속성 객체인 `style`로 전달합니다.
-일반 CSS와 인라인 스타일에는 소비자용 StyleX 컴파일러가 필요하지 않습니다.
-
-세 속성은 같은 요소에 적용됩니다. 내부 StyleX와 `xstyle`을 먼저 합치고 외부
-클래스를 보존하며, 인라인 속성은 내부 동적 인라인 값 뒤에 병합합니다.
-클래스 문자열 순서는 CSS 우선순위를 보장하지 않습니다. 선택자·레이어·선언 순서의
-일반 CSS 규칙을 따르며, `!important` 같은 선언도 고려해야 합니다.
-상태나 컨텍스트만 제공하는 Root, Provider, Portal에는 스타일을 전달하지 않습니다.
-
-콘텐츠 컨테이너는 폭넓은 스타일을 허용합니다. 컨트롤은 외형과 상호작용 상태를
-보호하며 배치와 너비를, 제목·배지·아바타 등은 배치 속성만 허용합니다.
-각 컴포넌트의 `xstyle` 타입이 허용 범위를 나타냅니다. 이 제한은 유지됩니다.
-`className`과 `style`은 외형을 조정하는 확장 경로이므로, 변경한 화면의 오류·비활성·
-선택·키보드 초점 상태와 대비는 소비자가 확인해야 합니다.
-
-각 컴포넌트는 자신이 렌더링하는 요소에 `xstyle`을 적용합니다. 패널과 콘텐츠처럼
-스타일 대상이 다르면 컴포넌트를 나누어 조합합니다. 내부 요소로 스타일을 전달하는
-별도 속성을 사용하지 않습니다.
-
-| 바깥 영역                       | 내부 영역                    | 역할                           |
-| ------------------------------- | ---------------------------- | ------------------------------ |
-| CollapsiblePanel                | CollapsibleContent           | 높이 애니메이션 / 콘텐츠 간격  |
-| SelectPopup, ComboboxPopup      | SelectList, ComboboxList     | 팝업 / 선택 목록               |
-| ScrollArea → ScrollAreaViewport | ScrollAreaContent            | 영역 크기·스크롤 / 콘텐츠 배치 |
-| Banner                          | BannerContent, BannerActions | 배너 / 메시지·행동 묶음        |
-| TableContainer                  | Table                        | 가로 스크롤 / 테이블           |
-
-```tsx
-<DrawerContent xstyle={styles.content}>
-  <DrawerTitle>설정</DrawerTitle>
-  <Separator />
-  <ThemeSelect />
-</DrawerContent>
-```
-
-`gap`은 자식들을 감싼 요소에 지정합니다. Flex나 Grid가 기본값이 아닌 콘텐츠에는
-`display`와 배치 방향도 함께 지정합니다. 팝업 위치 계산, 패널 높이 애니메이션,
-스크롤 및 스와이프에 필요한 바깥 영역은 해당 컴포넌트에 맡깁니다.
-
-버튼의 아이콘·로딩 표시처럼 독립적인 사용자 배치 영역이 아닌 내부 구조는
-컴포넌트가 관리합니다. NativeSelect와 ComboboxInput의 `xstyle`은 아이콘을 포함한
-입력 전체의 배치를 조절합니다.
-
-Accordion은 Header와 Panel을 내부에서 구성합니다. `AccordionTrigger`의 `xstyle`은
-버튼에, `AccordionContent`의 `xstyle`은 자식을 직접 감싸는 콘텐츠 영역에 적용합니다.
-
-Drawer는 Popup을 내부에서 구성합니다. `DrawerContent`의 `xstyle`은 자식을 직접
-감싸는 콘텐츠 영역에 적용하고, 방향과 스와이프·오버레이는 `Drawer`에서 설정합니다.
-
 상태와 시각적 위계를 정할 때는 [상태의 역할별 조합 계약](/docs/foundations/state)을 먼저 확인합니다. 선택 면, 드롭 영역, 삽입 위치와 상태 중첩 규칙을 한곳에서 정의합니다.
-
-페이지 제목(32px), 섹션 제목(20px), 작업 제목(20px/30px)을 본문(16px), 설명(14px), 메타 정보(12px)와 구분합니다. 한 작업에는 주요 행동 하나를 둡니다.

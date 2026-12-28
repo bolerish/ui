@@ -43,7 +43,3 @@ const styles = stylex.create({
 ```
 
 사용자 정의 StyleX 스타일은 `@bolerish/tokens`를 참조하고 앱의 StyleX 컴파일러를 설정합니다. 화면을 작성하기 전에 실제 토큰 파일에서 이름을 확인하고 존재하지 않는 토큰을 만들지 않습니다.
-
-## 토큰 값과 예시
-
-각 주제에서 사용 기준과 실제 값을 함께 확인합니다. [Color](/docs/foundations/color), [Typography](/docs/foundations/typography), [Spacing](/docs/foundations/spacing), [Layout](/docs/foundations/layout), [Radius](/docs/foundations/radius), [Elevation](/docs/foundations/elevation), [State](/docs/foundations/state), [Motion](/docs/foundations/motion).

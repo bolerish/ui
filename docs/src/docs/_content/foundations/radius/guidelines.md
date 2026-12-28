@@ -9,6 +9,7 @@ Consistent corners make controls and panels feel like parts of the same system. 
 | Small details                 | `radiusVars.sm`    | `borderRadius: radiusVars.sm`   |
 | Small actions and inset items | `radiusVars.md`    | `borderRadius: radiusVars.md`   |
 | Controls and popups           | `radiusVars.lg`    | `borderRadius: radiusVars.lg`   |
+| Cards and dialogs             | `radiusVars.xl`    | `borderRadius: radiusVars.xl`   |
 | Circular avatars and pills    | `radiusVars.full`  | `borderRadius: radiusVars.full` |
 
 Existing components already define their corners. These values are starting points for new surfaces, not instructions to override each component.
@@ -24,5 +25,3 @@ Check inner and outer corners together with their spacing. Avoid applying one ra
 ### A card containing an image
 
 When an image touches the card's edge, check that the two contours meet cleanly. When it sits inside padding, inspect the inset and inner radius together. Check for focus indicators and menus extending outside before clipping the entire card.
-
-Use sm (4px) for details, md (8px) for small actions and inset items, lg (12px) for controls and popups, and xl (16px) for cards and dialogs. Keep circles and pills full.

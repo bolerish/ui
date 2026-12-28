@@ -8,15 +8,12 @@
 
 버튼을 누르는 반응과 저장이 끝났다는 안내는 서로 다른 시점에 필요합니다. 누름 색상은 입력 직후에 표시하고, 비동기 작업의 성공은 요청이 끝난 뒤에 알립니다.
 
-| 사용 상황      | 권장 선택                                                          | 적용 코드                                       |
-| -------------- | ------------------------------------------------------------------ | ----------------------------------------------- |
-| 포인터를 올림  | `interactionHover`, 채워진 행동 버튼은 `interactionSolidHover`     | `backgroundColor: colorVars.interactionHover`   |
-| 누르는 동안    | `interactionPressed`, 채워진 행동 버튼은 `interactionSolidPressed` | `backgroundColor: colorVars.interactionPressed` |
-| 짧은 색상 전환 | `Button`이 사용하는 `motionVars.durationFast`와 `easingStandard`   | `transitionDuration: motionVars.durationFast`   |
-| 요청 대기      | 처리 중 문구와 `Spinner`                                           | `<Spinner />`                                   |
-| 요청 완료      | 화면 안의 결과 안내 또는 Toast                                     | `toast.add({ title: "Changes saved." })`        |
+| 사용 상황 | 권장 선택                      | 적용 코드                                |
+| --------- | ------------------------------ | ---------------------------------------- |
+| 요청 대기 | 처리 중 문구와 `Spinner`       | `<Spinner />`                            |
+| 요청 완료 | 화면 안의 결과 안내 또는 Toast | `toast.add({ title: "Changes saved." })` |
 
-색상 토큰은 `colorVars`에 정의되어 있습니다. 누름 반응을 성공 안내로 사용하지 않습니다. @bolerish/ui `Button`에는 공통 눌림 축소 효과가 없으므로 임의의 크기 변환을 기본 동작처럼 추가하지 않습니다. 실제 색상은 [State](/docs/foundations/state)에서 비교합니다.
+호버와 누름 표시는 [State](/docs/foundations/state)를 따릅니다. 누름 반응은 성공을 뜻하지 않습니다. `Button`은 누르는 동안 이미 작아지므로 크기 변환을 덧붙이지 않습니다.
 
 | 사용 상황                              | 권장 선택                       | 적용 코드                                                                                     |
 | -------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------- |
