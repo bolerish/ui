@@ -128,7 +128,7 @@ test("only hashed build files are cached without revalidation", async () => {
     ["/docs/components/button", 200, revalidate],
     ["/search.en.json", 200, revalidate],
     ["/llms.txt", 200, revalidate],
-    ["/fonts/geist-mono.css", 200, revalidate],
+    ["/fonts/geist-mono/GeistMono-Medium.woff2", 200, revalidate],
   ] as const) {
     const response = await fetch(`${base}${path}`);
     await response.arrayBuffer();
