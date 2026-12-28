@@ -40,10 +40,16 @@ test("canonical, development and unrelated hosts pass the original request to as
   }
 });
 
-test("only built files under /assets/ become immutable", async () => {
+test("built files become immutable and fonts stay fresh for a week", async () => {
   const immutable = "public, max-age=31536000, immutable";
   const revalidate = "public, max-age=0, must-revalidate";
+  // Font names carry no content hash, so a browser must ask again at some point.
+  const week = "public, max-age=604800";
   for (const [path, status, contentType, expected] of [
+    ["/fonts/geist-mono/GeistMono-Medium.woff2", 200, "font/woff2", week],
+    ["/fonts/geist-mono/GeistMono-Medium.woff2", 304, "font/woff2", week],
+    ["/fonts/removed.woff2", 404, "text/html; charset=utf-8", revalidate],
+    ["/fonts/fonts.css", 200, "text/css; charset=utf-8", revalidate],
     ["/assets/index-DHvc9vKn.js", 200, "text/javascript", immutable],
     ["/assets/index-CSJCxQaE.css", 304, "text/css; charset=utf-8", immutable],
     // A missing file returns the 404 page, and 304 when a browser revalidates that page.
