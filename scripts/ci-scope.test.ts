@@ -180,6 +180,46 @@ test("CLI compares the PR branch with its merge base and includes deleted rename
   }
 });
 
+test("CLI runs the full checks for a pull request that sets a package version", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "bolerish-ci-scope-"));
+  const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  const script = fileURLToPath(new URL("./ci-scope.ts", import.meta.url));
+  const commit = (file: string, manifest: object) => {
+    mkdirSync(join(cwd, file, ".."), { recursive: true });
+    writeFileSync(join(cwd, file), JSON.stringify(manifest));
+    git("add", ".");
+    git("commit", "-qm", file);
+    return git("rev-parse", "HEAD");
+  };
+  try {
+    git("init", "-q");
+    git("config", "user.email", "test@example.com");
+    git("config", "user.name", "Test");
+    const manifest = "packages/ui/package.json";
+    const forkPoint = commit(manifest, { version: "1.0.0" });
+    // The target branch moves past the fork point, so only the merge base shows what the PR did.
+    const target = commit(manifest, { version: "1.1.0", description: "released" });
+    const isComplete = (file: string, content: object) => {
+      git("checkout", "-q", "--detach", forkPoint);
+      // A release pull request also changes files that are not manifests.
+      writeFileSync(join(cwd, "notes.md"), "notes\n");
+      const head = commit(file, content);
+      const env = { EVENT_NAME: "pull_request", BASE_SHA: target, HEAD_SHA: head };
+      const output = execFileSync(process.execPath, ["--experimental-strip-types", script], {
+        cwd,
+        env: { ...process.env, ...env },
+        encoding: "utf8",
+      });
+      return output.split("\n").includes("complete=true");
+    };
+    assert.equal(isComplete(manifest, { version: "1.1.0" }), true);
+    assert.equal(isComplete(manifest, { version: "1.0.0", private: true }), false);
+    assert.equal(isComplete("packages/added/package.json", { version: "0.1.0" }), true);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
 test("document-only changes select their routes; shared changes override route selection", () => {
   const files = [
     "docs/src/docs/_content/components/button/docs.mdx",
