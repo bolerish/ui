@@ -1,6 +1,6 @@
 import { readdirSync, existsSync } from "node:fs";
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 /**
  * CI narrows the loops over component pages to the pages a change can affect, as a JSON array of
@@ -12,6 +12,23 @@ function inScope(slugs: readonly string[]) {
   if (!scope) return slugs;
   const only = new Set(scope);
   return slugs.filter((slug) => only.has(slug));
+}
+
+/**
+ * Waits until React can handle events on the element. Pages with several iframes need this instead
+ * of "networkidle", which Playwright may never report after a frame goes quiet and then sends one
+ * more short request.
+ */
+async function expectHydrated(locator: Locator) {
+  await expect
+    .poll(
+      () =>
+        locator.evaluate((element) =>
+          Object.keys(element).some((key) => key.startsWith("__reactProps$")),
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
 }
 
 test("component code shows and copies usage without preview scaffolding", async ({
@@ -96,18 +113,20 @@ test("Toast position samples use separate viewports without code tabs", async ({
     ),
   );
   await page.goto("/docs/components/toast");
-  await page.waitForLoadState("networkidle");
   const table = page
     .getByRole("heading", { name: "position", exact: true })
     .locator("xpath=following::table[1]");
   await expect(table.locator("iframe")).toHaveCount(6);
+  await expectHydrated(table);
   await expect(table.getByRole("button", { name: "Code", exact: true })).toHaveCount(0);
   const frame = table.frameLocator('iframe[title="toast--PositionTopLeft"]');
   const cell = table.locator("tbody tr td").nth(1);
   expect(await frame.locator("html").evaluate(() => window.innerWidth)).toBeLessThanOrEqual(
     (await cell.boundingBox())!.width,
   );
-  await frame.getByRole("button", { name: "Show top-left", exact: true }).click();
+  const show = frame.getByRole("button", { name: "Show top-left", exact: true });
+  await expectHydrated(show);
+  await show.click();
   await expect(frame.getByText("Saved.", { exact: true })).toBeVisible();
 });
 
@@ -169,7 +188,7 @@ test("prop value captions sit under their previews, share rows when they fit, an
     await page.setViewportSize({ width, height: 900 });
     for (const slug of inScope(["drawer", "accordion", "calendar", "carousel", "toast"])) {
       await page.goto(`/docs/components/${slug}`);
-      await page.waitForLoadState("networkidle");
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
       const tables = page.locator('[data-docs="props-table"]');
       const layouts = await tables.evaluateAll((nodes) =>
         nodes.map((node) => {
@@ -191,7 +210,9 @@ test("prop value captions sit under their previews, share rows when they fit, an
         const cell = row.locator(":scope > td").nth(1);
         const before = (await cell.boundingBox())!;
         const height = (await row.boundingBox())!.height;
-        await row.getByRole("button", { name: "First item", exact: true }).click();
+        const trigger = row.getByRole("button", { name: "First item", exact: true });
+        await expectHydrated(trigger);
+        await trigger.click();
         await expect(row.getByText("First item details.", { exact: true })).toBeVisible();
         await expect.poll(async () => (await row.boundingBox())!.height).toBeGreaterThan(height);
         const after = (await cell.boundingBox())!;
