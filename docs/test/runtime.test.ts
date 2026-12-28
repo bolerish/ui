@@ -113,7 +113,7 @@ test("server reference corpus stays out of the client bundle", async () => {
   }
 });
 
-test("only hashed build files are cached without revalidation", async () => {
+test("only hashed build files and fonts are cached without revalidation", async () => {
   const immutable = "public, max-age=31536000, immutable";
   const revalidate = "public, max-age=0, must-revalidate";
   const files = await readdir(new URL("../dist/client/assets/", import.meta.url));
@@ -128,7 +128,7 @@ test("only hashed build files are cached without revalidation", async () => {
     ["/docs/components/button", 200, revalidate],
     ["/search.en.json", 200, revalidate],
     ["/llms.txt", 200, revalidate],
-    ["/fonts/geist-mono/GeistMono-Medium.woff2", 200, revalidate],
+    ["/fonts/geist-mono/GeistMono-Medium.woff2", 200, "public, max-age=604800"],
   ] as const) {
     const response = await fetch(`${base}${path}`);
     await response.arrayBuffer();
