@@ -1,6 +1,7 @@
 @font-face {
   font-family: "Geist Mono";
-  src: url("./geist-mono/GeistMono-Medium.woff2") format("woff2");
+  /* Keep this URL equal to the font preload in __root.tsx, or the font downloads twice. */
+  src: url("/fonts/geist-mono/GeistMono-Medium.woff2") format("woff2");
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;

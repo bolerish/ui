@@ -27,6 +27,7 @@ import { SiteLayout } from "./layout";
 import { NotFound } from "./not-found";
 import { documentMarker } from "./shared/styles/document-marker.stylex";
 
+import "./shared/styles/code-font.css";
 import stylesheet from "@bolerish/ui/global.css?url";
 
 function canonicalRedirect(
@@ -81,7 +82,6 @@ export const Route = createRootRoute({
         type: "font/woff2",
         crossOrigin: "anonymous",
       },
-      { rel: "stylesheet", href: "/fonts/geist-mono.css" },
       { rel: "stylesheet", href: stylesheet },
       ...(import.meta.env.DEV ? [{ rel: "stylesheet", href: "/virtual:stylex.css" }] : []),
     ],
