@@ -57,22 +57,3 @@ Respect `prefers-reduced-motion`. Every role already does this: durations collap
 ### When a panel opens and closes
 
 A popup uses the popup role: it grows from its trigger over 120ms and leaves in 80ms. A dialog uses the modal role: 240ms in, 180ms out. The open panel and any pending state must remain clear when motion is reduced.
-
-## App defaults and user preferences
-
-Load the `@bolerish/ui` stylesheet to follow OS reduced motion by default.
-Set `data-bolerish-motion` on `html` to `system`, `on` or `off`.
-Only the end user's explicit `on` overrides OS reduced motion. Removing the
-attribute follows the OS. Your app owns the settings UI and persistence;
-developers must not apply `on` automatically as their default.
-
-```ts
-import type { MotionPreference } from "@bolerish/ui";
-
-function setMotionPreference(preference: MotionPreference) {
-  document.documentElement.dataset.bolerishMotion = preference;
-}
-```
-
-Keep loading copy and open states visible, and apply the same resolved choice
-to JavaScript scrolling and View Transitions.

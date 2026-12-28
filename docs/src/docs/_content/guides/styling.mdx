@@ -116,6 +116,27 @@ export function SavePanel() {
 
 Internal styles and `xstyle` are merged by the component in one StyleX call. Do not spread a separate `stylex.props()` result onto the same component and expect independent `className` and `style` spreads to merge.
 
+## Where styles apply
+
+- `className`, `style` and `xstyle` target the same element. Internal StyleX and `xstyle` merge first, consumer classes are preserved, and inline properties merge after internal dynamic values.
+- Selectors, layers, source order and `!important` still follow CSS rules.
+- Containers accept broad `xstyle`. Controls accept placement and width; titles, badges and avatars accept placement only. Each component's `xstyle` type shows the limit.
+- Context-only roots, providers and portals do not gain a styling target.
+- `AccordionTrigger` styles the button and `AccordionContent` the area around its children. `DrawerContent` styles the area around its children; set direction, swipe and overlay on `Drawer`.
+- Each component applies `xstyle` to the element it renders. Compose its parts to style different areas; there are no props that forward styles inward. Components keep their own popup positioning, height animation, scroll and swipe wrappers, and internals such as button icons and loading marks.
+- After overriding with `className` or `style`, check error, disabled, selected and focus states and their contrast.
+- `NativeSelect` and `ComboboxInput` style the whole control including the icon.
+
+| Outer area                      | Inner area                   | Responsibility                  |
+| ------------------------------- | ---------------------------- | ------------------------------- |
+| CollapsiblePanel                | CollapsibleContent           | Height animation / content gaps |
+| SelectPopup, ComboboxPopup      | SelectList, ComboboxList     | Popup / option list             |
+| ScrollArea → ScrollAreaViewport | ScrollAreaContent            | Size and scroll / layout        |
+| Banner                          | BannerContent, BannerActions | Banner / message and actions    |
+| TableContainer                  | Table                        | Horizontal scroll / table       |
+
+Set `gap` on the element that wraps the children, with `display` and direction when it is not already flex or grid.
+
 ## Reuse Foundations
 
 Choose roles with [Design Token](/docs/foundations/design-token), [Layout](/docs/foundations/layout), [Spacing](/docs/foundations/spacing) and [Typography](/docs/foundations/typography). For a background on an existing element, [Gradient](/docs/foundations/gradient) provides compiled props without requiring a wrapper or StyleX compiler.
@@ -125,6 +146,27 @@ Choose roles with [Design Token](/docs/foundations/design-token), [Layout](/docs
 <LocaleContent locale="ko">
 
 컴포넌트는 내부 스타일과 `xstyle`을 한 번의 StyleX 호출로 합칩니다. 같은 컴포넌트에 별도의 `stylex.props()` 결과를 펼쳐서 각각의 `className`과 `style`이 자동으로 합쳐지기를 기대하지 마세요.
+
+## 스타일이 적용되는 곳
+
+- `className`, `style`, `xstyle`은 같은 요소에 적용됩니다. 내부 StyleX와 `xstyle`을 먼저 합치고 외부 클래스를 보존하며, 인라인 속성은 내부 동적 값 뒤에 병합합니다.
+- 선택자·레이어·선언 순서와 `!important`는 일반 CSS 규칙을 따릅니다.
+- 콘텐츠 컨테이너는 폭넓은 `xstyle`을 받습니다. 컨트롤은 배치와 너비, 제목·배지·아바타는 배치만 허용합니다. 허용 범위는 각 컴포넌트의 `xstyle` 타입에 있습니다.
+- 상태나 컨텍스트만 제공하는 Root, Provider, Portal에는 스타일 대상이 없습니다.
+- `AccordionTrigger`는 버튼, `AccordionContent`는 자식을 감싼 영역에 적용합니다. `DrawerContent`도 자식을 감싼 영역에 적용하며 방향·스와이프·오버레이는 `Drawer`에서 설정합니다.
+- `xstyle`은 컴포넌트가 렌더링하는 요소에 적용됩니다. 다른 영역은 하위 컴포넌트를 조합하며, 내부로 스타일을 전달하는 속성은 없습니다. 팝업 위치, 높이 애니메이션, 스크롤·스와이프용 바깥 영역과 버튼 아이콘·로딩 표시는 컴포넌트가 관리합니다.
+- `className`이나 `style`로 덮어쓴 뒤에는 오류·비활성·선택·포커스 상태와 대비를 확인합니다.
+- `NativeSelect`와 `ComboboxInput`은 아이콘을 포함한 컨트롤 전체에 적용합니다.
+
+| 바깥 영역                       | 내부 영역                    | 역할                           |
+| ------------------------------- | ---------------------------- | ------------------------------ |
+| CollapsiblePanel                | CollapsibleContent           | 높이 애니메이션 / 콘텐츠 간격  |
+| SelectPopup, ComboboxPopup      | SelectList, ComboboxList     | 팝업 / 선택 목록               |
+| ScrollArea → ScrollAreaViewport | ScrollAreaContent            | 영역 크기·스크롤 / 콘텐츠 배치 |
+| Banner                          | BannerContent, BannerActions | 배너 / 메시지·행동 묶음        |
+| TableContainer                  | Table                        | 가로 스크롤 / 테이블           |
+
+`gap`은 자식을 감싼 요소에 지정합니다. Flex나 Grid가 아니면 `display`와 방향도 지정합니다.
 
 ## Foundations 재사용하기
 

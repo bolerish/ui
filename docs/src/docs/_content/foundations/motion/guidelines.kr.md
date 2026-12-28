@@ -57,21 +57,3 @@ CSS 전환은 항상 현재 값에서 시작하므로 움직이는 도중 마음
 ### 패널을 열고 닫을 때
 
 팝업은 popup 역할을 따라 트리거에서 120ms 동안 커지며 열리고 80ms 만에 닫힙니다. 대화상자는 modal 역할을 따라 240ms에 열리고 180ms에 닫힙니다. 움직임을 줄인 환경에서도 열린 패널과 처리 중 상태는 분명하게 보여야 합니다.
-
-## 앱 기본값과 실제 사용자 선택
-
-`@bolerish/ui` 스타일시트를 로드하면 기본적으로 OS의 움직임 줄이기 설정을 따릅니다.
-앱의 `html`에 `data-bolerish-motion`을 지정해 `system`, `on`, `off`를 선택합니다.
-사용자가 명시적으로 선택한 `on`만 OS 설정을 덮어씁니다. 속성을 제거하면 OS 설정을
-따릅니다. 앱은 설정 화면과 저장을 담당하며 개발자 기본값으로 `on`을 적용하지 않습니다.
-
-```ts
-import type { MotionPreference } from "@bolerish/ui";
-
-function setMotionPreference(preference: MotionPreference) {
-  document.documentElement.dataset.bolerishMotion = preference;
-}
-```
-
-처리 중 문구와 열린 상태는 계속 표시하고 JavaScript 스크롤·View Transition에도
-같은 결정을 사용합니다.

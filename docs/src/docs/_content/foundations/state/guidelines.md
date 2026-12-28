@@ -18,11 +18,13 @@ Use `interactionPressed` only while pressing. Use `bgSelected` for flat selectio
 
 ### Implementation
 
-Prefer semantic props such as `disabled`, `checked`, and `aria-invalid`. A visually disabled control must not remain clickable. Prevent duplicate submissions during loading while explaining what is happening.
+- Prefer semantic props such as `disabled`, `checked` and `aria-invalid`. A visually disabled control must not stay clickable.
+- Set `outlineStyle`, `outlineWidth` and `outlineOffset` with the focus color.
+- Connect selection to `checked` or `aria-pressed`, and pending regions to `aria-busy`.
+- For input errors, set `aria-invalid` and link the description through `aria-describedby`.
+- While loading, prevent duplicate submission and say what is happening.
 
-Set `outlineStyle`, `outlineWidth`, and `outlineOffset` alongside the focus color. Connect selection to `checked` or `aria-pressed`, and mark pending regions with `aria-busy`. For input errors, set `aria-invalid` and connect the error description ID through `aria-describedby`.
-
-> Check default, hover, pressed, focused, and disabled states in both themes. Test selection and focus together. Explain why a control is unavailable nearby when that information is needed.
+> Check default, hover, pressed, focused and disabled states in both themes, including selection with focus. Explain nearby why a control is unavailable when that matters.
 
 ### State and outcome colors
 
@@ -53,33 +55,29 @@ even when their values match. The existing `interactionSelected` name and values
 | Drop receiving area             | `bgDropTarget`        | `fgPrimary`, `strokeDropIndicator` boundary           | Describe the result, such as “Move into this folder”        |
 | Exact insertion position        | None                  | `strokeDropIndicator`, `sizeVars.focusRing` thickness | Line and “Move before this item” label                      |
 
-Segmented Tabs and soft Toggle Groups share the selection surface color. Segmented Tabs add a subtle
-`strokeDefault` inset edge and shadow; soft Toggle Groups use the selected background. Tabs switch panels;
-Toggle Groups choose values. Keep their distinct semantics and keyboard behavior.
-Default and soft Toggles use `bgSelected` without adding a border; only outline Toggle keeps a
-selection boundary. Primary buttons use `bgActionPrimaryHover` for their monochrome hover state.
+- Segmented Tabs and soft Toggle Groups share the selection surface. Tabs switch panels and Toggle Groups choose values, so keep their semantics and keyboard behavior.
+- Segmented Tabs add a subtle `strokeDefault` inset edge and shadow. Soft Toggle Groups use the selected background.
+- Default and soft Toggles use `bgSelected` without a border. Only the outline Toggle keeps a selection boundary.
+- Primary buttons use `bgActionPrimaryHover` on hover.
 
 ### Overlapping states
 
-1. Keep the selected background and indicator through hover, press, and returning focus. A pressed
-   color alone disappears on release, so it cannot show what was chosen.
-2. Add translucent hover and press layers without replacing the background. Press wins over hover.
-3. Draw focus as a separate outline without removing an error border or selection indicator.
-   Invalid fields keep their error boundary while focused; active fields use `strokeControl` and
-   disabled fields use `strokeDefault`. Surface color and shape never replace HTML state or an
-   accessible error description.
-4. Disabled controls block input and hover/press feedback but retain the stored selection.
-   Use `fgDisabled` without reducing the entire control's opacity again.
-5. A forbidden drop removes receiving highlights and insertion lines. Show a prohibition cue and
-   explanation; the application must also reject the operation.
+1. Keep the selected background and indicator through hover, press and returning focus. A pressed color disappears on release, so it cannot show the choice.
+2. Add hover and press as translucent layers over the background. Press wins over hover.
+3. Draw focus as a separate outline. It does not remove an error border or selection indicator.
+4. Invalid fields keep the error boundary while focused. Active fields use `strokeControl`, disabled fields `strokeDefault`.
+5. Disabled controls block input and hover/press feedback but keep the stored selection. Use `fgDisabled` without also lowering opacity.
+6. A forbidden drop removes receiving highlights and insertion lines. Show a prohibition cue and explanation, and reject the operation in the app.
+
+Color and shape never replace HTML state or an accessible error description.
 
 ### Drag states
 
-Keep the source slot and name visible with a dashed `strokeDefault` boundary and a “Moving” label.
-Use an area for a receiving target and a line for the exact insertion position. Do not mark all
-eligible targets as active insertion positions or reuse the keyboard focus ring for the source.
+- Keep the source slot and name, with a dashed `strokeDefault` boundary and a “Moving” label.
+- Show a receiving target as an area and an insertion position as a line. Do not mark every eligible target.
+- Do not reuse the keyboard focus ring for the source.
+- The app owns eligibility, ordering and persistence. Offer buttons or menus for keyboard and touch users.
+- Clear temporary indicators on cancel and completion.
 
-The application owns drag eligibility, ordering and persistence. Provide equivalent buttons or
-menus for keyboard and touch users. Clear temporary indicators on cancel and completion.
-The example below moves real items and offers equivalent “Move before” buttons. It ignores external
-files and drags from outside the list; dropping on the source does not change the order.
+The example below moves real items and offers “Move before” buttons. It ignores external files and drags
+from outside the list, and dropping on the source changes nothing.

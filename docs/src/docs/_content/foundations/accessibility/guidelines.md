@@ -24,11 +24,11 @@ Keep focus within a modal while it is open, with a working way to close it. Stic
 
 ### Contrast and target size
 
-AA text contrast is **4.5:1** for ordinary text and **3:1** for large text. Large text is at least 18pt, or bold 14pt: 24 CSS px or approximately 18.67 CSS px respectively. Exceptions include inactive elements and logos; see [text contrast requirements](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
-
-Check semantic tokens in their actual foreground/background combinations, including composited translucent layers. Do not communicate errors or selection through color alone.
-
-AA pointer targets are at least 24×24 CSS px, with exceptions for spacing, inline links, and other cases. Distinguish icon size from the clickable area. `sizeVars.touchTarget` is 2.75rem, equivalent to 44px at a 16px root font size; not every control automatically uses it. See [target size and exceptions](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html).
+- AA text contrast is **4.5:1**, or **3:1** for large text (24 CSS px, or bold 18.67 CSS px). Inactive elements and logos are exempt. See [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+- Check real foreground and background pairs, including composited translucent layers and custom themes.
+- Do not communicate errors or selection through color alone.
+- AA pointer targets are at least 24×24 CSS px, with exceptions. See [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html).
+- `sizeVars.touchTarget` is 2.75rem (44px at a 16px root). Not every control uses it, and density alone does not guarantee it.
 
 ### Zoom and text spacing
 
@@ -54,5 +54,3 @@ Tab to a field, change its value, save, and check the completion announcement wi
 4. Check light and dark themes, zoom, text spacing overrides, high contrast, and reduced motion.
 
 Passing automated checks does not establish full conformance. Record the screens, environments, and tasks verified manually. This guide is a verification baseline, not WCAG certification for @bolerish/ui.
-
-Check text and essential boundaries against the rendered composite background, including translucent surfaces and custom themes. Preserve labels, errors and primary actions at 200% zoom and with text-spacing overrides. The 24px minimum target and 44px touch-target token are separate constraints; density alone does not guarantee a 44px target.
