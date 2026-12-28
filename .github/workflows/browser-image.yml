@@ -1,0 +1,83 @@
+name: Browser image
+
+# Publishes the smaller image that .github/actions/browser-container pulls. Only code on main, or a
+# manual run by someone with write access, reaches this workflow, so a pull request never publishes an
+# image. Until the image exists for a Playwright version, the jobs use the Microsoft image.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/actions/browser-container/**
+      - .github/workflows/browser-image.yml
+      - docs/package.json
+  workflow_dispatch:
+
+concurrency:
+  group: browser-image
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish the image if it is missing
+    if: github.repository == 'bolerish/ui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      ACTION: .github/actions/browser-container
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # A published tag is never replaced, so every job gets the image that was tested here.
+      - name: Look for the image
+        id: image
+        run: |
+          name=$("$ACTION/reference.sh")
+          if docker buildx imagetools inspect "$name" > /dev/null; then
+            echo "$name exists"
+          else
+            echo "missing=$name" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.image.outputs.missing
+        uses: ./.github/actions/setup
+      - name: Build and test
+        id: build
+        if: steps.image.outputs.missing
+        shell: bash # with pipefail, so that a difference fails the job
+        run: |
+          tag=$("$ACTION/reference.sh" microsoft)
+          docker pull --quiet "$tag"
+          microsoft=$(docker image inspect --format '{{index .RepoDigests 0}}' "$tag")
+          echo "microsoft=$microsoft" | tee -a "$GITHUB_OUTPUT"
+          docker buildx create --use --driver docker-container
+          docker buildx build "$ACTION" --load --tag candidate --build-arg "MICROSOFT_IMAGE=$microsoft"
+
+          # The fonts, their configuration and the libraries decide the layout.
+          files() { docker run --rm --interactive "$1" bash -s < "$ACTION/list-files.sh"; }
+          files "$microsoft" > /tmp/microsoft.txt
+          files candidate > /tmp/candidate.txt
+          wc -l /tmp/microsoft.txt
+          diff /tmp/microsoft.txt /tmp/candidate.txt | head -50
+
+          docker run --rm --ipc=host --env PATH --volume "$HOME:$HOME" \
+            --volume "$RUNNER_TOOL_CACHE:$RUNNER_TOOL_CACHE:ro" --workdir "$PWD/docs" \
+            candidate node "../$ACTION/smoke.cjs"
+      - name: Publish
+        if: steps.image.outputs.missing
+        env:
+          IMAGE: ${{ steps.image.outputs.missing }}
+          MICROSOFT_IMAGE: ${{ steps.build.outputs.microsoft }}
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx build "$ACTION" --provenance=false \
+            --build-arg "MICROSOFT_IMAGE=$MICROSOFT_IMAGE" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.base.name=$MICROSOFT_IMAGE" \
+            --output "type=image,name=$IMAGE,push=true,oci-mediatypes=true,compression=zstd,compression-level=12,force-compression=true"
+          docker logout ghcr.io
