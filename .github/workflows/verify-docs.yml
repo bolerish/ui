@@ -26,16 +26,14 @@ jobs:
   browser:
     name: browser (${{ matrix.name }})
     # Each runner starts its own wrangler dev server, and that server, not the Playwright worker
-    # count, bounds throughput (locally, 4 workers ran only 9% faster than 2). Groups are chosen by
-    # name, because count-based --shard put most of the slow "all pages" audits on one runner: one
-    # runner per viewport width for the audits, and several for the other Chromium tests and the
-    # mobile WebKit tests, whose tests are short enough to split by count (a width missing from the
-    # "other" group's pattern falls into it, so no test is left without a runner). The audits only
-    # read prerendered pages, so they run against a plain static server, which measured 2.1x faster
-    # locally (48 to 55s against 99 to 107s for four audits). The other groups keep wrangler dev: a
-    # static server failed one of their specs. scripts/ci-suites.ts builds the groups. A pull request
-    # that touches few pages audits them all on one runner and runs only the specs that open an
-    # affected page.
+    # count, bounds throughput (locally, 4 workers ran only 9% faster than 2). The slow "all pages"
+    # audits have their own runners, because a count-based --shard of all tests put most of them on
+    # one. The other Chromium tests and the mobile WebKit tests are short enough to split by count.
+    # The audits only read prerendered pages, so they run against a plain static server, which
+    # measured 2.1x faster locally (48 to 55s against 99 to 107s for four audits). The other groups
+    # keep wrangler dev: a static server failed one of their specs. scripts/ci-suites.ts builds the
+    # groups. A pull request that touches few pages audits them all on one runner and runs only the
+    # specs that open an affected page.
     strategy:
       fail-fast: false
       matrix:
@@ -60,7 +58,7 @@ jobs:
       - name: Run browser tests
         shell: >-
           docker exec -e CI -e PATH -e DOCS_RESPONSIVE_ROUTES -e DOCS_COMPONENT_PAGES
-          -e DOCS_STATIC_SERVER -e PROJECT -e GREP -e GREP_INVERT -e FILES -e SHARD
+          -e DOCS_STATIC_SERVER -e PROJECT -e GREP -e GREP_INVERT -e FILES -e SHARD -e WORKERS
           browsers bash -eo pipefail {0}
         env:
           DOCS_STATIC_SERVER: ${{ matrix.static }}
@@ -69,11 +67,13 @@ jobs:
           GREP_INVERT: ${{ matrix.invert }}
           FILES: ${{ matrix.files }}
           SHARD: ${{ matrix.shard }}
+          WORKERS: ${{ matrix.workers }}
         run: |
           args=(--project "$PROJECT")
           if [ -n "$GREP" ]; then args+=(--grep "$GREP"); fi
           if [ -n "$GREP_INVERT" ]; then args+=(--grep-invert "$GREP_INVERT"); fi
           if [ -n "$SHARD" ]; then args+=(--shard "$SHARD"); fi
+          if [ -n "$WORKERS" ]; then args+=(--workers "$WORKERS"); fi
           if [ -n "$FILES" ]; then
             read -r -a files <<< "$FILES"
             args+=(--pass-with-no-tests "${files[@]}")
@@ -88,8 +88,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  contracts:
-    name: static, HTTP, agent and dev contracts
+  # The other contracts need no browser, so they run in the `docs-build` job of verify.yml.
+  dev-server:
+    name: development server
     runs-on: ubuntu-latest
 
     steps:
@@ -99,23 +100,8 @@ jobs:
         uses: ./.github/actions/browser-container
         background: true
       - uses: ./.github/actions/setup
-      - uses: ./.github/actions/docs-build
       - name: Wait for the browser container
         wait: browsers
-      # Runs beside the other contracts, which share no output with it.
       - name: Test the development server
-        background: true
         shell: docker exec -e CI -e PATH browsers bash -eo pipefail {0}
-        run: pnpm --filter @bolerish/docs exec node --experimental-strip-types --test test/dev.test.ts test/dev-theme.test.ts
-      - run: pnpm --filter @bolerish/docs test:static
-      - name: Verify static HTTP contracts
-        run: |
-          pnpm --filter @bolerish/docs exec wrangler dev --config wrangler.jsonc --port 3004 > /tmp/docs-preview.log 2>&1 &
-          preview_pid=$!
-          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
-          for attempt in {1..60}; do
-            if curl --silent --fail http://localhost:3004/ > /dev/null; then break; fi
-            sleep 1
-          done
-          DOCS_URL=http://localhost:3004 pnpm --filter @bolerish/docs test:runtime
-      - run: pnpm --filter @bolerish/docs test:agent
+        run: pnpm --filter @bolerish/docs test:dev

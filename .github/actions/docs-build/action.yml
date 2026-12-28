@@ -10,13 +10,13 @@ runs:
         GH_TOKEN: ${{ github.token }}
       run: |
         artifacts="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=docs-build"
-        for attempt in {1..15}; do
+        for attempt in {1..40}; do
           if [ "$(gh api "$artifacts" --jq .total_count || true)" = 1 ] &&
             gh run download "$GITHUB_RUN_ID" --name docs-build --dir "$RUNNER_TEMP/docs-build"; then
             tar --extract --zstd --file "$RUNNER_TEMP/docs-build/docs-build.tar.zst"
             exit 0
           fi
-          sleep 2
+          sleep 1
         done
         echo "::warning::The shared documentation build is not ready, so this job builds its own."
         pnpm build:docs

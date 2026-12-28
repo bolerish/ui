@@ -16,7 +16,6 @@ export type Suites = {
   fixtureSpecs?: ReadonlyMap<string, readonly string[]>;
 };
 
-export const DOCS_WIDTHS = [320, 390, 768, 1024, 1440];
 /** The UI spec that runs the accessibility audit of each documented example. */
 export const EXAMPLE_AUDIT = "src/documentation.browser.spec.ts";
 export const COMPONENT_EXAMPLES = "test/component-examples.browser.spec.ts";
@@ -112,48 +111,37 @@ export type DocsGroup = {
   files?: string;
   /** Playwright `--shard` value for a group split across runners. */
   shard?: string;
+  /** Playwright `--workers` value, when the group can use more than the configured count. */
+  workers?: string;
 };
 
 /**
- * The docs browser jobs. A page audit per viewport width only pays for its own runner when every
- * route is audited; a narrowed run audits all widths on one. `specs` of null runs every spec.
+ * The docs browser jobs. The page audits only pay for several runners when every route is audited; a
+ * narrowed run audits all widths on one. `specs` of null runs every spec.
  */
 export function docsMatrix(
   routes: readonly string[],
   specs: readonly string[] | null,
 ): DocsGroup[] {
-  const audits: DocsGroup[] =
-    routes.length === 0
-      ? DOCS_WIDTHS.map((width) => ({
-          name: `width ${width}`,
-          project: "chromium",
-          static: "1",
-          grep: `all pages ${width}/`,
-        }))
-      : [{ name: "page audits", project: "chromium", static: "1", grep: "all pages " }];
+  const split = (group: DocsGroup, runners: number): DocsGroup[] =>
+    Array.from({ length: runners }, (_, index) => {
+      const shard = `${index + 1}/${runners}`;
+      return { ...group, name: `${group.name} ${shard}`, shard };
+    });
+  const audit: DocsGroup = {
+    name: "page audits",
+    project: "chromium",
+    static: "1",
+    grep: "all pages ",
+  };
+  // Ten long audits: three at most on each runner, all at the same time.
+  const audits = routes.length === 0 ? split({ ...audit, workers: "3" }, 4) : [audit];
   if (specs?.length === 0) return audits;
   const files = specs ? { files: specs.join(" ") } : {};
-  const groups: DocsGroup[] = [
-    {
-      name: "other",
-      project: "chromium",
-      invert: specs ? "all pages" : `all pages (${DOCS_WIDTHS.join("|")})/`,
-      ...files,
-    },
-    { name: "mobile webkit", project: "mobile-webkit", ...files },
-  ];
-  if (specs) return [...audits, ...groups];
-  // A full run of either group is the slowest docs job. Its tests are short, so splitting by count
-  // balances them. These counts match the longest UI browser shard, and leave room under the 20 jobs
-  // that GitHub runs at once.
-  const runners = { chromium: 3, "mobile-webkit": 2 };
-  return [
-    ...audits,
-    ...groups.flatMap((group) =>
-      Array.from({ length: runners[group.project] }, (_, index) => {
-        const shard = `${index + 1}/${runners[group.project]}`;
-        return { ...group, name: `${group.name} ${shard}`, shard };
-      }),
-    ),
-  ];
+  const other: DocsGroup = { name: "other", project: "chromium", invert: "all pages ", ...files };
+  const webkit: DocsGroup = { name: "mobile webkit", project: "mobile-webkit", ...files };
+  if (specs) return [...audits, other, webkit];
+  // A full run of either group is among the slowest jobs. Its tests are short, so splitting by count
+  // balances them. With these counts a full run uses the 20 jobs that GitHub runs at once.
+  return [...audits, ...split(other, 4), ...split(webkit, 3)];
 }

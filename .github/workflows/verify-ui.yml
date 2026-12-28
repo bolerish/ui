@@ -17,12 +17,19 @@ permissions:
 
 jobs:
   ui-browser:
-    name: UI browser tests (${{ matrix.shard }})
-    # The full run is hundreds of short tests, so splitting by count balances the runners.
+    name: UI browser tests (${{ matrix.name }})
+    # The documentation spec audits every component example, which takes almost half of the time, so it
+    # has its own runners. Firefox and WebKit run a few of the other specs.
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(inputs.specs == 'null' && '["1/4", "2/4", "3/4", "4/4"]' || '["1/1"]') }}
+        include: >-
+          ${{ fromJSON(inputs.specs != 'null' && '[{ "name": "selected" }]' || '[
+            { "name": "examples 1/2", "args": "--project chromium --grep documentation.browser.spec --shard 1/2" },
+            { "name": "examples 2/2", "args": "--project chromium --grep documentation.browser.spec --shard 2/2" },
+            { "name": "others 1/2", "args": "--grep-invert documentation.browser.spec --shard 1/2" },
+            { "name": "others 2/2", "args": "--grep-invert documentation.browser.spec --shard 2/2" }
+          ]') }}
     runs-on: ubuntu-latest
 
     steps:
@@ -39,16 +46,17 @@ jobs:
         wait: browsers
       - name: Run browser tests
         shell: >-
-          docker exec -e CI -e PATH -e SPECS -e EXAMPLES -e SHARD
+          docker exec -e CI -e PATH -e SPECS -e EXAMPLES -e ARGS
           browsers bash -eo pipefail {0}
         env:
           SPECS: ${{ inputs.specs }}
           EXAMPLES: ${{ inputs.examples }}
-          SHARD: ${{ matrix.shard }}
+          ARGS: ${{ matrix.args }}
         run: |
           files=$(node -p 'JSON.parse(process.env.SPECS)?.join(" ") ?? ""')
           if [ -z "$files" ]; then
-            pnpm --filter @bolerish/ui exec playwright test --shard "$SHARD"
+            # shellcheck disable=SC2086
+            pnpm --filter @bolerish/ui exec playwright test $ARGS
           else
             # shellcheck disable=SC2086
             UI_EXAMPLES="$EXAMPLES" pnpm --filter @bolerish/ui exec playwright test --pass-with-no-tests $files
