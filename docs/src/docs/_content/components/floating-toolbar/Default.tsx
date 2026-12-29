@@ -16,9 +16,9 @@ const layout = stylex.create({
     borderStyle: "dashed",
     borderWidth: sizeVars.stroke,
     height: "10rem",
-    maxWidth: "28rem",
+    maxWidth: "100%",
     position: "relative",
-    width: "100%",
+    width: "28rem",
   },
 });
 
