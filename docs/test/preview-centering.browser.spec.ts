@@ -53,3 +53,10 @@ test("width-only components keep a usable width in previews", async ({ page }) =
   await cell.scrollIntoViewIfNeeded();
   expect((await cell.boundingBox())!.width).toBeGreaterThanOrEqual(120);
 });
+
+test("the floating toolbar preview is wide enough to show every control", async ({ page }) => {
+  await page.goto("/docs/components/floating-toolbar");
+  const toolbar = page.locator("[data-docs=preview-canvas] [role=toolbar]").first();
+  await expect(toolbar).toBeVisible();
+  expect(await toolbar.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+});
