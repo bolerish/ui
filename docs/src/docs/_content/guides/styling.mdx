@@ -4,15 +4,19 @@ import { LocaleContent } from "@/shared/model/locale";
 
 # Styling
 
-bolerish/ui uses StyleX to build its styles. The npm package already contains compiled components and CSS. Choose the customization boundary you need before adding build tools.
+The package ships compiled CSS, so you do not need StyleX to change how components look. Use the first option that works.
 
-## Start with component props
+1. Component props
+2. `className` and `style`
+3. StyleX and `xstyle`
 
-Use `variant`, `size` and semantic state props before changing appearance. For example, `Button` has a single icon size, `size="icon"`; an icon-only button still needs an accessible name. Supported props and styling targets are listed on each component page.
+## Props
 
-## CSS and inline styles
+Start with `variant`, `size` and state props. Each component page lists them. A button with `size="icon"` still needs an accessible name.
 
-Styled components accept a string `className` and React `style` on their documented target. CSS modules, ordinary CSS and inline layout styles work without a StyleX compiler. Context providers and portals do not gain a DOM styling target.
+## `className` and `style`
+
+CSS files, CSS modules and inline styles work without a StyleX compiler.
 
 </LocaleContent>
 
@@ -20,15 +24,19 @@ Styled components accept a string `className` and React `style` on their documen
 
 # 스타일링
 
-bolerish/ui는 StyleX로 스타일을 만듭니다. npm 패키지에는 이미 컴파일된 컴포넌트와 CSS가 포함됩니다. 빌드 도구를 추가하기 전에 필요한 확장 범위를 선택하세요.
+패키지에 컴파일된 CSS가 들어 있어 StyleX 없이도 컴포넌트 모양을 바꿀 수 있습니다. 아래에서 앞에 있는 방법부터 씁니다.
 
-## 컴포넌트 속성부터 선택하기
+1. 컴포넌트 속성
+2. `className`과 `style`
+3. StyleX와 `xstyle`
 
-모양을 덮어쓰기 전에 `variant`, `size`와 의미 있는 상태 속성을 사용합니다. 예를 들어 `Button`의 아이콘 크기는 `size="icon"` 하나이며, 아이콘만 있는 버튼에도 접근 가능한 이름이 필요합니다. 지원하는 속성과 스타일 적용 대상은 각 컴포넌트 문서에서 확인하세요.
+## 속성
 
-## CSS와 인라인 스타일
+`variant`, `size`, 상태 속성을 먼저 씁니다. 지원하는 속성은 각 컴포넌트 문서에 있습니다. `size="icon"` 버튼에도 접근 가능한 이름이 필요합니다.
 
-스타일이 있는 컴포넌트는 문서화된 대상에 문자열 `className`과 React `style`을 받습니다. CSS 모듈, 일반 CSS와 인라인 배치 스타일은 StyleX 컴파일러 없이 사용할 수 있습니다. 컨텍스트 제공자와 포털에 새로운 DOM 스타일 대상이 생기지는 않습니다.
+## `className`과 `style`
+
+CSS 파일, CSS 모듈, 인라인 스타일은 StyleX 컴파일러 없이 쓸 수 있습니다.
 
 </LocaleContent>
 
@@ -46,21 +54,33 @@ export function SaveButton() {
 
 <LocaleContent locale="en">
 
-The compiled package uses CSS layers. Unlayered normal CSS overrides normal package rules; inline styles override normal stylesheet declarations. Within a component’s StyleX merge, later `xstyle` wins for supported properties. Put CSS overrides after the package stylesheet. Class-string order alone does not decide CSS precedence. Recheck focus, disabled, error and selected states in both themes when changing appearance.
+The package uses CSS layers.
 
-## Author with StyleX
+- Your CSS outside a layer overrides the package rules. Load it after the package stylesheet.
+- Inline styles override stylesheet rules.
+- The order of names in `className` does not change which rule wins.
+- Do not target generated StyleX class or variable names. They can change.
+- After you change the look, check the focus, disabled, error and selected states in both themes.
 
-When your own code uses `stylex.create()`, configure a StyleX compiler for your build tool and load its generated CSS as well as the package CSS. Follow the [official installation guide](https://stylexjs.com/docs/learn/installation/) for your framework. Declare directly imported runtime and token packages as app dependencies:
+## StyleX
+
+To call `stylex.create()` in your app, [set up a StyleX compiler](https://stylexjs.com/docs/learn/installation/) and load the CSS it generates. Add these packages to your app, in versions that match the installed package.
 
 </LocaleContent>
 
 <LocaleContent locale="ko">
 
-컴파일된 패키지는 CSS 레이어를 사용합니다. 레이어 밖의 일반 CSS는 패키지의 일반 규칙보다 우선하며, 인라인 스타일은 일반 스타일시트 선언보다 우선합니다. 컴포넌트의 StyleX 병합에서 지원하는 속성은 뒤에 오는 `xstyle`이 우선합니다. CSS 덮어쓰기는 패키지 스타일시트 뒤에 둡니다. 클래스 문자열 순서만으로 CSS 우선순위가 정해지지는 않습니다. 모양을 바꾼 뒤에는 두 테마의 초점·비활성·오류·선택 상태를 다시 확인하세요.
+패키지는 CSS 레이어를 사용합니다.
 
-## StyleX로 작성하기
+- 레이어 밖에 작성한 CSS는 패키지 규칙보다 우선합니다. 패키지 스타일시트 뒤에 로드합니다.
+- 인라인 스타일은 스타일시트 규칙보다 우선합니다.
+- `className` 안의 클래스 순서는 우선순위를 바꾸지 않습니다.
+- StyleX가 생성한 클래스와 변수 이름은 바뀔 수 있으므로 덮어쓰기 대상으로 쓰지 않습니다.
+- 모양을 바꾼 뒤에는 두 테마에서 포커스, 비활성, 오류, 선택 상태를 확인합니다.
 
-앱 코드에서 `stylex.create()`를 사용하려면 빌드 도구에 맞는 StyleX 컴파일러를 설정하고, 패키지 CSS와 함께 앱에서 생성한 CSS도 로드해야 합니다. 프레임워크 설정은 [공식 설치 안내](https://stylexjs.com/docs/learn/installation/)를 따르세요. 직접 가져오는 런타임과 토큰 패키지는 앱 의존성으로 선언합니다.
+## StyleX
+
+앱에서 `stylex.create()`를 쓰려면 [StyleX 컴파일러를 설정](https://stylexjs.com/docs/learn/installation/)하고 생성된 CSS를 로드합니다. 설치한 패키지와 호환되는 버전으로 다음 패키지를 추가합니다.
 
 </LocaleContent>
 
@@ -73,17 +93,13 @@ bun add @stylexjs/stylex @bolerish/tokens
 
 <LocaleContent locale="en">
 
-Import named tokens directly from their `.stylex` entry. `@bolerish/tokens` ships StyleX definitions: the compiler must resolve those imports; treating the source as ordinary uncompiled runtime JavaScript can fail. Keep runtime/compiler versions compatible with the installed package.
-
-Use `stylex.props()` on native elements and pass original StyleX styles to a component's `xstyle`. Controls restrict `xstyle` to their documented layout properties; broad appearance customization belongs to the relevant container or CSS target.
+Import tokens from their `.stylex` path. Your compiler has to process `@bolerish/tokens`. Use `stylex.props()` on HTML elements and `xstyle` on components.
 
 </LocaleContent>
 
 <LocaleContent locale="ko">
 
-토큰은 이름을 지정해 정의된 `.stylex` 경로에서 직접 가져옵니다. `@bolerish/tokens`는 StyleX 정의를 배포하므로 컴파일러가 이 가져오기를 해석해야 합니다. 소스를 컴파일하지 않은 일반 런타임 JavaScript로 처리하면 오류가 발생할 수 있습니다. 런타임·컴파일러 버전은 설치된 패키지와 호환되게 유지하세요.
-
-일반 HTML 요소에는 `stylex.props()`를 사용하고, 컴포넌트의 `xstyle`에는 원본 StyleX 스타일을 전달합니다. 컨트롤은 `xstyle`을 문서화된 배치 속성으로 제한합니다. 더 넓은 모양 변경은 해당 컨테이너나 CSS 적용 대상에서 처리하세요.
+토큰은 `.stylex` 경로에서 가져옵니다. `@bolerish/tokens`는 컴파일러가 처리해야 합니다. HTML 요소에는 `stylex.props()`를, 컴포넌트에는 `xstyle`을 씁니다.
 
 </LocaleContent>
 
@@ -114,20 +130,25 @@ export function SavePanel() {
 
 <LocaleContent locale="en">
 
-Internal styles and `xstyle` are merged by the component in one StyleX call. Do not spread a separate `stylex.props()` result onto the same component and expect independent `className` and `style` spreads to merge.
-
 ## Where styles apply
 
-- `className`, `style` and `xstyle` target the same element. Internal StyleX and `xstyle` merge first, consumer classes are preserved, and inline properties merge after internal dynamic values.
-- Selectors, layers, source order and `!important` still follow CSS rules.
-- Containers accept broad `xstyle`. Controls accept placement and width; titles, badges and avatars accept placement only. Each component's `xstyle` type shows the limit.
-- Context-only roots, providers and portals do not gain a styling target.
-- `AccordionTrigger` styles the button and `AccordionContent` the area around its children. `DrawerContent` styles the area around its children; set direction, swipe and overlay on `Drawer`.
-- Each component applies `xstyle` to the element it renders. Compose its parts to style different areas; there are no props that forward styles inward. Components keep their own popup positioning, height animation, scroll and swipe wrappers, and internals such as button icons and loading marks.
-- After overriding with `className` or `style`, check error, disabled, selected and focus states and their contrast.
-- `NativeSelect` and `ComboboxInput` style the whole control including the icon.
+`className`, `style` and `xstyle` go to the same element, the one the component renders. To style another area, use the component's parts.
 
-| Outer area                      | Inner area                   | Responsibility                  |
+- Containers accept most styles in `xstyle`. Controls accept placement and width. Titles, badges and avatars accept placement only. The `xstyle` type shows the limit.
+- Later `xstyle` values win. Do not spread your own `stylex.props()` on a component.
+- Selectors, layers, source order and `!important` follow normal CSS rules.
+- Roots that only hold state, providers and portals cannot be styled.
+
+| Component                       | Where the style goes                                                 |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `AccordionTrigger`              | The button                                                           |
+| `AccordionContent`              | The area around its children                                         |
+| `DrawerContent`                 | The area around its children. Set direction and overlay on `Drawer`. |
+| `NativeSelect`, `ComboboxInput` | The whole control, including the icon                                |
+
+Some components have an outer and an inner area.
+
+| Outer area                      | Inner area                   | What each handles               |
 | ------------------------------- | ---------------------------- | ------------------------------- |
 | CollapsiblePanel                | CollapsibleContent           | Height animation / content gaps |
 | SelectPopup, ComboboxPopup      | SelectList, ComboboxList     | Popup / option list             |
@@ -135,28 +156,33 @@ Internal styles and `xstyle` are merged by the component in one StyleX call. Do 
 | Banner                          | BannerContent, BannerActions | Banner / message and actions    |
 | TableContainer                  | Table                        | Horizontal scroll / table       |
 
-Set `gap` on the element that wraps the children, with `display` and direction when it is not already flex or grid.
+Set `gap` on the element that wraps the children. Add `display: flex` or `grid` if it has neither.
 
-## Reuse Foundations
+## Choose tokens
 
-Choose roles with [Design Token](/docs/foundations/design-token), [Layout](/docs/foundations/layout), [Spacing](/docs/foundations/spacing) and [Typography](/docs/foundations/typography). For a background on an existing element, [Gradient](/docs/foundations/gradient) provides compiled props without requiring a wrapper or StyleX compiler.
+See [Design Token](/docs/foundations/design-token), [Layout](/docs/foundations/layout), [Spacing](/docs/foundations/spacing) and [Typography](/docs/foundations/typography). For a background, [Gradient](/docs/foundations/gradient) works without a StyleX compiler.
 
 </LocaleContent>
 
 <LocaleContent locale="ko">
 
-컴포넌트는 내부 스타일과 `xstyle`을 한 번의 StyleX 호출로 합칩니다. 같은 컴포넌트에 별도의 `stylex.props()` 결과를 펼쳐서 각각의 `className`과 `style`이 자동으로 합쳐지기를 기대하지 마세요.
-
 ## 스타일이 적용되는 곳
 
-- `className`, `style`, `xstyle`은 같은 요소에 적용됩니다. 내부 StyleX와 `xstyle`을 먼저 합치고 외부 클래스를 보존하며, 인라인 속성은 내부 동적 값 뒤에 병합합니다.
-- 선택자·레이어·선언 순서와 `!important`는 일반 CSS 규칙을 따릅니다.
-- 콘텐츠 컨테이너는 폭넓은 `xstyle`을 받습니다. 컨트롤은 배치와 너비, 제목·배지·아바타는 배치만 허용합니다. 허용 범위는 각 컴포넌트의 `xstyle` 타입에 있습니다.
-- 상태나 컨텍스트만 제공하는 Root, Provider, Portal에는 스타일 대상이 없습니다.
-- `AccordionTrigger`는 버튼, `AccordionContent`는 자식을 감싼 영역에 적용합니다. `DrawerContent`도 자식을 감싼 영역에 적용하며 방향·스와이프·오버레이는 `Drawer`에서 설정합니다.
-- `xstyle`은 컴포넌트가 렌더링하는 요소에 적용됩니다. 다른 영역은 하위 컴포넌트를 조합하며, 내부로 스타일을 전달하는 속성은 없습니다. 팝업 위치, 높이 애니메이션, 스크롤·스와이프용 바깥 영역과 버튼 아이콘·로딩 표시는 컴포넌트가 관리합니다.
-- `className`이나 `style`로 덮어쓴 뒤에는 오류·비활성·선택·포커스 상태와 대비를 확인합니다.
-- `NativeSelect`와 `ComboboxInput`은 아이콘을 포함한 컨트롤 전체에 적용합니다.
+`className`, `style`, `xstyle`은 컴포넌트가 렌더링하는 같은 요소에 적용됩니다. 다른 영역은 하위 컴포넌트를 조합해 바꿉니다.
+
+- 컨테이너는 `xstyle`로 대부분의 스타일을 받습니다. 컨트롤은 배치와 너비, 제목·배지·아바타는 배치만 받습니다. 범위는 `xstyle` 타입에 나와 있습니다.
+- `xstyle`은 뒤에 오는 값이 우선합니다. 컴포넌트에 별도의 `stylex.props()`를 펼치지 않습니다.
+- 선택자, 레이어, 선언 순서, `!important`는 일반 CSS 규칙을 따릅니다.
+- 상태만 가진 Root, Provider, Portal에는 스타일을 적용할 수 없습니다.
+
+| 컴포넌트                        | 적용되는 곳                                           |
+| ------------------------------- | ----------------------------------------------------- |
+| `AccordionTrigger`              | 버튼                                                  |
+| `AccordionContent`              | 자식을 감싼 영역                                      |
+| `DrawerContent`                 | 자식을 감싼 영역. 방향과 오버레이는 `Drawer`에서 설정 |
+| `NativeSelect`, `ComboboxInput` | 아이콘을 포함한 컨트롤 전체                           |
+
+바깥과 안쪽 영역이 나뉜 컴포넌트도 있습니다.
 
 | 바깥 영역                       | 내부 영역                    | 역할                           |
 | ------------------------------- | ---------------------------- | ------------------------------ |
@@ -166,10 +192,10 @@ Choose roles with [Design Token](/docs/foundations/design-token), [Layout](/docs
 | Banner                          | BannerContent, BannerActions | 배너 / 메시지·행동 묶음        |
 | TableContainer                  | Table                        | 가로 스크롤 / 테이블           |
 
-`gap`은 자식을 감싼 요소에 지정합니다. Flex나 Grid가 아니면 `display`와 방향도 지정합니다.
+`gap`은 자식을 감싼 요소에 지정합니다. 그 요소가 flex나 grid가 아니면 `display`도 지정합니다.
 
-## Foundations 재사용하기
+## 토큰 고르기
 
-[Design Token](/docs/foundations/design-token), [Layout](/docs/foundations/layout), [Spacing](/docs/foundations/spacing), [Typography](/docs/foundations/typography)에서 역할을 선택합니다. 기존 요소에 배경을 적용할 때는 [Gradient](/docs/foundations/gradient)의 컴파일된 속성을 사용할 수 있습니다. 래퍼나 StyleX 컴파일러가 필요하지 않습니다.
+[Design Token](/docs/foundations/design-token), [Layout](/docs/foundations/layout), [Spacing](/docs/foundations/spacing), [Typography](/docs/foundations/typography)를 참고합니다. 배경에는 StyleX 컴파일러 없이 쓰는 [Gradient](/docs/foundations/gradient)가 있습니다.
 
 </LocaleContent>
